@@ -3,18 +3,20 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
-  <title>계속 튕기기 | PMSG</title>
+  <title>바운스 게임 (Bounce Game) | PMSG</title>
   <style>
     :root {
       --bg: #0f172a;
       --panel: #1e293b;
+      --panel-2: #162032;
       --border: #334155;
       --text: #f8fafc;
       --muted: #94a3b8;
       --accent: #3b82f6;
       --accent-hover: #2563eb;
-      --danger: #f87171;
+      --success: #34d399;
       --gold: #fbbf24;
+      --danger: #f87171;
     }
 
     * {
@@ -22,6 +24,7 @@
       margin: 0;
       padding: 0;
       -webkit-tap-highlight-color: transparent;
+      user-select: none;
     }
 
     body {
@@ -33,12 +36,11 @@
       flex-direction: column;
       align-items: center;
       padding: 1rem;
-      touch-action: none;
     }
 
     .top-bar {
       width: 100%;
-      max-width: 520px;
+      max-width: 540px;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -67,7 +69,7 @@
 
     .hud {
       width: 100%;
-      max-width: 520px;
+      max-width: 540px;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 0.5rem;
@@ -94,24 +96,33 @@
       font-weight: 800;
     }
 
-    .hud-value.best {
+    .hud-value.gold {
       color: var(--gold);
     }
 
-    .hud-value.lives {
-      color: var(--danger);
+    .hud-value.green {
+      color: var(--success);
+    }
+
+    .game-card {
+      width: 100%;
+      max-width: 540px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0.9rem;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
     }
 
     .canvas-wrap {
       position: relative;
       width: 100%;
-      max-width: 520px;
       aspect-ratio: 3 / 4;
       background: #090e1a;
       border: 1px solid var(--border);
-      border-radius: 14px;
+      border-radius: 12px;
       overflow: hidden;
-      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+      touch-action: none;
     }
 
     canvas {
@@ -123,14 +134,14 @@
     .overlay {
       position: absolute;
       inset: 0;
-      background: rgba(9, 14, 26, 0.88);
-      backdrop-filter: blur(4px);
+      background: rgba(9, 14, 26, 0.82);
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
       text-align: center;
-      padding: 1.5rem;
+      padding: 1.25rem;
+      gap: 0.75rem;
     }
 
     .overlay.hidden {
@@ -138,695 +149,577 @@
     }
 
     .overlay h2 {
-      font-size: 1.6rem;
-      margin-bottom: 0.45rem;
+      font-size: 1.5rem;
+      font-weight: 900;
     }
 
     .overlay p {
-      color: var(--muted);
       font-size: 0.9rem;
-      max-width: 340px;
-      margin-bottom: 1rem;
-    }
-
-    .name-box {
-      width: 100%;
-      max-width: 280px;
-      margin-bottom: 1.1rem;
-      text-align: left;
-    }
-
-    .name-input {
-      width: 100%;
-      padding: 0.65rem 0.85rem;
-      border-radius: 9px;
-      border: 1px solid var(--border);
-      background: var(--panel);
-      color: var(--text);
-      font-size: 0.95rem;
-      font-family: inherit;
-      text-align: center;
-    }
-
-    .name-input:focus {
-      outline: none;
-      border-color: var(--accent);
-    }
-
-    .name-sub {
-      display: block;
-      margin-top: 0.35rem;
-      font-size: 0.78rem;
       color: var(--muted);
-      text-align: center;
+      line-height: 1.5;
+      max-width: 340px;
     }
 
-    .btn {
+    .btn-primary {
       background: var(--accent);
       color: #fff;
       border: none;
       border-radius: 10px;
-      padding: 0.75rem 1.45rem;
-      font-size: 0.98rem;
-      font-weight: 700;
+      padding: 0.7rem 1.4rem;
+      font-size: 0.95rem;
+      font-weight: 800;
       cursor: pointer;
     }
 
-    .btn:hover {
+    .btn-primary:hover {
       background: var(--accent-hover);
     }
 
-    .btn-row {
-      display: flex;
-      gap: 0.6rem;
-      flex-wrap: wrap;
-      justify-content: center;
-    }
-
-    .btn-secondary {
-      background: var(--panel);
-      color: var(--text);
-      border: 1px solid var(--border);
-    }
-
-    .btn-secondary:hover {
-      border-color: #64748b;
-      background: var(--panel);
-    }
-
-    .controls-hint {
-      width: 100%;
-      max-width: 520px;
-      margin-top: 0.7rem;
+    .controls-bar {
+      margin-top: 0.75rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 0.5rem;
-      font-size: 0.8rem;
-      color: var(--muted);
+      flex-wrap: wrap;
     }
 
-    .vib-toggle {
-      background: var(--panel);
-      color: var(--text);
+    .speed-group {
+      display: flex;
+      gap: 0.35rem;
+      align-items: center;
+    }
+
+    .speed-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 700;
+      margin-right: 0.15rem;
+    }
+
+    .speed-btn {
+      background: var(--panel-2);
+      color: var(--muted);
       border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 0.35rem 0.65rem;
+      border-radius: 7px;
+      padding: 0.35rem 0.6rem;
       font-size: 0.78rem;
-      font-weight: 600;
+      font-weight: 700;
       cursor: pointer;
     }
 
-    .ranking-board {
-      width: 100%;
-      max-width: 520px;
-      margin-top: 1rem;
-      background: var(--panel);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 1rem 1.15rem;
+    .speed-btn.active {
+      background: rgba(59, 130, 246, 0.22);
+      border-color: var(--accent);
+      color: var(--text);
     }
 
-    .ranking-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 0.65rem;
-    }
-
-    .ranking-header h3 {
-      font-size: 1rem;
-      font-weight: 800;
-    }
-
-    .ranking-sub {
-      font-size: 0.75rem;
-      color: var(--muted);
-    }
-
-    .ranking-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 0.4rem;
-    }
-
-    .ranking-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 0.5rem;
-      background: var(--bg);
-      border: 1px solid rgba(51, 65, 85, 0.6);
-      border-radius: 8px;
-      padding: 0.5rem 0.75rem;
-      font-size: 0.9rem;
-    }
-
-    .rank-left {
-      display: flex;
-      align-items: center;
-      gap: 0.6rem;
-      min-width: 0;
-    }
-
-    .rank-badge {
-      font-weight: 800;
-      min-width: 28px;
-      color: var(--gold);
-      flex-shrink: 0;
-    }
-
-    .rank-name {
-      font-weight: 600;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .rank-right {
-      display: flex;
-      align-items: center;
-      gap: 0.6rem;
-      flex-shrink: 0;
-    }
-
-    .rank-score {
-      font-weight: 800;
-      color: #60a5fa;
-    }
-
-    .delete-rank-btn {
+    .btn-ghost {
       background: transparent;
       color: var(--muted);
       border: 1px solid var(--border);
-      border-radius: 6px;
-      padding: 0.2rem 0.48rem;
-      font-size: 0.75rem;
+      border-radius: 8px;
+      padding: 0.45rem 0.8rem;
+      font-size: 0.82rem;
       font-weight: 700;
       cursor: pointer;
-      transition: all 0.15s;
     }
 
-    .delete-rank-btn:hover {
-      color: var(--danger);
-      border-color: var(--danger);
-      background: rgba(248, 113, 113, 0.12);
+    .btn-ghost:hover {
+      color: var(--text);
     }
 
-    .rank-empty {
+    .touch-pads {
+      margin-top: 0.75rem;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+    }
+
+    .pad-btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.8rem;
+      font-size: 1.05rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .pad-btn:active {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .help-text {
+      width: 100%;
+      max-width: 540px;
+      margin-top: 0.75rem;
+      font-size: 0.8rem;
       color: var(--muted);
-      font-size: 0.85rem;
       text-align: center;
-      padding: 0.6rem 0;
+      line-height: 1.5;
     }
   </style>
 </head>
 <body>
   <div class="top-bar">
     <a href="index.html" class="back-link">← PMSG로 돌아가기</a>
-    <span class="game-title">PMSG · 계속 튕기기</span>
+    <span class="game-title">PMSG · 바운스 게임</span>
   </div>
 
   <div class="hud">
     <div class="hud-box">
       <span class="hud-label">SCORE</span>
-      <span id="score" class="hud-value">0</span>
+      <span id="scoreVal" class="hud-value">0</span>
     </div>
     <div class="hud-box">
       <span class="hud-label">BEST</span>
-      <span id="best" class="hud-value best">0</span>
+      <span id="bestVal" class="hud-value gold">0</span>
     </div>
     <div class="hud-box">
-      <span class="hud-label">LIVES</span>
-      <span id="lives" class="hud-value lives">♥♥♥</span>
+      <span class="hud-label">SPEED</span>
+      <span id="speedVal" class="hud-value green">1.6x</span>
     </div>
   </div>
 
-  <div class="canvas-wrap">
-    <canvas id="gameCanvas" width="480" height="640"></canvas>
+  <main class="game-card">
+    <div class="canvas-wrap">
+      <canvas id="gameCanvas" width="450" height="600"></canvas>
 
-    <div id="startOverlay" class="overlay">
-      <h2>계속 튕기기</h2>
-      <p>날아다니는 사물을 벽과 판에 계속 튕겨 이어 가세요! 부딪힐 때마다 진동이 울립니다.</p>
-
-      <div class="name-box">
-        <input
-          type="text"
-          id="playerNameInput"
-          name="pmsg_player_alias_9160"
-          class="name-input"
-          maxlength="14"
-          placeholder="이름을 입력하세요"
-          autocomplete="new-password"
-          autocorrect="off"
-          autocapitalize="off"
-          spellcheck="false"
-        />
-        <span class="name-sub">(순위 작성용)</span>
-      </div>
-
-      <button type="button" id="startBtn" class="btn">게임 시작</button>
-    </div>
-
-    <div id="endOverlay" class="overlay hidden">
-      <h2>게임 오버</h2>
-      <p id="endDesc">최종 점수: 0점</p>
-      <div class="btn-row">
-        <button type="button" id="restartBtn" class="btn">다시 하기</button>
-        <button type="button" id="changeNameBtn" class="btn btn-secondary">이름 바꾸기</button>
+      <div id="overlay" class="overlay">
+        <h2 id="overlayTitle">바운스 게임</h2>
+        <p id="overlayDesc">
+          공이 바닥에 떨어지지 않게 발판으로 튕겨 내세요!<br />
+          초록 발판은 더 높이 튀고, 노란 발판은 좌우로 움직입니다.
+        </p>
+        <button type="button" id="startBtn" class="btn-primary">게임 시작</button>
       </div>
     </div>
-  </div>
 
-  <div class="controls-hint">
-    <span>조작: ← → / A D / 마우스 / 터치 드래그</span>
-    <button type="button" id="vibBtn" class="vib-toggle">진동: ON</button>
-  </div>
-
-  <section class="ranking-board" aria-label="랭킹">
-    <div class="ranking-header">
-      <h3>🏆 랭킹 (TOP 5)</h3>
-      <span class="ranking-sub">삭제 시 비밀번호 필요</span>
+    <div class="controls-bar">
+      <div class="speed-group" role="group" aria-label="기본 속도 배수">
+        <span class="speed-label">속도:</span>
+        <button type="button" class="speed-btn" data-mult="1.2">1.2x</button>
+        <button type="button" class="speed-btn active" data-mult="1.6">1.6x</button>
+        <button type="button" class="speed-btn" data-mult="2.1">2.1x</button>
+      </div>
+      <button type="button" id="pauseBtn" class="btn-ghost">일시정지 (Space)</button>
     </div>
-    <ul id="rankingList" class="ranking-list"></ul>
-  </section>
+
+    <div class="touch-pads">
+      <button type="button" id="leftBtn" class="pad-btn">◀ 왼쪽</button>
+      <button type="button" id="rightBtn" class="pad-btn">오른쪽 ▶</button>
+    </div>
+  </main>
+
+  <p class="help-text">
+    조작: ← → / A D 키, 마우스·터치 드래그, 또는 아래 버튼 · Space로 일시정지/재시작
+  </p>
 
   <script>
-    const DELETE_PASSWORD = "Siteyigang9160*";
-    const RANKING_KEY = "pmsg_rally_bounce_ranking_v1";
-
+    const BEST_KEY = "pmsg_bounce_game_best_v2";
     const canvas = document.getElementById("gameCanvas");
     const ctx = canvas.getContext("2d");
 
-    const scoreEl = document.getElementById("score");
-    const bestEl = document.getElementById("best");
-    const livesEl = document.getElementById("lives");
-
-    const startOverlay = document.getElementById("startOverlay");
-    const endOverlay = document.getElementById("endOverlay");
-    const endDesc = document.getElementById("endDesc");
-
-    const playerNameInput = document.getElementById("playerNameInput");
+    const scoreVal = document.getElementById("scoreVal");
+    const bestVal = document.getElementById("bestVal");
+    const speedVal = document.getElementById("speedVal");
+    const overlay = document.getElementById("overlay");
+    const overlayTitle = document.getElementById("overlayTitle");
+    const overlayDesc = document.getElementById("overlayDesc");
     const startBtn = document.getElementById("startBtn");
-    const restartBtn = document.getElementById("restartBtn");
-    const changeNameBtn = document.getElementById("changeNameBtn");
-    const vibBtn = document.getElementById("vibBtn");
-    const rankingListEl = document.getElementById("rankingList");
+    const pauseBtn = document.getElementById("pauseBtn");
+    const leftBtn = document.getElementById("leftBtn");
+    const rightBtn = document.getElementById("rightBtn");
+    const speedBtns = Array.from(document.querySelectorAll(".speed-btn"));
 
-    let rankings = loadRankings();
-    let bestScore = getTopRankingScore();
-    let currentPlayerName = "익명";
+    const W = canvas.width;
+    const H = canvas.height;
 
-    let vibrationEnabled = true;
-    let animationId = null;
-    let isRunning = false;
+    let best = Number(localStorage.getItem(BEST_KEY) || 0);
+    bestVal.textContent = best;
 
-    function getTopRankingScore() {
-      return rankings.length > 0 ? rankings[0].score : 0;
-    }
+    let baseMult = 1.6;
+    let score = 0;
+    let gameState = "idle"; // "idle" | "playing" | "paused" | "gameover"
+    let animId = null;
+    let lastTime = 0;
 
-    function loadRankings() {
-      try {
-        const raw = localStorage.getItem(RANKING_KEY);
-        const parsed = raw ? JSON.parse(raw) : [];
-        if (!Array.isArray(parsed)) return [];
-        return parsed.map((item, idx) => ({
-          id: item.id || `${Date.now()}_${idx}_${Math.random().toString(36).slice(2, 7)}`,
-          name: item.name || "익명",
-          score: Number(item.score) || 0,
-          date: item.date || Date.now(),
-        }));
-      } catch {
-        return [];
-      }
-    }
+    const keys = { left: false, right: false };
 
-    function saveRankings() {
-      localStorage.setItem(RANKING_KEY, JSON.stringify(rankings));
-    }
-
-    function deleteRankingById(id) {
-      const inputPassword = prompt("기록을 삭제하려면 비밀번호를 입력하세요.");
-      if (inputPassword === null) return;
-
-      if (inputPassword !== DELETE_PASSWORD) {
-        alert("비밀번호가 일치하지 않습니다.");
-        return;
-      }
-
-      rankings = rankings.filter((item) => item.id !== id);
-      saveRankings();
-      renderRanking();
-      updateHud();
-    }
-
-    function renderRanking() {
-      bestScore = getTopRankingScore();
-      bestEl.textContent = bestScore;
-
-      if (rankings.length === 0) {
-        rankingListEl.innerHTML = '<li class="rank-empty">아직 등록된 기록이 없어요. 첫 기록을 남겨 보세요!</li>';
-        return;
-      }
-
-      rankingListEl.innerHTML = rankings
-        .map((item, idx) => {
-          const medal = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `${idx + 1}위`;
-          const safeName = escapeHtml(item.name);
-          const safeId = escapeHtml(item.id);
-          return `
-            <li class="ranking-item">
-              <div class="rank-left">
-                <span class="rank-badge">${medal}</span>
-                <span class="rank-name">${safeName}</span>
-              </div>
-              <div class="rank-right">
-                <span class="rank-score">${item.score}점</span>
-                <button
-                  type="button"
-                  class="delete-rank-btn"
-                  data-id="${safeId}"
-                  aria-label="${safeName} 기록 삭제"
-                  title="비밀번호 입력 후 삭제"
-                >삭제</button>
-              </div>
-            </li>
-          `;
-        })
-        .join("");
-    }
-
-    rankingListEl.addEventListener("click", (e) => {
-      const btn = e.target.closest(".delete-rank-btn");
-      if (!btn) return;
-      const targetId = btn.dataset.id;
-      if (!targetId) return;
-      deleteRankingById(targetId);
-    });
-
-    function escapeHtml(str) {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function addRankingScore(name, finalScore) {
-      const cleanName = (name || "").trim() || "익명";
-      rankings.push({
-        id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
-        name: cleanName,
-        score: finalScore,
-        date: Date.now(),
-      });
-      rankings.sort((a, b) => b.score - a.score || a.date - b.date);
-      rankings = rankings.slice(0, 5);
-      saveRankings();
-      renderRanking();
-    }
-
-    function triggerVibrate(pattern) {
-      if (!vibrationEnabled) return;
-      if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
-        navigator.vibrate(pattern);
-      }
-    }
-
-    vibBtn.addEventListener("click", () => {
-      vibrationEnabled = !vibrationEnabled;
-      vibBtn.textContent = `진동: ${vibrationEnabled ? "ON" : "OFF"}`;
-      if (vibrationEnabled) triggerVibrate(20);
-    });
+    const ball = {
+      x: W / 2,
+      y: 160,
+      r: 12,
+      vx: 240,
+      vy: 0,
+    };
 
     const paddle = {
-      width: 104,
-      height: 15,
-      x: canvas.width / 2 - 52,
-      y: canvas.height - 46,
-      speed: 8,
+      w: 96,
+      h: 14,
+      x: W / 2 - 48,
+      y: H - 54,
+      speed: 520,
     };
 
-    const orb = {
-      x: canvas.width / 2,
-      y: 160,
-      radius: 13,
-      dx: 4.2,
-      dy: 4.5,
-      rotation: 0,
-    };
+    let platforms = [];
+    let particles = [];
 
-    let score = 0;
-    let lives = 3;
-    let shakeTime = 0;
-    let sparks = [];
+    function getDynamicMult() {
+      const ramp = Math.min(0.9, score * 0.015);
+      return Number((baseMult + ramp).toFixed(2));
+    }
 
-    function spawnSparks(x, y, color, count = 8) {
-      for (let i = 0; i < count; i++) {
-        const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
-        const speed = 1.6 + Math.random() * 2.8;
-        sparks.push({
+    function updateHud() {
+      scoreVal.textContent = score;
+      bestVal.textContent = best;
+      speedVal.textContent = `${getDynamicMult().toFixed(1)}x`;
+    }
+
+    function createPlatforms() {
+      platforms = [];
+      const types = ["normal", "normal", "boost", "moving"];
+      for (let i = 0; i < 6; i++) {
+        const type = i === 0 ? "normal" : types[Math.floor(Math.random() * types.length)];
+        const w = type === "boost" ? 84 : 92;
+        const x =
+          i === 0
+            ? W / 2 - w / 2
+            : 24 + Math.random() * (W - w - 48);
+        const y = 240 + i * 62;
+        const dir = Math.random() < 0.5 ? -1 : 1;
+        platforms.push({
           x,
           y,
-          vx: Math.cos(angle) * speed,
-          vy: Math.sin(angle) * speed,
-          life: 20,
+          w,
+          h: 12,
+          type,
+          moveSpeed: type === "moving" ? 95 * dir : 0,
+          hitCooldown: 0,
+        });
+      }
+    }
+
+    function spawnSparks(x, y, color) {
+      for (let i = 0; i < 8; i++) {
+        const angle = (Math.PI * 2 * i) / 8 + Math.random() * 0.3;
+        const spd = 70 + Math.random() * 110;
+        particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * spd,
+          vy: Math.sin(angle) * spd - 40,
+          life: 0.32,
           color,
         });
       }
     }
 
-    function updateHud() {
-      scoreEl.textContent = score;
-      const topSaved = getTopRankingScore();
-      bestScore = Math.max(score, topSaved);
-      bestEl.textContent = bestScore;
-      livesEl.textContent = "♥".repeat(Math.max(0, lives)) || "0";
-    }
+    function resetGame() {
+      score = 0;
+      particles = [];
+      ball.x = W / 2;
+      ball.y = 140;
+      ball.vx = (Math.random() < 0.5 ? -1 : 1) * 230;
+      ball.vy = 120;
 
-    function resetOrbAndPaddle(keepPosition = false) {
-      if (!keepPosition) {
-        paddle.x = canvas.width / 2 - paddle.width / 2;
-      }
-      orb.x = canvas.width / 2;
-      orb.y = 150;
-      const baseSpeed = Math.min(9.5, 5.4 + score * 0.08);
-      const dirX = Math.random() < 0.5 ? -1 : 1;
-      const angle = 0.45 + Math.random() * 0.35;
-      orb.dx = Math.sin(angle) * baseSpeed * dirX;
-      orb.dy = Math.cos(angle) * baseSpeed;
+      paddle.x = W / 2 - paddle.w / 2;
+      createPlatforms();
+      updateHud();
     }
 
     function startGame() {
-      const typedName = playerNameInput.value.trim();
-      currentPlayerName = typedName || "익명";
+      resetGame();
+      gameState = "playing";
+      overlay.classList.add("hidden");
+      lastTime = performance.now();
+      cancelAnimationFrame(animId);
+      animId = requestAnimationFrame(loop);
+    }
 
-      cancelAnimationFrame(animationId);
-      score = 0;
-      lives = 3;
-      shakeTime = 0;
-      sparks = [];
-      paddle.x = canvas.width / 2 - paddle.width / 2;
-      resetOrbAndPaddle(true);
+    function triggerGameOver() {
+      gameState = "gameover";
+      if (score > best) {
+        best = score;
+        localStorage.setItem(BEST_KEY, String(best));
+        updateHud();
+      }
+      overlayTitle.textContent = "게임 오버!";
+      overlayDesc.innerHTML = `최종 점수: <strong>${score}</strong>점 · 최고 기록: <strong>${best}</strong>점<br />다시 도전해 보세요!`;
+      startBtn.textContent = "다시 시작";
+      overlay.classList.remove("hidden");
+    }
+
+    function togglePause() {
+      if (gameState === "playing") {
+        gameState = "paused";
+        overlayTitle.textContent = "일시정지";
+        overlayDesc.textContent = "계속하려면 아래 버튼이나 Space 키를 누르세요.";
+        startBtn.textContent = "계속하기";
+        overlay.classList.remove("hidden");
+      } else if (gameState === "paused") {
+        gameState = "playing";
+        overlay.classList.add("hidden");
+        lastTime = performance.now();
+        animId = requestAnimationFrame(loop);
+      }
+    }
+
+    function bounceFrom(targetX, targetY, targetW, boostMultiplier = 1) {
+      const hitOffset = (ball.x - (targetX + targetW / 2)) / (targetW / 2);
+      const clamped = Math.max(-1, Math.min(1, hitOffset));
+      const mult = getDynamicMult();
+
+      ball.y = targetY - ball.r - 0.5;
+      ball.vy = -560 * boostMultiplier * Math.sqrt(mult);
+      ball.vx = (clamped * 340 + ball.vx * 0.25) * Math.min(1.45, 0.85 + mult * 0.2);
+
+      score += boostMultiplier > 1 ? 2 : 1;
+      if (score > best) {
+        best = score;
+        localStorage.setItem(BEST_KEY, String(best));
+      }
       updateHud();
-
-      startOverlay.classList.add("hidden");
-      endOverlay.classList.add("hidden");
-      isRunning = true;
-      loop();
+      spawnSparks(ball.x, ball.y + ball.r, boostMultiplier > 1 ? "#34d399" : "#38bdf8");
     }
 
-    function finishGame() {
-      isRunning = false;
-      cancelAnimationFrame(animationId);
-      addRankingScore(currentPlayerName, score);
-      endDesc.textContent = `${currentPlayerName}님의 최종 점수: ${score}점`;
-      endOverlay.classList.remove("hidden");
+    function recyclePlatform(p) {
+      const types = ["normal", "normal", "boost", "moving"];
+      const type = types[Math.floor(Math.random() * types.length)];
+      p.type = type;
+      p.w = type === "boost" ? 84 : 92;
+      p.x = 24 + Math.random() * (W - p.w - 48);
+      p.y = H - 14 + Math.random() * 24;
+      p.moveSpeed = type === "moving" ? (Math.random() < 0.5 ? -1 : 1) * (95 + score * 1.2) : 0;
+      p.hitCooldown = 0;
     }
 
-    changeNameBtn.addEventListener("click", () => {
-      endOverlay.classList.add("hidden");
-      startOverlay.classList.remove("hidden");
-      playerNameInput.value = "";
-      playerNameInput.focus();
-    });
+    function update(dt) {
+      const mult = getDynamicMult();
+      const moveDir = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
 
-    const keys = { left: false, right: false };
+      paddle.x += moveDir * paddle.speed * dt;
+      paddle.x = Math.max(8, Math.min(W - paddle.w - 8, paddle.x));
+
+      const gravity = 980 * mult;
+      ball.x += ball.vx * mult * dt;
+      ball.y += ball.vy * dt;
+      ball.vy += gravity * dt;
+
+      // 좌우 벽 반사
+      if (ball.x - ball.r < 8) {
+        ball.x = 8 + ball.r;
+        ball.vx = Math.abs(ball.vx);
+      } else if (ball.x + ball.r > W - 8) {
+        ball.x = W - 8 - ball.r;
+        ball.vx = -Math.abs(ball.vx);
+      }
+
+      // 천장 반사
+      if (ball.y - ball.r < 8) {
+        ball.y = 8 + ball.r;
+        ball.vy = Math.abs(ball.vy) * 0.85;
+      }
+
+      // 플레이어 패들 충돌 (내려올 때만)
+      if (
+        ball.vy > 0 &&
+        ball.y + ball.r >= paddle.y &&
+        ball.y - ball.r <= paddle.y + paddle.h &&
+        ball.x + ball.r >= paddle.x &&
+        ball.x - ball.r <= paddle.x + paddle.w
+      ) {
+        bounceFrom(paddle.x, paddle.y, paddle.w, 1);
+      }
+
+      // 발판 이동 및 충돌
+      for (const p of platforms) {
+        if (p.hitCooldown > 0) p.hitCooldown -= dt;
+
+        if (p.type === "moving") {
+          p.x += p.moveSpeed * dt;
+          if (p.x < 12) {
+            p.x = 12;
+            p.moveSpeed = Math.abs(p.moveSpeed);
+          } else if (p.x + p.w > W - 12) {
+            p.x = W - 12 - p.w;
+            p.moveSpeed = -Math.abs(p.moveSpeed);
+          }
+        }
+
+        if (
+          p.hitCooldown <= 0 &&
+          ball.vy > 0 &&
+          ball.y + ball.r >= p.y &&
+          ball.y - ball.r <= p.y + p.h &&
+          ball.x + ball.r >= p.x &&
+          ball.x - ball.r <= p.x + p.w
+        ) {
+          p.hitCooldown = 0.14;
+          const boost = p.type === "boost" ? 1.28 : 1;
+          bounceFrom(p.x, p.y, p.w, boost);
+        }
+
+        // 발판이 위로 올라가면 아래에서 다시 등장
+        p.y -= (34 + score * 0.45) * mult * dt;
+        if (p.y + p.h < 45) {
+          recyclePlatform(p);
+        }
+      }
+
+      // 스파크 입자 업데이트
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.vy += 260 * dt;
+        pt.life -= dt;
+        if (pt.life <= 0) particles.splice(i, 1);
+      }
+
+      // 바닥 낙하 판정
+      if (ball.y - ball.r > H) {
+        triggerGameOver();
+      }
+    }
+
+    function draw() {
+      ctx.clearRect(0, 0, W, H);
+
+      // 배경 그리드 라인
+      ctx.strokeStyle = "rgba(148, 163, 184, 0.07)";
+      ctx.lineWidth = 1;
+      for (let y = 50; y < H; y += 50) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(W, y);
+        ctx.stroke();
+      }
+
+      // 발판 그리기
+      for (const p of platforms) {
+        if (p.type === "boost") ctx.fillStyle = "#34d399";
+        else if (p.type === "moving") ctx.fillStyle = "#fbbf24";
+        else ctx.fillStyle = "#64748b";
+
+        ctx.beginPath();
+        ctx.roundRect(p.x, p.y, p.w, p.h, 6);
+        ctx.fill();
+      }
+
+      // 플레이어 패들 그리기
+      ctx.fillStyle = "#3b82f6";
+      ctx.beginPath();
+      ctx.roundRect(paddle.x, paddle.y, paddle.w, paddle.h, 7);
+      ctx.fill();
+
+      // 공 그리기
+      ctx.fillStyle = "#38bdf8";
+      ctx.beginPath();
+      ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = "#e0f2fe";
+      ctx.beginPath();
+      ctx.arc(ball.x - 3.5, ball.y - 3.5, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      // 스파크 그리기
+      for (const pt of particles) {
+        ctx.globalAlpha = Math.max(0, pt.life / 0.32);
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, 3, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function loop(now) {
+      if (gameState !== "playing") return;
+      const dt = Math.min(0.033, (now - lastTime) / 1000);
+      lastTime = now;
+
+      update(dt);
+      draw();
+
+      if (gameState === "playing") {
+        animId = requestAnimationFrame(loop);
+      }
+    }
+
+    // 키보드 조작
     window.addEventListener("keydown", (e) => {
       if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keys.left = true;
       if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keys.right = true;
+      if (e.code === "Space") {
+        e.preventDefault();
+        if (gameState === "idle" || gameState === "gameover") startGame();
+        else togglePause();
+      }
     });
+
     window.addEventListener("keyup", (e) => {
       if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keys.left = false;
       if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keys.right = false;
     });
 
-    function movePaddleToClientX(clientX) {
+    // 터치/마우스 드래그 조작
+    function movePaddleByClientX(clientX) {
       const rect = canvas.getBoundingClientRect();
-      const scaleX = canvas.width / rect.width;
-      const targetX = (clientX - rect.left) * scaleX - paddle.width / 2;
-      paddle.x = Math.max(0, Math.min(canvas.width - paddle.width, targetX));
+      const scaleX = W / rect.width;
+      const canvasX = (clientX - rect.left) * scaleX;
+      paddle.x = Math.max(8, Math.min(W - paddle.w - 8, canvasX - paddle.w / 2));
     }
 
-    canvas.addEventListener("mousemove", (e) => {
-      if (!isRunning) return;
-      movePaddleToClientX(e.clientX);
+    canvas.addEventListener("pointermove", (e) => {
+      if (gameState === "playing" && (e.pointerType === "mouse" ? e.buttons > 0 : true)) {
+        movePaddleByClientX(e.clientX);
+      }
     });
 
-    canvas.addEventListener(
-      "touchmove",
-      (e) => {
-        if (!isRunning || !e.touches.length) return;
-        movePaddleToClientX(e.touches[0].clientX);
-      },
-      { passive: true }
-    );
+    canvas.addEventListener("pointerdown", (e) => {
+      if (gameState === "playing") movePaddleByClientX(e.clientX);
+    });
 
-    function update() {
-      if (keys.left) paddle.x -= paddle.speed;
-      if (keys.right) paddle.x += paddle.speed;
-      paddle.x = Math.max(0, Math.min(canvas.width - paddle.width, paddle.x));
-
-      orb.x += orb.dx;
-      orb.y += orb.dy;
-      orb.rotation += 0.12;
-
-      if (orb.x - orb.radius < 0) {
-        orb.x = orb.radius;
-        orb.dx = Math.abs(orb.dx);
-        shakeTime = 3;
-        spawnSparks(orb.x, orb.y, "#38bdf8", 6);
-        triggerVibrate(18);
-      } else if (orb.x + orb.radius > canvas.width) {
-        orb.x = canvas.width - orb.radius;
-        orb.dx = -Math.abs(orb.dx);
-        shakeTime = 3;
-        spawnSparks(orb.x, orb.y, "#38bdf8", 6);
-        triggerVibrate(18);
-      }
-
-      if (orb.y - orb.radius < 0) {
-        orb.y = orb.radius;
-        orb.dy = Math.abs(orb.dy);
-        shakeTime = 3;
-        spawnSparks(orb.x, orb.y, "#818cf8", 6);
-        triggerVibrate(18);
-      }
-
-      if (
-        orb.dy > 0 &&
-        orb.y + orb.radius >= paddle.y &&
-        orb.y - orb.radius <= paddle.y + paddle.height &&
-        orb.x + orb.radius >= paddle.x &&
-        orb.x - orb.radius <= paddle.x + paddle.width
-      ) {
-        const hitPos = (orb.x - (paddle.x + paddle.width / 2)) / (paddle.width / 2);
-        const clampedHit = Math.max(-0.82, Math.min(0.82, hitPos));
-        const nextSpeed = Math.min(9.8, Math.hypot(orb.dx, orb.dy) + 0.18);
-        const bounceAngle = clampedHit * (Math.PI / 3);
-
-        orb.dx = Math.sin(bounceAngle) * nextSpeed;
-        orb.dy = -Math.cos(bounceAngle) * nextSpeed;
-        orb.y = paddle.y - orb.radius - 0.5;
-
-        score += 1;
-        updateHud();
-        shakeTime = 5;
-        spawnSparks(orb.x, orb.y + orb.radius, "#fbbf24", 10);
-        triggerVibrate([25, 10, 20]);
-      }
-
-      if (orb.y - orb.radius > canvas.height) {
-        lives -= 1;
-        shakeTime = 12;
-        updateHud();
-        spawnSparks(orb.x, canvas.height - 10, "#f87171", 14);
-        triggerVibrate([90, 40, 120]);
-
-        if (lives <= 0) {
-          finishGame();
-          return;
-        }
-        resetOrbAndPaddle(true);
-      }
-
-      sparks.forEach((s) => {
-        s.x += s.vx;
-        s.y += s.vy;
-        s.life -= 1;
+    // 좌/우 버튼 조작
+    function bindHoldButton(btn, prop) {
+      btn.addEventListener("pointerdown", (e) => {
+        e.preventDefault();
+        keys[prop] = true;
       });
-      sparks = sparks.filter((s) => s.life > 0);
-
-      if (shakeTime > 0) shakeTime -= 1;
+      ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => {
+        btn.addEventListener(ev, () => {
+          keys[prop] = false;
+        });
+      });
     }
 
-    function draw() {
-      ctx.save();
-      if (shakeTime > 0) {
-        const mag = shakeTime * 0.75;
-        ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
-      }
+    bindHoldButton(leftBtn, "left");
+    bindHoldButton(rightBtn, "right");
 
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    // 속도 배수 버튼
+    speedBtns.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        speedBtns.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        baseMult = Number(btn.dataset.mult);
+        updateHud();
+      });
+    });
 
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.12)";
-      ctx.setLineDash([6, 6]);
-      ctx.beginPath();
-      ctx.moveTo(0, canvas.height / 2);
-      ctx.lineTo(canvas.width, canvas.height / 2);
-      ctx.stroke();
-      ctx.setLineDash([]);
+    startBtn.addEventListener("click", () => {
+      if (gameState === "paused") togglePause();
+      else startGame();
+    });
 
-      ctx.fillStyle = "#f8fafc";
-      ctx.beginPath();
-      ctx.roundRect(paddle.x, paddle.y, paddle.width, paddle.height, 8);
-      ctx.fill();
+    pauseBtn.addEventListener("click", togglePause);
 
-      ctx.save();
-      ctx.translate(orb.x, orb.y);
-      ctx.rotate(orb.rotation);
-
-      ctx.strokeStyle = "#38bdf8";
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      ctx.arc(0, 0, orb.radius + 3, 0, Math.PI * 2);
-      ctx.stroke();
-
-      ctx.fillStyle = "#fbbf24";
-      ctx.beginPath();
-      ctx.moveTo(0, -orb.radius);
-      ctx.lineTo(orb.radius, 0);
-      ctx.lineTo(0, orb.radius);
-      ctx.lineTo(-orb.radius, 0);
-      ctx.closePath();
-      ctx.fill();
-
-      ctx.restore();
-
-      for (const s of sparks) {
-        ctx.globalAlpha = Math.max(0, s.life / 20);
-        ctx.fillStyle = s.color;
-        ctx.fillRect(s.x - 2.5, s.y - 2.5, 5, 5);
-      }
-      ctx.globalAlpha = 1;
-
-      ctx.restore();
-    }
-
-    function loop() {
-      if (!isRunning) return;
-      update();
-      draw();
-      animationId = requestAnimationFrame(loop);
-    }
-
-    renderRanking();
-    updateHud();
+    resetGame();
     draw();
-
-    startBtn.addEventListener("click", startGame);
-    restartBtn.addEventListener("click", startGame);
   </script>
 </body>
 </html>
