@@ -207,5 +207,85 @@
   </footer>
 
   <script src="script.js"></script>
+  <!-- 히든 이스터에그 모달 -->
+<div id="easterEggModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82); align-items: center; justify-content: center; z-index: 9999; padding: 1rem;">
+  <div style="background: #1e293b; color: #f8fafc; border: 1px solid #334155; border-radius: 14px; padding: 1.1rem; width: 100%; max-width: 420px; text-align: center;">
+    <h3 style="margin-bottom: 0.6rem;">🎉 히든 이스터에그!</h3>
+    <div id="rickrollContainer" style="position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 10px; overflow: hidden; margin-bottom: 0.9rem;"></div>
+    <div style="display: flex; gap: 0.5rem; justify-content: center;">
+      <button type="button" id="unmuteEggBtn" style="background: #34d399; color: #06281e; border: none; border-radius: 8px; padding: 0.55rem 1rem; font-weight: 800; cursor: pointer;">
+        🔊 소리 켜기
+      </button>
+      <button type="button" id="closeEggBtn" style="background: #3b82f6; color: #fff; border: none; border-radius: 8px; padding: 0.55rem 1.2rem; font-weight: 700; cursor: pointer;">
+        닫기
+      </button>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    const easterEggModal = document.getElementById("easterEggModal");
+    const rickrollContainer = document.getElementById("rickrollContainer");
+    const unmuteEggBtn = document.getElementById("unmuteEggBtn");
+    const closeEggBtn = document.getElementById("closeEggBtn");
+
+    function renderRickrollPlayer(muted = false) {
+      const muteFlag = muted ? 1 : 0;
+      rickrollContainer.innerHTML = `
+        <iframe
+          src="https://www.youtube.com/embed/QDia3e12czc?autoplay=1&mute=${muteFlag}&playsinline=1"
+          title="Rickroll {HD + No ads}"
+          allow="autoplay; encrypted-media; picture-in-picture"
+          allowfullscreen
+          style="width: 100%; height: 100%; border: 0;"
+        ></iframe>
+      `;
+    }
+
+    function openRickrollEgg() {
+      renderRickrollPlayer(false);
+      easterEggModal.style.display = "flex";
+    }
+
+    function closeRickrollEgg() {
+      easterEggModal.style.display = "none";
+      rickrollContainer.innerHTML = "";
+    }
+
+    // id="siteTitle"이 있거나, 없으면 화면에서 "PMSG" 텍스트가 들어간 가장 작은 요소를 자동으로 찾음
+    function findPmsgTitleTarget() {
+      const byId = document.getElementById("siteTitle");
+      if (byId) return byId;
+
+      const candidates = Array.from(document.querySelectorAll("header a, header span, header div, header h1, nav a, nav span, nav div, a, span, div, h1, h2"));
+      const exactMatch = candidates.find((el) => {
+        const txt = (el.textContent || "").trim();
+        return txt === "PMSG" && el.children.length === 0;
+      });
+      return exactMatch || null;
+    }
+
+    const titleTarget = findPmsgTitleTarget();
+    let titleTapCount = 0;
+
+    if (titleTarget) {
+      titleTarget.style.cursor = "pointer";
+      titleTarget.addEventListener("click", () => {
+        titleTapCount += 1;
+        if (titleTapCount >= 10) {
+          titleTapCount = 0;
+          openRickrollEgg();
+        }
+      });
+    }
+
+    unmuteEggBtn?.addEventListener("click", () => {
+      renderRickrollPlayer(false);
+    });
+
+    closeEggBtn?.addEventListener("click", closeRickrollEgg);
+  })();
+</script>
 </body>
 </html>
