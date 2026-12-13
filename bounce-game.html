@@ -493,661 +493,658 @@
   </p>
 
   <script>
-    const FIREBASE_CONFIG = {
-      apiKey: "",
-      authDomain: "",
-      databaseURL: "https://pmsg-leaderboard-default-rtdb.firebaseio.com",
-      projectId: "pmsg-leaderboard",
-      storageBucket: "",
-      messagingSenderId: "",
-      appId: "",
-    };
+    (() => {
+      const FIREBASE_CONFIG = {
+        apiKey: "",
+        authDomain: "",
+        databaseURL: "https://pmsg-leaderboard-default-rtdb.firebaseio.com",
+        projectId: "pmsg-leaderboard",
+        storageBucket: "",
+        messagingSenderId: "",
+        appId: "",
+      };
 
-    const BEST_KEY = "pmsg_bounce_game_best_v2";
-    const NICK_KEY = "pmsg_bounce_game_nick_v1";
-    const FEEDBACK_KEY = "pmsg_bounce_feedback_v1";
+      const BEST_KEY = "pmsg_bounce_game_best_v2";
+      const NICK_KEY = "pmsg_bounce_game_nick_v1";
+      const FEEDBACK_KEY = "pmsg_bounce_feedback_v1";
 
-    const gameCard = document.getElementById("gameCard");
-    const canvas = document.getElementById("gameCanvas");
-    const ctx = canvas.getContext("2d");
+      const gameCard = document.getElementById("gameCard");
+      const canvas = document.getElementById("gameCanvas");
+      const ctx = canvas.getContext("2d");
 
-    const scoreVal = document.getElementById("scoreVal");
-    const bestVal = document.getElementById("bestVal");
-    const speedVal = document.getElementById("speedVal");
-    const overlay = document.getElementById("overlay");
-    const overlayTitle = document.getElementById("overlayTitle");
-    const overlayDesc = document.getElementById("overlayDesc");
-    const submitRow = document.getElementById("submitRow");
-    const nickInput = document.getElementById("nickInput");
-    const saveScoreBtn = document.getElementById("saveScoreBtn");
-    const lastNickBtn = document.getElementById("lastNickBtn");
-    const startBtn = document.getElementById("startBtn");
-    const feedbackBtn = document.getElementById("feedbackBtn");
-    const pauseBtn = document.getElementById("pauseBtn");
-    const leftBtn = document.getElementById("leftBtn");
-    const rightBtn = document.getElementById("rightBtn");
-    const speedBtns = Array.from(document.querySelectorAll(".speed-btn"));
-    const rankList = document.getElementById("rankList");
-    const rankStatus = document.getElementById("rankStatus");
+      const scoreVal = document.getElementById("scoreVal");
+      const bestVal = document.getElementById("bestVal");
+      const speedVal = document.getElementById("speedVal");
+      const overlay = document.getElementById("overlay");
+      const overlayTitle = document.getElementById("overlayTitle");
+      const overlayDesc = document.getElementById("overlayDesc");
+      const submitRow = document.getElementById("submitRow");
+      const nickInput = document.getElementById("nickInput");
+      const saveScoreBtn = document.getElementById("saveScoreBtn");
+      const lastNickBtn = document.getElementById("lastNickBtn");
+      const startBtn = document.getElementById("startBtn");
+      const feedbackBtn = document.getElementById("feedbackBtn");
+      const pauseBtn = document.getElementById("pauseBtn");
+      const leftBtn = document.getElementById("leftBtn");
+      const rightBtn = document.getElementById("rightBtn");
+      const speedBtns = Array.from(document.querySelectorAll(".speed-btn"));
+      const rankList = document.getElementById("rankList");
+      const rankStatus = document.getElementById("rankStatus");
 
-    const W = canvas.width;
-    const H = canvas.height;
+      const W = canvas.width;
+      const H = canvas.height;
 
-    let best = Number(localStorage.getItem(BEST_KEY) || 0);
-    bestVal.textContent = best;
+      let best = Number(localStorage.getItem(BEST_KEY) || 0);
+      bestVal.textContent = String(best);
 
-    let feedbackEnabled = localStorage.getItem(FEEDBACK_KEY) !== "off";
-    let audioCtx = null;
+      let feedbackEnabled = localStorage.getItem(FEEDBACK_KEY) !== "off";
+      let audioCtx = null;
 
-    let baseMult = 1.6;
-    let score = 0;
-    let scoreSubmitted = false;
-    let gameState = "idle"; // "idle" | "playing" | "paused" | "gameover"
-    let animId = null;
-    let lastTime = 0;
-    let shakeTimer = null;
+      let baseMult = 1.6;
+      let score = 0;
+      let scoreSubmitted = false;
+      let gameState = "idle";
+      let animId = null;
+      let lastTime = 0;
+      let shakeTimer = null;
 
-    const keys = { left: false, right: false };
+      const keys = { left: false, right: false };
+      const ball = { x: W / 2, y: 160, r: 12, vx: 240, vy: 0 };
+      const paddle = { w: 96, h: 14, x: W / 2 - 48, y: H - 54, speed: 520 };
+      let platforms = [];
+      let particles = [];
 
-    const ball = { x: W / 2, y: 160, r: 12, vx: 240, vy: 0 };
-    const paddle = { w: 96, h: 14, x: W / 2 - 48, y: H - 54, speed: 520 };
-    let platforms = [];
-    let particles = [];
-
-    function syncFeedbackUi() {
-      feedbackBtn.textContent = feedbackEnabled ? "진동/사운드 ON" : "진동/사운드 OFF";
-      feedbackBtn.classList.toggle("active", feedbackEnabled);
-    }
-
-    function ensureAudioContext() {
-      if (!feedbackEnabled) return null;
-      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-      if (!AudioContextClass) return null;
-      if (!audioCtx) {
-        audioCtx = new AudioContextClass();
+      function syncFeedbackUi() {
+        if (!feedbackBtn) return;
+        feedbackBtn.textContent = feedbackEnabled ? "진동/사운드 ON" : "진동/사운드 OFF";
+        feedbackBtn.classList.toggle("active", feedbackEnabled);
       }
-      if (audioCtx.state === "suspended") {
-        audioCtx.resume().catch(() => {});
-      }
-      return audioCtx;
-    }
 
-    function playTone(freq, endFreq, durationSec, gainPeak = 0.08, type = "sine") {
-      const ctxAudio = ensureAudioContext();
-      if (!ctxAudio) return;
-
-      try {
-        const now = ctxAudio.currentTime;
-        const osc = ctxAudio.createOscillator();
-        const gain = ctxAudio.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, now);
-        if (endFreq && endFreq !== freq) {
-          osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + durationSec);
+      function ensureAudioContext() {
+        if (!feedbackEnabled) return null;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!audioCtx) audioCtx = new AudioCtx();
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
         }
-
-        gain.gain.setValueAtTime(0.0001, now);
-        gain.gain.linearRampToValueAtTime(gainPeak, now + 0.008);
-        gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
-
-        osc.connect(gain);
-        gain.connect(ctxAudio.destination);
-        osc.start(now);
-        osc.stop(now + durationSec + 0.01);
-      } catch {
-        // 오디오 제한 환경 무시
+        return audioCtx;
       }
-    }
 
-    function triggerShake(heavy = false) {
-      if (!feedbackEnabled) return;
-      clearTimeout(shakeTimer);
-      gameCard.classList.remove("shake-light", "shake-heavy");
-      gameCard.classList.add(heavy ? "shake-heavy" : "shake-light");
-      shakeTimer = setTimeout(() => {
-        gameCard.classList.remove("shake-light", "shake-heavy");
-      }, heavy ? 140 : 75);
-    }
-
-    function triggerHaptic(kind) {
-      if (!feedbackEnabled) return;
-
-      // 1. Android / 지원 브라우저 진동
-      if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+      function playTone(startFreq, endFreq, durationSec, peakGain, waveType) {
+        const ac = ensureAudioContext();
+        if (!ac) return;
         try {
-          if (kind === "normal") navigator.vibrate(14);
-          else if (kind === "boost") navigator.vibrate([16, 18, 28]);
-          else if (kind === "gameover") navigator.vibrate([50, 30, 70]);
-        } catch {
-          // 무시
+          const t = ac.currentTime;
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = waveType;
+          osc.frequency.setValueAtTime(startFreq, t);
+          osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), t + durationSec);
+
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.linearRampToValueAtTime(peakGain, t + 0.008);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + durationSec);
+
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(t);
+          osc.stop(t + durationSec + 0.01);
+        } catch {}
+      }
+
+      function triggerShake(isHeavy) {
+        if (!feedbackEnabled || !gameCard) return;
+        clearTimeout(shakeTimer);
+        gameCard.classList.remove("shake-light", "shake-heavy");
+        gameCard.classList.add(isHeavy ? "shake-heavy" : "shake-light");
+        shakeTimer = setTimeout(() => {
+          gameCard.classList.remove("shake-light", "shake-heavy");
+        }, isHeavy ? 140 : 75);
+      }
+
+      function triggerHaptic(type) {
+        if (!feedbackEnabled) return;
+
+        if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+          try {
+            if (type === "normal") navigator.vibrate(14);
+            else if (type === "boost") navigator.vibrate([16, 18, 28]);
+            else if (type === "gameover") navigator.vibrate([50, 30, 70]);
+          } catch {}
+        }
+
+        if (type === "normal") {
+          playTone(320, 460, 0.055, 0.06, "triangle");
+          triggerShake(false);
+        } else if (type === "boost") {
+          playTone(440, 780, 0.11, 0.085, "sine");
+          triggerShake(false);
+        } else if (type === "gameover") {
+          playTone(230, 85, 0.24, 0.1, "sawtooth");
+          triggerShake(true);
         }
       }
 
-      // 2. iOS 포함 전 기기 공통 Web Audio 타격감 + 미세 화면 반응
-      if (kind === "normal") {
-        playTone(320, 460, 0.055, 0.06, "triangle");
-        triggerShake(false);
-      } else if (kind === "boost") {
-        playTone(440, 780, 0.11, 0.085, "sine");
-        triggerShake(false);
-      } else if (kind === "gameover") {
-        playTone(230, 85, 0.24, 0.1, "sawtooth");
-        triggerShake(true);
-      }
-    }
-
-    function getDbBaseUrl() {
-      return FIREBASE_CONFIG.databaseURL.replace(/\/+$/, "");
-    }
-
-    function toSafeKey(name) {
-      return encodeURIComponent(name).replace(/\./g, "%2E");
-    }
-
-    function renderLeaderboard(entries) {
-      const sorted = [...entries]
-        .filter((item) => item && typeof item.score === "number")
-        .sort((a, b) => b.score - a.score || (a.updatedAt || 0) - (b.updatedAt || 0))
-        .slice(0, 10);
-
-      if (sorted.length === 0) {
-        rankList.innerHTML = `
-          <li class="rank-item">
-            <span class="rank-left"><span class="rank-num">-</span><span>아직 등록된 기록이 없습니다. 첫 기록을 남겨 보세요!</span></span>
-          </li>
-        `;
-        return;
+      function getDbBaseUrl() {
+        return FIREBASE_CONFIG.databaseURL.replace(/\/+$/, "");
       }
 
-      rankList.innerHTML = sorted
-        .map((item, idx) => {
-          const safeName = String(item.name || "익명").slice(0, 12);
-          return `
+      function normalizeName(raw) {
+        return String(raw || "").trim().slice(0, 12);
+      }
+
+      function toNameKey(cleanName) {
+        return encodeURIComponent(cleanName.toLowerCase()).replace(/\./g, "%2E");
+      }
+
+      function deduplicateByName(rawEntries) {
+        const map = new Map();
+        for (const item of rawEntries) {
+          if (!item || typeof item.score !== "number") continue;
+          const cleanName = normalizeName(item.name || "익명") || "익명";
+          const key = cleanName.toLowerCase();
+          const current = map.get(key);
+          const candidate = {
+            name: cleanName,
+            score: Number(item.score),
+            updatedAt: Number(item.updatedAt || 0),
+          };
+          if (!current || candidate.updatedAt >= current.updatedAt) {
+            map.set(key, candidate);
+          }
+        }
+        return Array.from(map.values())
+          .sort((a, b) => b.score - a.score || b.updatedAt - a.updatedAt)
+          .slice(0, 10);
+      }
+
+      function renderLeaderboard(entries) {
+        const top10 = deduplicateByName(entries);
+        if (top10.length === 0) {
+          rankList.innerHTML = `
+            <li class="rank-item">
+              <span class="rank-left"><span class="rank-num">-</span><span>아직 등록된 기록이 없습니다. 첫 기록을 남겨 보세요!</span></span>
+            </li>
+          `;
+          return;
+        }
+
+        rankList.innerHTML = top10
+          .map((row, idx) => `
             <li class="rank-item">
               <span class="rank-left">
                 <span class="rank-num">${idx + 1}</span>
-                <span class="rank-name">${safeName}</span>
+                <span class="rank-name">${row.name}</span>
               </span>
-              <span class="rank-score">${item.score}점</span>
+              <span class="rank-score">${row.score}점</span>
             </li>
-          `;
-        })
-        .join("");
-    }
-
-    async function loadLeaderboard() {
-      try {
-        rankStatus.textContent = "공용 랭킹 동기화 중...";
-        const res = await fetch(`${getDbBaseUrl()}/bounce_ranking.json`);
-        if (!res.ok) throw new Error("fetch failed");
-        const data = await res.json();
-        const rows = data ? Object.values(data) : [];
-        renderLeaderboard(rows);
-        rankStatus.textContent = "실시간 공용 랭킹 연결됨";
-      } catch {
-        rankStatus.textContent = "랭킹 불러오기 오류 (규칙/URL 확인)";
+          `)
+          .join("");
       }
-    }
 
-    async function pushScoreToLeaderboard(cleanName, finalScore) {
-      const safeKey = toSafeKey(cleanName);
-      const itemUrl = `${getDbBaseUrl()}/bounce_ranking/${safeKey}.json`;
+      async function loadLeaderboard() {
+        try {
+          rankStatus.textContent = "공용 랭킹 동기화 중...";
+          const res = await fetch(`${getDbBaseUrl()}/bounce_ranking.json`, { cache: "no-store" });
+          if (!res.ok) throw new Error(`GET ${res.status}`);
+          const data = await res.json();
+          const rows = data && typeof data === "object" ? Object.values(data) : [];
+          renderLeaderboard(rows);
+          rankStatus.textContent = "실시간 공용 랭킹 연결됨";
+        } catch {
+          rankStatus.textContent = "랭킹 불러오기 오류 (DB URL/규칙 확인)";
+        }
+      }
 
-      const existingRes = await fetch(itemUrl);
-      if (!existingRes.ok) throw new Error("get failed");
-      const existing = await existingRes.json();
+      async function overwriteScoreByName(cleanName, finalScore) {
+        const nameKey = toNameKey(cleanName);
+        const targetUrl = `${getDbBaseUrl()}/bounce_ranking/${nameKey}.json`;
+        const payload = {
+          name: cleanName,
+          score: Number(finalScore),
+          updatedAt: Date.now(),
+        };
 
-      localStorage.setItem(NICK_KEY, cleanName);
+        const res = await fetch(targetUrl, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        if (!res.ok) throw new Error(`PUT ${res.status}`);
 
-      if (existing && typeof existing.score === "number" && finalScore <= existing.score) {
-        rankStatus.textContent = `기존 최고 기록(${existing.score}점) 유지됨`;
+        localStorage.setItem(NICK_KEY, cleanName);
         await loadLeaderboard();
-        return;
       }
 
-      const payload = {
-        name: cleanName,
-        score: finalScore,
-        updatedAt: Date.now(),
-      };
-
-      const res = await fetch(itemUrl, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      if (!res.ok) throw new Error("put failed");
-
-      await loadLeaderboard();
-    }
-
-    function updateLastNickButton() {
-      const savedNick = (localStorage.getItem(NICK_KEY) || "").trim();
-      if (savedNick) {
-        lastNickBtn.textContent = `"${savedNick}"(으)로 다시`;
-        lastNickBtn.style.display = "inline-block";
-      } else {
-        lastNickBtn.style.display = "none";
-      }
-    }
-
-    function prepareScoreSubmitUi() {
-      nickInput.value = "";
-      saveScoreBtn.disabled = false;
-      lastNickBtn.disabled = false;
-      saveScoreBtn.textContent = "등록";
-
-      if (score > 0) {
-        submitRow.style.display = "flex";
-        updateLastNickButton();
-      } else {
-        submitRow.style.display = "none";
-        lastNickBtn.style.display = "none";
-      }
-    }
-
-    async function submitCurrentScore(rawName) {
-      if (scoreSubmitted || score <= 0) return;
-      const cleanName = (rawName || "").trim().slice(0, 12);
-      if (!cleanName) {
-        nickInput.focus();
-        return;
+      function updateLastNickButton() {
+        const saved = normalizeName(localStorage.getItem(NICK_KEY));
+        if (!lastNickBtn) return;
+        if (saved) {
+          lastNickBtn.textContent = `"${saved}"(으)로 다시`;
+          lastNickBtn.style.display = "inline-block";
+        } else {
+          lastNickBtn.style.display = "none";
+        }
       }
 
-      scoreSubmitted = true;
-      saveScoreBtn.disabled = true;
-      lastNickBtn.disabled = true;
-      saveScoreBtn.textContent = "등록 중...";
-
-      try {
-        await pushScoreToLeaderboard(cleanName, score);
-        updateLastNickButton();
-        saveScoreBtn.textContent = "등록됨";
-      } catch {
-        scoreSubmitted = false;
+      function prepareScoreSubmitUi() {
+        nickInput.value = "";
         saveScoreBtn.disabled = false;
         lastNickBtn.disabled = false;
         saveScoreBtn.textContent = "등록";
-        rankStatus.textContent = "점수 등록 실패 (DB 쓰기 권한 확인)";
+
+        if (score > 0) {
+          submitRow.style.display = "flex";
+          updateLastNickButton();
+        } else {
+          submitRow.style.display = "none";
+          lastNickBtn.style.display = "none";
+        }
       }
-    }
 
-    function getDynamicMult() {
-      const ramp = Math.min(0.9, score * 0.015);
-      return Number((baseMult + ramp).toFixed(2));
-    }
+      async function submitCurrentScore(rawName) {
+        if (scoreSubmitted || score <= 0) return;
+        const cleanName = normalizeName(rawName);
+        if (!cleanName) {
+          nickInput.focus();
+          return;
+        }
 
-    function updateHud() {
-      scoreVal.textContent = score;
-      bestVal.textContent = best;
-      speedVal.textContent = `${getDynamicMult().toFixed(1)}x`;
-    }
+        scoreSubmitted = true;
+        saveScoreBtn.disabled = true;
+        lastNickBtn.disabled = true;
+        saveScoreBtn.textContent = "등록 중...";
 
-    function createPlatforms() {
-      platforms = [];
-      const types = ["normal", "normal", "boost", "moving"];
-      for (let i = 0; i < 6; i++) {
-        const type = i === 0 ? "normal" : types[Math.floor(Math.random() * types.length)];
-        const w = type === "boost" ? 84 : 92;
-        const x = i === 0 ? W / 2 - w / 2 : 24 + Math.random() * (W - w - 48);
-        const y = 240 + i * 62;
-        const dir = Math.random() < 0.5 ? -1 : 1;
-        platforms.push({
-          x,
-          y,
-          w,
-          h: 12,
-          type,
-          moveSpeed: type === "moving" ? 95 * dir : 0,
-          hitCooldown: 0,
-        });
+        try {
+          await overwriteScoreByName(cleanName, score);
+          updateLastNickButton();
+          saveScoreBtn.textContent = "등록됨";
+          rankStatus.textContent = `"${cleanName}" 기록 덮어쓰기 완료`;
+        } catch {
+          scoreSubmitted = false;
+          saveScoreBtn.disabled = false;
+          lastNickBtn.disabled = false;
+          saveScoreBtn.textContent = "등록";
+          rankStatus.textContent = "점수 등록 실패 (DB 쓰기 권한 확인)";
+        }
       }
-    }
 
-    function spawnSparks(x, y, color) {
-      for (let i = 0; i < 8; i++) {
-        const angle = (Math.PI * 2 * i) / 8 + Math.random() * 0.3;
-        const spd = 70 + Math.random() * 110;
-        particles.push({
-          x,
-          y,
-          vx: Math.cos(angle) * spd,
-          vy: Math.sin(angle) * spd - 40,
-          life: 0.32,
-          color,
-        });
+      function getDynamicMult() {
+        const ramp = Math.min(0.9, score * 0.015);
+        return Number((baseMult + ramp).toFixed(2));
       }
-    }
 
-    function resetGame() {
-      score = 0;
-      scoreSubmitted = false;
-      particles = [];
-      ball.x = W / 2;
-      ball.y = 140;
-      ball.vx = (Math.random() < 0.5 ? -1 : 1) * 230;
-      ball.vy = 120;
+      function updateHud() {
+        scoreVal.textContent = String(score);
+        bestVal.textContent = String(best);
+        speedVal.textContent = `${getDynamicMult().toFixed(1)}x`;
+      }
 
-      paddle.x = W / 2 - paddle.w / 2;
-      createPlatforms();
-      updateHud();
-    }
+      function createPlatforms() {
+        platforms = [];
+        const types = ["normal", "normal", "boost", "moving"];
+        for (let i = 0; i < 6; i++) {
+          const type = i === 0 ? "normal" : types[Math.floor(Math.random() * types.length)];
+          const w = type === "boost" ? 84 : 92;
+          const x = i === 0 ? W / 2 - w / 2 : 24 + Math.random() * (W - w - 48);
+          const y = 240 + i * 62;
+          const dir = Math.random() < 0.5 ? -1 : 1;
+          platforms.push({
+            x,
+            y,
+            w,
+            h: 12,
+            type,
+            moveSpeed: type === "moving" ? 95 * dir : 0,
+            hitCooldown: 0,
+          });
+        }
+      }
 
-    function startGame() {
-      ensureAudioContext();
-      resetGame();
-      gameState = "playing";
-      submitRow.style.display = "none";
-      lastNickBtn.style.display = "none";
-      overlay.classList.add("hidden");
-      lastTime = performance.now();
-      cancelAnimationFrame(animId);
-      animId = requestAnimationFrame(loop);
-    }
+      function spawnSparks(x, y, color) {
+        for (let i = 0; i < 8; i++) {
+          const angle = (Math.PI * 2 * i) / 8 + Math.random() * 0.3;
+          const spd = 70 + Math.random() * 110;
+          particles.push({
+            x,
+            y,
+            vx: Math.cos(angle) * spd,
+            vy: Math.sin(angle) * spd - 40,
+            life: 0.32,
+            color,
+          });
+        }
+      }
 
-    function triggerGameOver() {
-      gameState = "gameover";
-      triggerHaptic("gameover");
-      if (score > best) {
-        best = score;
-        localStorage.setItem(BEST_KEY, String(best));
+      function resetGame() {
+        score = 0;
+        scoreSubmitted = false;
+        particles = [];
+        ball.x = W / 2;
+        ball.y = 140;
+        ball.vx = (Math.random() < 0.5 ? -1 : 1) * 230;
+        ball.vy = 120;
+        paddle.x = W / 2 - paddle.w / 2;
+        createPlatforms();
         updateHud();
       }
-      overlayTitle.textContent = "게임 오버!";
-      overlayDesc.innerHTML = `최종 점수: <strong>${score}</strong>점 · 최고 기록: <strong>${best}</strong>점<br />닉네임을 입력해 모두의 랭킹에 남겨 보세요!`;
-      prepareScoreSubmitUi();
-      startBtn.textContent = "다시 시작";
-      overlay.classList.remove("hidden");
-    }
 
-    function togglePause() {
-      if (gameState === "playing") {
-        gameState = "paused";
+      function startGame() {
+        ensureAudioContext();
+        resetGame();
+        gameState = "playing";
         submitRow.style.display = "none";
         lastNickBtn.style.display = "none";
-        overlayTitle.textContent = "일시정지";
-        overlayDesc.textContent = "계속하려면 아래 버튼이나 Space 키를 누르세요.";
-        startBtn.textContent = "계속하기";
-        overlay.classList.remove("hidden");
-      } else if (gameState === "paused") {
-        ensureAudioContext();
-        gameState = "playing";
         overlay.classList.add("hidden");
         lastTime = performance.now();
+        cancelAnimationFrame(animId);
         animId = requestAnimationFrame(loop);
       }
-    }
 
-    function bounceFrom(targetX, targetY, targetW, boostMultiplier = 1) {
-      const hitOffset = (ball.x - (targetX + targetW / 2)) / (targetW / 2);
-      const clamped = Math.max(-1, Math.min(1, hitOffset));
-      const mult = getDynamicMult();
-
-      ball.y = targetY - ball.r - 0.5;
-      ball.vy = -560 * boostMultiplier * Math.sqrt(mult);
-      ball.vx = (clamped * 340 + ball.vx * 0.25) * Math.min(1.45, 0.85 + mult * 0.2);
-
-      score += boostMultiplier > 1 ? 2 : 1;
-      if (score > best) {
-        best = score;
-        localStorage.setItem(BEST_KEY, String(best));
-      }
-      updateHud();
-      spawnSparks(ball.x, ball.y + ball.r, boostMultiplier > 1 ? "#34d399" : "#38bdf8");
-      triggerHaptic(boostMultiplier > 1 ? "boost" : "normal");
-    }
-
-    function recyclePlatform(p) {
-      const types = ["normal", "normal", "boost", "moving"];
-      const type = types[Math.floor(Math.random() * types.length)];
-      p.type = type;
-      p.w = type === "boost" ? 84 : 92;
-      p.x = 24 + Math.random() * (W - p.w - 48);
-      p.y = H - 14 + Math.random() * 24;
-      p.moveSpeed = type === "moving" ? (Math.random() < 0.5 ? -1 : 1) * (95 + score * 1.2) : 0;
-      p.hitCooldown = 0;
-    }
-
-    function update(dt) {
-      const mult = getDynamicMult();
-      const moveDir = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
-
-      paddle.x += moveDir * paddle.speed * dt;
-      paddle.x = Math.max(8, Math.min(W - paddle.w - 8, paddle.x));
-
-      const gravity = 980 * mult;
-      ball.x += ball.vx * mult * dt;
-      ball.y += ball.vy * dt;
-      ball.vy += gravity * dt;
-
-      if (ball.x - ball.r < 8) {
-        ball.x = 8 + ball.r;
-        ball.vx = Math.abs(ball.vx);
-      } else if (ball.x + ball.r > W - 8) {
-        ball.x = W - 8 - ball.r;
-        ball.vx = -Math.abs(ball.vx);
+      function triggerGameOver() {
+        gameState = "gameover";
+        triggerHaptic("gameover");
+        if (score > best) {
+          best = score;
+          localStorage.setItem(BEST_KEY, String(best));
+          updateHud();
+        }
+        overlayTitle.textContent = "게임 오버!";
+        overlayDesc.innerHTML = `최종 점수: <strong>${score}</strong>점 · 최고 기록: <strong>${best}</strong>점<br />닉네임을 입력해 모두의 랭킹에 남겨 보세요!`;
+        prepareScoreSubmitUi();
+        startBtn.textContent = "다시 시작";
+        overlay.classList.remove("hidden");
       }
 
-      if (ball.y - ball.r < 8) {
-        ball.y = 8 + ball.r;
-        ball.vy = Math.abs(ball.vy) * 0.85;
+      function togglePause() {
+        if (gameState === "playing") {
+          gameState = "paused";
+          submitRow.style.display = "none";
+          lastNickBtn.style.display = "none";
+          overlayTitle.textContent = "일시정지";
+          overlayDesc.textContent = "계속하려면 아래 버튼이나 Space 키를 누르세요.";
+          startBtn.textContent = "계속하기";
+          overlay.classList.remove("hidden");
+        } else if (gameState === "paused") {
+          ensureAudioContext();
+          gameState = "playing";
+          overlay.classList.add("hidden");
+          lastTime = performance.now();
+          animId = requestAnimationFrame(loop);
+        }
       }
 
-      if (
-        ball.vy > 0 &&
-        ball.y + ball.r >= paddle.y &&
-        ball.y - ball.r <= paddle.y + paddle.h &&
-        ball.x + ball.r >= paddle.x &&
-        ball.x - ball.r <= paddle.x + paddle.w
-      ) {
-        bounceFrom(paddle.x, paddle.y, paddle.w, 1);
+      function bounceFrom(targetX, targetY, targetW, boostMultiplier) {
+        const hitOffset = (ball.x - (targetX + targetW / 2)) / (targetW / 2);
+        const clamped = Math.max(-1, Math.min(1, hitOffset));
+        const mult = getDynamicMult();
+
+        ball.y = targetY - ball.r - 0.5;
+        ball.vy = -560 * boostMultiplier * Math.sqrt(mult);
+        ball.vx = (clamped * 340 + ball.vx * 0.25) * Math.min(1.45, 0.85 + mult * 0.2);
+
+        score += boostMultiplier > 1 ? 2 : 1;
+        if (score > best) {
+          best = score;
+          localStorage.setItem(BEST_KEY, String(best));
+        }
+        updateHud();
+        spawnSparks(ball.x, ball.y + ball.r, boostMultiplier > 1 ? "#34d399" : "#38bdf8");
+        triggerHaptic(boostMultiplier > 1 ? "boost" : "normal");
       }
 
-      for (const p of platforms) {
-        if (p.hitCooldown > 0) p.hitCooldown -= dt;
+      function recyclePlatform(p) {
+        const types = ["normal", "normal", "boost", "moving"];
+        const type = types[Math.floor(Math.random() * types.length)];
+        p.type = type;
+        p.w = type === "boost" ? 84 : 92;
+        p.x = 24 + Math.random() * (W - p.w - 48);
+        p.y = H - 14 + Math.random() * 24;
+        p.moveSpeed = type === "moving" ? (Math.random() < 0.5 ? -1 : 1) * (95 + score * 1.2) : 0;
+        p.hitCooldown = 0;
+      }
 
-        if (p.type === "moving") {
-          p.x += p.moveSpeed * dt;
-          if (p.x < 12) {
-            p.x = 12;
-            p.moveSpeed = Math.abs(p.moveSpeed);
-          } else if (p.x + p.w > W - 12) {
-            p.x = W - 12 - p.w;
-            p.moveSpeed = -Math.abs(p.moveSpeed);
-          }
+      function update(dt) {
+        const mult = getDynamicMult();
+        const moveDir = (keys.right ? 1 : 0) - (keys.left ? 1 : 0);
+
+        paddle.x += moveDir * paddle.speed * dt;
+        paddle.x = Math.max(8, Math.min(W - paddle.w - 8, paddle.x));
+
+        const gravity = 980 * mult;
+        ball.x += ball.vx * mult * dt;
+        ball.y += ball.vy * dt;
+        ball.vy += gravity * dt;
+
+        if (ball.x - ball.r < 8) {
+          ball.x = 8 + ball.r;
+          ball.vx = Math.abs(ball.vx);
+        } else if (ball.x + ball.r > W - 8) {
+          ball.x = W - 8 - ball.r;
+          ball.vx = -Math.abs(ball.vx);
+        }
+
+        if (ball.y - ball.r < 8) {
+          ball.y = 8 + ball.r;
+          ball.vy = Math.abs(ball.vy) * 0.85;
         }
 
         if (
-          p.hitCooldown <= 0 &&
           ball.vy > 0 &&
-          ball.y + ball.r >= p.y &&
-          ball.y - ball.r <= p.y + p.h &&
-          ball.x + ball.r >= p.x &&
-          ball.x - ball.r <= p.x + p.w
+          ball.y + ball.r >= paddle.y &&
+          ball.y - ball.r <= paddle.y + paddle.h &&
+          ball.x + ball.r >= paddle.x &&
+          ball.x - ball.r <= paddle.x + paddle.w
         ) {
-          p.hitCooldown = 0.14;
-          const boost = p.type === "boost" ? 1.28 : 1;
-          bounceFrom(p.x, p.y, p.w, boost);
+          bounceFrom(paddle.x, paddle.y, paddle.w, 1);
         }
 
-        p.y -= (34 + score * 0.45) * mult * dt;
-        if (p.y + p.h < 45) {
-          recyclePlatform(p);
+        for (const p of platforms) {
+          if (p.hitCooldown > 0) p.hitCooldown -= dt;
+
+          if (p.type === "moving") {
+            p.x += p.moveSpeed * dt;
+            if (p.x < 12) {
+              p.x = 12;
+              p.moveSpeed = Math.abs(p.moveSpeed);
+            } else if (p.x + p.w > W - 12) {
+              p.x = W - 12 - p.w;
+              p.moveSpeed = -Math.abs(p.moveSpeed);
+            }
+          }
+
+          if (
+            p.hitCooldown <= 0 &&
+            ball.vy > 0 &&
+            ball.y + ball.r >= p.y &&
+            ball.y - ball.r <= p.y + p.h &&
+            ball.x + ball.r >= p.x &&
+            ball.x - ball.r <= p.x + p.w
+          ) {
+            p.hitCooldown = 0.14;
+            bounceFrom(p.x, p.y, p.w, p.type === "boost" ? 1.28 : 1);
+          }
+
+          p.y -= (34 + score * 0.45) * mult * dt;
+          if (p.y + p.h < 45) {
+            recyclePlatform(p);
+          }
+        }
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const pt = particles[i];
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.vy += 260 * dt;
+          pt.life -= dt;
+          if (pt.life <= 0) particles.splice(i, 1);
+        }
+
+        if (ball.y - ball.r > H) {
+          triggerGameOver();
         }
       }
 
-      for (let i = particles.length - 1; i >= 0; i--) {
-        const pt = particles[i];
-        pt.x += pt.vx * dt;
-        pt.y += pt.vy * dt;
-        pt.vy += 260 * dt;
-        pt.life -= dt;
-        if (pt.life <= 0) particles.splice(i, 1);
-      }
+      function draw() {
+        ctx.clearRect(0, 0, W, H);
 
-      if (ball.y - ball.r > H) {
-        triggerGameOver();
-      }
-    }
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.07)";
+        ctx.lineWidth = 1;
+        for (let y = 50; y < H; y += 50) {
+          ctx.beginPath();
+          ctx.moveTo(0, y);
+          ctx.lineTo(W, y);
+          ctx.stroke();
+        }
 
-    function draw() {
-      ctx.clearRect(0, 0, W, H);
+        for (const p of platforms) {
+          if (p.type === "boost") ctx.fillStyle = "#34d399";
+          else if (p.type === "moving") ctx.fillStyle = "#fbbf24";
+          else ctx.fillStyle = "#64748b";
 
-      ctx.strokeStyle = "rgba(148, 163, 184, 0.07)";
-      ctx.lineWidth = 1;
-      for (let y = 50; y < H; y += 50) {
+          ctx.beginPath();
+          ctx.roundRect(p.x, p.y, p.w, p.h, 6);
+          ctx.fill();
+        }
+
+        ctx.fillStyle = "#3b82f6";
         ctx.beginPath();
-        ctx.moveTo(0, y);
-        ctx.lineTo(W, y);
-        ctx.stroke();
-      }
-
-      for (const p of platforms) {
-        if (p.type === "boost") ctx.fillStyle = "#34d399";
-        else if (p.type === "moving") ctx.fillStyle = "#fbbf24";
-        else ctx.fillStyle = "#64748b";
-
-        ctx.beginPath();
-        ctx.roundRect(p.x, p.y, p.w, p.h, 6);
+        ctx.roundRect(paddle.x, paddle.y, paddle.w, paddle.h, 7);
         ctx.fill();
-      }
 
-      ctx.fillStyle = "#3b82f6";
-      ctx.beginPath();
-      ctx.roundRect(paddle.x, paddle.y, paddle.w, paddle.h, 7);
-      ctx.fill();
-
-      ctx.fillStyle = "#38bdf8";
-      ctx.beginPath();
-      ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = "#e0f2fe";
-      ctx.beginPath();
-      ctx.arc(ball.x - 3.5, ball.y - 3.5, 3.2, 0, Math.PI * 2);
-      ctx.fill();
-
-      for (const pt of particles) {
-        ctx.globalAlpha = Math.max(0, pt.life / 0.32);
-        ctx.fillStyle = pt.color;
+        ctx.fillStyle = "#38bdf8";
         ctx.beginPath();
-        ctx.arc(pt.x, pt.y, 3, 0, Math.PI * 2);
+        ctx.arc(ball.x, ball.y, ball.r, 0, Math.PI * 2);
         ctx.fill();
+
+        ctx.fillStyle = "#e0f2fe";
+        ctx.beginPath();
+        ctx.arc(ball.x - 3.5, ball.y - 3.5, 3.2, 0, Math.PI * 2);
+        ctx.fill();
+
+        for (const pt of particles) {
+          ctx.globalAlpha = Math.max(0, pt.life / 0.32);
+          ctx.fillStyle = pt.color;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
       }
-      ctx.globalAlpha = 1;
-    }
 
-    function loop(now) {
-      if (gameState !== "playing") return;
-      const dt = Math.min(0.033, (now - lastTime) / 1000);
-      lastTime = now;
+      function loop(now) {
+        if (gameState !== "playing") return;
+        const dt = Math.min(0.033, (now - lastTime) / 1000);
+        lastTime = now;
 
-      update(dt);
-      draw();
+        update(dt);
+        draw();
 
-      if (gameState === "playing") {
-        animId = requestAnimationFrame(loop);
+        if (gameState === "playing") {
+          animId = requestAnimationFrame(loop);
+        }
       }
-    }
 
-    window.addEventListener("keydown", (e) => {
-      if (document.activeElement === nickInput) return;
-      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keys.left = true;
-      if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keys.right = true;
-      if (e.code === "Space") {
-        e.preventDefault();
-        if (gameState === "idle" || gameState === "gameover") startGame();
-        else togglePause();
-      }
-    });
-
-    window.addEventListener("keyup", (e) => {
-      if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keys.left = false;
-      if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keys.right = false;
-    });
-
-    function movePaddleByClientX(clientX) {
-      const rect = canvas.getBoundingClientRect();
-      const scaleX = W / rect.width;
-      const canvasX = (clientX - rect.left) * scaleX;
-      paddle.x = Math.max(8, Math.min(W - paddle.w - 8, canvasX - paddle.w / 2));
-    }
-
-    canvas.addEventListener("pointermove", (e) => {
-      if (gameState === "playing" && (e.pointerType === "mouse" ? e.buttons > 0 : true)) {
-        movePaddleByClientX(e.clientX);
-      }
-    });
-
-    canvas.addEventListener("pointerdown", (e) => {
-      ensureAudioContext();
-      if (gameState === "playing") movePaddleByClientX(e.clientX);
-    });
-
-    function bindHoldButton(btn, prop) {
-      btn.addEventListener("pointerdown", (e) => {
-        e.preventDefault();
-        ensureAudioContext();
-        keys[prop] = true;
+      window.addEventListener("keydown", (e) => {
+        if (document.activeElement === nickInput) return;
+        if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keys.left = true;
+        if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keys.right = true;
+        if (e.code === "Space") {
+          e.preventDefault();
+          if (gameState === "idle" || gameState === "gameover") startGame();
+          else togglePause();
+        }
       });
-      ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => {
-        btn.addEventListener(ev, () => {
-          keys[prop] = false;
+
+      window.addEventListener("keyup", (e) => {
+        if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") keys.left = false;
+        if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") keys.right = false;
+      });
+
+      function movePaddleByClientX(clientX) {
+        const rect = canvas.getBoundingClientRect();
+        const canvasX = ((clientX - rect.left) * W) / rect.width;
+        paddle.x = Math.max(8, Math.min(W - paddle.w - 8, canvasX - paddle.w / 2));
+      }
+
+      canvas.addEventListener("pointermove", (e) => {
+        if (gameState === "playing" && (e.pointerType === "mouse" ? e.buttons > 0 : true)) {
+          movePaddleByClientX(e.clientX);
+        }
+      });
+
+      canvas.addEventListener("pointerdown", (e) => {
+        ensureAudioContext();
+        if (gameState === "playing") movePaddleByClientX(e.clientX);
+      });
+
+      function bindHoldButton(btn, prop) {
+        if (!btn) return;
+        btn.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          ensureAudioContext();
+          keys[prop] = true;
+        });
+        ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => {
+          btn.addEventListener(ev, () => {
+            keys[prop] = false;
+          });
+        });
+      }
+
+      bindHoldButton(leftBtn, "left");
+      bindHoldButton(rightBtn, "right");
+
+      speedBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          speedBtns.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          baseMult = Number(btn.dataset.mult);
+          updateHud();
         });
       });
-    }
 
-    bindHoldButton(leftBtn, "left");
-    bindHoldButton(rightBtn, "right");
-
-    speedBtns.forEach((btn) => {
-      btn.addEventListener("click", () => {
-        speedBtns.forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        baseMult = Number(btn.dataset.mult);
-        updateHud();
+      feedbackBtn?.addEventListener("click", () => {
+        feedbackEnabled = !feedbackEnabled;
+        localStorage.setItem(FEEDBACK_KEY, feedbackEnabled ? "on" : "off");
+        syncFeedbackUi();
+        if (feedbackEnabled) {
+          ensureAudioContext();
+          triggerHaptic("normal");
+        }
       });
-    });
 
-    feedbackBtn.addEventListener("click", () => {
-      feedbackEnabled = !feedbackEnabled;
-      localStorage.setItem(FEEDBACK_KEY, feedbackEnabled ? "on" : "off");
-      syncFeedbackUi();
-      if (feedbackEnabled) {
-        ensureAudioContext();
-        triggerHaptic("normal");
-      }
-    });
-
-    saveScoreBtn.addEventListener("click", () => {
-      submitCurrentScore(nickInput.value);
-    });
-
-    nickInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
+      saveScoreBtn.addEventListener("click", () => {
         submitCurrentScore(nickInput.value);
-      }
-    });
+      });
 
-    lastNickBtn.addEventListener("click", () => {
-      const savedNick = (localStorage.getItem(NICK_KEY) || "").trim();
-      if (!savedNick) return;
-      nickInput.value = savedNick;
-      submitCurrentScore(savedNick);
-    });
+      nickInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          submitCurrentScore(nickInput.value);
+        }
+      });
 
-    startBtn.addEventListener("click", () => {
-      if (gameState === "paused") togglePause();
-      else startGame();
-    });
+      lastNickBtn?.addEventListener("click", () => {
+        const saved = normalizeName(localStorage.getItem(NICK_KEY));
+        if (!saved) return;
+        nickInput.value = saved;
+        submitCurrentScore(saved);
+      });
 
-    pauseBtn.addEventListener("click", togglePause);
+      startBtn.addEventListener("click", () => {
+        if (gameState === "paused") togglePause();
+        else startGame();
+      });
 
-    syncFeedbackUi();
-    resetGame();
-    draw();
-    loadLeaderboard();
+      pauseBtn?.addEventListener("click", togglePause);
+
+      syncFeedbackUi();
+      resetGame();
+      draw();
+      loadLeaderboard();
+    })();
   </script>
 </body>
 </html>
