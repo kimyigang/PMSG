@@ -111,6 +111,15 @@
       border-radius: 14px;
       padding: 0.9rem;
       box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      transition: transform 0.08s ease;
+    }
+
+    .game-card.shake-light {
+      transform: translateY(2px);
+    }
+
+    .game-card.shake-heavy {
+      transform: translateX(-3px) translateY(3px);
     }
 
     .canvas-wrap {
@@ -245,6 +254,12 @@
       align-items: center;
     }
 
+    .action-group {
+      display: flex;
+      gap: 0.35rem;
+      align-items: center;
+    }
+
     .speed-label {
       font-size: 0.8rem;
       color: var(--muted);
@@ -274,14 +289,17 @@
       color: var(--muted);
       border: 1px solid var(--border);
       border-radius: 8px;
-      padding: 0.45rem 0.8rem;
-      font-size: 0.82rem;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.8rem;
       font-weight: 700;
       cursor: pointer;
     }
 
-    .btn-ghost:hover {
+    .btn-ghost:hover,
+    .btn-ghost.active {
       color: var(--text);
+      border-color: var(--accent);
+      background: rgba(59, 130, 246, 0.14);
     }
 
     .touch-pads {
@@ -413,7 +431,7 @@
     </div>
   </div>
 
-  <main class="game-card">
+  <main id="gameCard" class="game-card">
     <div class="canvas-wrap">
       <canvas id="gameCanvas" width="450" height="600"></canvas>
 
@@ -446,7 +464,10 @@
         <button type="button" class="speed-btn active" data-mult="1.6">1.6x</button>
         <button type="button" class="speed-btn" data-mult="2.1">2.1x</button>
       </div>
-      <button type="button" id="pauseBtn" class="btn-ghost">일시정지 (Space)</button>
+      <div class="action-group">
+        <button type="button" id="feedbackBtn" class="btn-ghost active">진동/사운드 ON</button>
+        <button type="button" id="pauseBtn" class="btn-ghost">일시정지</button>
+      </div>
     </div>
 
     <div class="touch-pads">
@@ -484,7 +505,9 @@
 
     const BEST_KEY = "pmsg_bounce_game_best_v2";
     const NICK_KEY = "pmsg_bounce_game_nick_v1";
+    const FEEDBACK_KEY = "pmsg_bounce_feedback_v1";
 
+    const gameCard = document.getElementById("gameCard");
     const canvas = document.getElementById("gameCanvas");
     const ctx = canvas.getContext("2d");
 
@@ -499,6 +522,7 @@
     const saveScoreBtn = document.getElementById("saveScoreBtn");
     const lastNickBtn = document.getElementById("lastNickBtn");
     const startBtn = document.getElementById("startBtn");
+    const feedbackBtn = document.getElementById("feedbackBtn");
     const pauseBtn = document.getElementById("pauseBtn");
     const leftBtn = document.getElementById("leftBtn");
     const rightBtn = document.getElementById("rightBtn");
@@ -512,12 +536,16 @@
     let best = Number(localStorage.getItem(BEST_KEY) || 0);
     bestVal.textContent = best;
 
+    let feedbackEnabled = localStorage.getItem(FEEDBACK_KEY) !== "off";
+    let audioCtx = null;
+
     let baseMult = 1.6;
     let score = 0;
     let scoreSubmitted = false;
     let gameState = "idle"; // "idle" | "playing" | "paused" | "gameover"
     let animId = null;
     let lastTime = 0;
+    let shakeTimer = null;
 
     const keys = { left: false, right: false };
 
@@ -525,6 +553,88 @@
     const paddle = { w: 96, h: 14, x: W / 2 - 48, y: H - 54, speed: 520 };
     let platforms = [];
     let particles = [];
+
+    function syncFeedbackUi() {
+      feedbackBtn.textContent = feedbackEnabled ? "진동/사운드 ON" : "진동/사운드 OFF";
+      feedbackBtn.classList.toggle("active", feedbackEnabled);
+    }
+
+    function ensureAudioContext() {
+      if (!feedbackEnabled) return null;
+      const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextClass) return null;
+      if (!audioCtx) {
+        audioCtx = new AudioContextClass();
+      }
+      if (audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(freq, endFreq, durationSec, gainPeak = 0.08, type = "sine") {
+      const ctxAudio = ensureAudioContext();
+      if (!ctxAudio) return;
+
+      try {
+        const now = ctxAudio.currentTime;
+        const osc = ctxAudio.createOscillator();
+        const gain = ctxAudio.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        if (endFreq && endFreq !== freq) {
+          osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), now + durationSec);
+        }
+
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.linearRampToValueAtTime(gainPeak, now + 0.008);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + durationSec);
+
+        osc.connect(gain);
+        gain.connect(ctxAudio.destination);
+        osc.start(now);
+        osc.stop(now + durationSec + 0.01);
+      } catch {
+        // 오디오 제한 환경 무시
+      }
+    }
+
+    function triggerShake(heavy = false) {
+      if (!feedbackEnabled) return;
+      clearTimeout(shakeTimer);
+      gameCard.classList.remove("shake-light", "shake-heavy");
+      gameCard.classList.add(heavy ? "shake-heavy" : "shake-light");
+      shakeTimer = setTimeout(() => {
+        gameCard.classList.remove("shake-light", "shake-heavy");
+      }, heavy ? 140 : 75);
+    }
+
+    function triggerHaptic(kind) {
+      if (!feedbackEnabled) return;
+
+      // 1. Android / 지원 브라우저 진동
+      if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+        try {
+          if (kind === "normal") navigator.vibrate(14);
+          else if (kind === "boost") navigator.vibrate([16, 18, 28]);
+          else if (kind === "gameover") navigator.vibrate([50, 30, 70]);
+        } catch {
+          // 무시
+        }
+      }
+
+      // 2. iOS 포함 전 기기 공통 Web Audio 타격감 + 미세 화면 반응
+      if (kind === "normal") {
+        playTone(320, 460, 0.055, 0.06, "triangle");
+        triggerShake(false);
+      } else if (kind === "boost") {
+        playTone(440, 780, 0.11, 0.085, "sine");
+        triggerShake(false);
+      } else if (kind === "gameover") {
+        playTone(230, 85, 0.24, 0.1, "sawtooth");
+        triggerShake(true);
+      }
+    }
 
     function getDbBaseUrl() {
       return FIREBASE_CONFIG.databaseURL.replace(/\/+$/, "");
@@ -724,6 +834,7 @@
     }
 
     function startGame() {
+      ensureAudioContext();
       resetGame();
       gameState = "playing";
       submitRow.style.display = "none";
@@ -736,6 +847,7 @@
 
     function triggerGameOver() {
       gameState = "gameover";
+      triggerHaptic("gameover");
       if (score > best) {
         best = score;
         localStorage.setItem(BEST_KEY, String(best));
@@ -758,6 +870,7 @@
         startBtn.textContent = "계속하기";
         overlay.classList.remove("hidden");
       } else if (gameState === "paused") {
+        ensureAudioContext();
         gameState = "playing";
         overlay.classList.add("hidden");
         lastTime = performance.now();
@@ -781,6 +894,7 @@
       }
       updateHud();
       spawnSparks(ball.x, ball.y + ball.r, boostMultiplier > 1 ? "#34d399" : "#38bdf8");
+      triggerHaptic(boostMultiplier > 1 ? "boost" : "normal");
     }
 
     function recyclePlatform(p) {
@@ -966,12 +1080,14 @@
     });
 
     canvas.addEventListener("pointerdown", (e) => {
+      ensureAudioContext();
       if (gameState === "playing") movePaddleByClientX(e.clientX);
     });
 
     function bindHoldButton(btn, prop) {
       btn.addEventListener("pointerdown", (e) => {
         e.preventDefault();
+        ensureAudioContext();
         keys[prop] = true;
       });
       ["pointerup", "pointerleave", "pointercancel"].forEach((ev) => {
@@ -991,6 +1107,16 @@
         baseMult = Number(btn.dataset.mult);
         updateHud();
       });
+    });
+
+    feedbackBtn.addEventListener("click", () => {
+      feedbackEnabled = !feedbackEnabled;
+      localStorage.setItem(FEEDBACK_KEY, feedbackEnabled ? "on" : "off");
+      syncFeedbackUi();
+      if (feedbackEnabled) {
+        ensureAudioContext();
+        triggerHaptic("normal");
+      }
     });
 
     saveScoreBtn.addEventListener("click", () => {
@@ -1018,6 +1144,7 @@
 
     pauseBtn.addEventListener("click", togglePause);
 
+    syncFeedbackUi();
     resetGame();
     draw();
     loadLeaderboard();
