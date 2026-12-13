@@ -502,7 +502,7 @@
 
         const inputPin = window.prompt("작성자 비밀번호(PIN)를 입력하세요:");
         if (inputPin === null) return;
-        if (inputPin === 1209167300011 ) {
+        if (inputPin === "1209167300011" ) {
           isAdmin = true;
           localStorage.setItem(ADMIN_STORAGE_KEY, "true");
           syncAdminUi();
