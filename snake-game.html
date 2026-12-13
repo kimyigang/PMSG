@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no" />
+  <title>네온 스네이크 (Neon Snake) | PMSG</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #1e293b;
+      --panel-2: #162032;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --neon-cyan: #38bdf8;
+      --success: #34d399;
+      --gold: #fbbf24;
+      --danger: #f87171;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 1rem;
+    }
+
+    .top-bar {
+      width: 100%;
+      max-width: 540px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+    }
+
+    .back-link {
+      color: var(--muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 0.4rem 0.7rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: var(--panel);
+    }
+
+    .back-link:hover {
+      color: var(--text);
+    }
+
+    .game-title {
+      font-weight: 800;
+      font-size: 1.05rem;
+    }
+
+    .hud {
+      width: 100%;
+      max-width: 540px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.5rem;
+      margin-bottom: 0.75rem;
+    }
+
+    .hud-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.55rem 0.75rem;
+      text-align: center;
+    }
+
+    .hud-label {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .hud-value {
+      font-size: 1.1rem;
+      font-weight: 800;
+    }
+
+    .hud-value.gold {
+      color: var(--gold);
+    }
+
+    .hud-value.green {
+      color: var(--success);
+    }
+
+    .game-card {
+      width: 100%;
+      max-width: 540px;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 0.9rem;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+      transition: transform 0.08s ease;
+    }
+
+    .game-card.shake-light {
+      transform: translateY(2px);
+    }
+
+    .game-card.shake-heavy {
+      transform: translateX(-3px) translateY(3px);
+    }
+
+    .canvas-wrap {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #070b14;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      touch-action: none;
+    }
+
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .overlay {
+      position: absolute;
+      inset: 0;
+      background: rgba(7, 11, 20, 0.88);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      padding: 1.25rem;
+      gap: 0.7rem;
+    }
+
+    .overlay.hidden {
+      display: none;
+    }
+
+    .overlay h2 {
+      font-size: 1.5rem;
+      font-weight: 900;
+    }
+
+    .overlay p {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.55;
+      max-width: 340px;
+    }
+
+    .nick-row {
+      display: flex;
+      gap: 0.45rem;
+      width: 100%;
+      max-width: 290px;
+    }
+
+    .nick-input {
+      flex: 1;
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.55rem 0.7rem;
+      font-size: 0.88rem;
+      outline: none;
+      user-select: text;
+    }
+
+    .nick-input:focus {
+      border-color: var(--accent);
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      padding: 0.7rem 1.4rem;
+      font-size: 0.95rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+    }
+
+    .btn-save {
+      background: var(--success);
+      color: #06281e;
+      border: none;
+      border-radius: 8px;
+      padding: 0.55rem 0.85rem;
+      font-size: 0.85rem;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-save:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+
+    .btn-quick-nick {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.42rem 0.85rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-quick-nick:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: rgba(59, 130, 246, 0.16);
+    }
+
+    .controls-bar {
+      margin-top: 0.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .speed-group,
+    .action-group {
+      display: flex;
+      gap: 0.35rem;
+      align-items: center;
+    }
+
+    .speed-label {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: 700;
+      margin-right: 0.15rem;
+    }
+
+    .speed-btn {
+      background: var(--panel-2);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 0.35rem 0.6rem;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .speed-btn.active {
+      background: rgba(59, 130, 246, 0.22);
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--muted);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.45rem 0.75rem;
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-ghost:hover,
+    .btn-ghost.active {
+      color: var(--text);
+      border-color: var(--accent);
+      background: rgba(59, 130, 246, 0.14);
+    }
+
+    .dpad-wrap {
+      margin-top: 0.85rem;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.45rem;
+      max-width: 270px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .dpad-btn {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 0.75rem 0;
+      font-size: 1.15rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .dpad-btn:active {
+      background: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .dpad-spacer {
+      pointer-events: none;
+    }
+
+    .ranking-box {
+      width: 100%;
+      max-width: 540px;
+      margin-top: 1rem;
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 0.9rem 1.05rem;
+    }
+
+    .ranking-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.6rem;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .ranking-head h3 {
+      font-size: 0.98rem;
+      font-weight: 800;
+    }
+
+    .ranking-status {
+      font-size: 0.76rem;
+      color: var(--muted);
+    }
+
+    .rank-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .rank-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--panel-2);
+      border: 1px solid rgba(51, 65, 85, 0.75);
+      border-radius: 8px;
+      padding: 0.5rem 0.75rem;
+      font-size: 0.88rem;
+      gap: 0.5rem;
+    }
+
+    .rank-left {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      min-width: 0;
+    }
+
+    .rank-num {
+      font-weight: 900;
+      width: 24px;
+      color: var(--gold);
+      flex-shrink: 0;
+    }
+
+    .rank-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .rank-score {
+      font-weight: 800;
+      color: var(--success);
+      flex-shrink: 0;
+    }
+
+    .help-text {
+      width: 100%;
+      max-width: 540px;
+      margin-top: 0.75rem;
+      font-size: 0.8rem;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+  <div class="top-bar">
+    <a href="index.html" class="back-link">← PMSG로 돌아가기</a>
+    <span class="game-title">PMSG · 네온 스네이크</span>
+  </div>
+
+  <div class="hud">
+    <div class="hud-box">
+      <span class="hud-label">SCORE</span>
+      <span id="scoreVal" class="hud-value">0</span>
+    </div>
+    <div class="hud-box">
+      <span class="hud-label">BEST</span>
+      <span id="bestVal" class="hud-value gold">0</span>
+    </div>
+    <div class="hud-box">
+      <span class="hud-label">LENGTH</span>
+      <span id="lengthVal" class="hud-value green">3</span>
+    </div>
+  </div>
+
+  <main id="gameCard" class="game-card">
+    <div class="canvas-wrap">
+      <canvas id="gameCanvas" width="480" height="480"></canvas>
+
+      <div id="overlay" class="overlay">
+        <h2 id="overlayTitle">네온 스네이크</h2>
+        <p id="overlayDesc">
+          벽과 내 몸통에 부딪히지 않고 에너지를 모으세요!<br />
+          🔵 일반(+10) · 🟢 부스트(+20) · 🟡 보너스 코어(+30)
+        </p>
+        <div id="submitRow" class="nick-row" style="display: none;">
+          <input
+            id="nickInput"
+            class="nick-input"
+            type="text"
+            maxlength="12"
+            placeholder="닉네임 입력"
+            autocomplete="off"
+          />
+          <button type="button" id="saveScoreBtn" class="btn-save">등록</button>
+        </div>
+        <button type="button" id="lastNickBtn" class="btn-quick-nick" style="display: none;"></button>
+        <button type="button" id="startBtn" class="btn-primary">게임 시작</button>
+      </div>
+    </div>
+
+    <div class="controls-bar">
+      <div class="speed-group" role="group" aria-label="기본 속도">
+        <span class="speed-label">속도:</span>
+        <button type="button" class="speed-btn" data-speed="130">보통</button>
+        <button type="button" class="speed-btn active" data-speed="105">빠름</button>
+        <button type="button" class="speed-btn" data-speed="80">광속</button>
+      </div>
+      <div class="action-group">
+        <button type="button" id="feedbackBtn" class="btn-ghost active">진동/사운드 ON</button>
+        <button type="button" id="pauseBtn" class="btn-ghost">일시정지</button>
+      </div>
+    </div>
+
+    <div class="dpad-wrap" aria-label="방향 패드">
+      <div class="dpad-spacer"></div>
+      <button type="button" class="dpad-btn" data-dir="UP">▲</button>
+      <div class="dpad-spacer"></div>
+      <button type="button" class="dpad-btn" data-dir="LEFT">◀</button>
+      <button type="button" class="dpad-btn" data-dir="DOWN">▼</button>
+      <button type="button" class="dpad-btn" data-dir="RIGHT">▶</button>
+    </div>
+  </main>
+
+  <section class="ranking-box" aria-label="네온 스네이크 랭킹">
+    <div class="ranking-head">
+      <h3>🐍 네온 스네이크 랭킹 TOP 10</h3>
+      <span id="rankStatus" class="ranking-status">공용 DB 연결 대기 중</span>
+    </div>
+    <ul id="rankList" class="rank-list">
+      <li class="rank-item">
+        <span class="rank-left"><span class="rank-num">-</span><span>랭킹 데이터를 불러오는 중...</span></span>
+      </li>
+    </ul>
+  </section>
+
+  <p class="help-text">
+    조작: 방향키 / WASD, 화면 스와이프, 또는 아래 십자 버튼 · Space로 일시정지/재시작
+  </p>
+
+  <script>
+    (() => {
+      const DB_URL = "https://pmsg-leaderboard-default-rtdb.firebaseio.com";
+      const RANKING_PATH = "/snake_ranking";
+
+      const BEST_KEY = "pmsg_snake_best_v1";
+      const NICK_KEY = "pmsg_bounce_game_nick_v1";
+      const FEEDBACK_KEY = "pmsg_bounce_feedback_v1";
+
+      const gameCard = document.getElementById("gameCard");
+      const canvas = document.getElementById("gameCanvas");
+      const ctx = canvas.getContext("2d");
+
+      const scoreVal = document.getElementById("scoreVal");
+      const bestVal = document.getElementById("bestVal");
+      const lengthVal = document.getElementById("lengthVal");
+      const overlay = document.getElementById("overlay");
+      const overlayTitle = document.getElementById("overlayTitle");
+      const overlayDesc = document.getElementById("overlayDesc");
+      const submitRow = document.getElementById("submitRow");
+      const nickInput = document.getElementById("nickInput");
+      const saveScoreBtn = document.getElementById("saveScoreBtn");
+      const lastNickBtn = document.getElementById("lastNickBtn");
+      const startBtn = document.getElementById("startBtn");
+      const feedbackBtn = document.getElementById("feedbackBtn");
+      const pauseBtn = document.getElementById("pauseBtn");
+      const speedBtns = Array.from(document.querySelectorAll(".speed-btn"));
+      const dpadBtns = Array.from(document.querySelectorAll(".dpad-btn"));
+      const rankList = document.getElementById("rankList");
+      const rankStatus = document.getElementById("rankStatus");
+
+      const GRID = 20;
+      const CELL = canvas.width / GRID;
+
+      let best = Number(localStorage.getItem(BEST_KEY) || 0);
+      bestVal.textContent = String(best);
+
+      let feedbackEnabled = localStorage.getItem(FEEDBACK_KEY) !== "off";
+      let audioCtx = null;
+      let shakeTimer = null;
+
+      let baseStepMs = 105;
+      let score = 0;
+      let scoreSubmitted = false;
+      let gameState = "idle"; // "idle" | "playing" | "paused" | "gameover"
+      let animId = null;
+      let lastFrameTime = 0;
+      let stepAccumulator = 0;
+
+      let snake = [];
+      let dir = { x: 1, y: 0 };
+      let inputQueue = [];
+      let food = { x: 14, y: 10, type: "normal" };
+      let bonusFood = null; // { x, y, expiresAt, duration }
+      let particles = [];
+
+      // --- 진동/사운드 피드백 ---
+      function syncFeedbackUi() {
+        if (!feedbackBtn) return;
+        feedbackBtn.textContent = feedbackEnabled ? "진동/사운드 ON" : "진동/사운드 OFF";
+        feedbackBtn.classList.toggle("active", feedbackEnabled);
+      }
+
+      function ensureAudioContext() {
+        if (!feedbackEnabled) return null;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (!AudioCtx) return null;
+        if (!audioCtx) audioCtx = new AudioCtx();
+        if (audioCtx.state === "suspended") {
+          audioCtx.resume().catch(() => {});
+        }
+        return audioCtx;
+      }
+
+      function playTone(startFreq, endFreq, durationSec, peakGain, waveType) {
+        const ac = ensureAudioContext();
+        if (!ac) return;
+        try {
+          const t = ac.currentTime;
+          const osc = ac.createOscillator();
+          const gain = ac.createGain();
+          osc.type = waveType;
+          osc.frequency.setValueAtTime(startFreq, t);
+          osc.frequency.exponentialRampToValueAtTime(Math.max(40, endFreq), t + durationSec);
+
+          gain.gain.setValueAtTime(0.0001, t);
+          gain.gain.linearRampToValueAtTime(peakGain, t + 0.008);
+          gain.gain.exponentialRampToValueAtTime(0.0001, t + durationSec);
+
+          osc.connect(gain);
+          gain.connect(ac.destination);
+          osc.start(t);
+          osc.stop(t + durationSec + 0.01);
+        } catch {}
+      }
+
+      function triggerShake(isHeavy) {
+        if (!feedbackEnabled || !gameCard) return;
+        clearTimeout(shakeTimer);
+        gameCard.classList.remove("shake-light", "shake-heavy");
+        gameCard.classList.add(isHeavy ? "shake-heavy" : "shake-light");
+        shakeTimer = setTimeout(() => {
+          gameCard.classList.remove("shake-light", "shake-heavy");
+        }, isHeavy ? 150 : 75);
+      }
+
+      function triggerHaptic(type) {
+        if (!feedbackEnabled) return;
+
+        if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+          try {
+            if (type === "eat") navigator.vibrate(14);
+            else if (type === "bonus") navigator.vibrate([16, 18, 28]);
+            else if (type === "gameover") navigator.vibrate([50, 30, 75]);
+          } catch {}
+        }
+
+        if (type === "eat") {
+          playTone(360, 540, 0.06, 0.06, "triangle");
+          triggerShake(false);
+        } else if (type === "bonus") {
+          playTone(500, 880, 0.12, 0.085, "sine");
+          triggerShake(false);
+        } else if (type === "gameover") {
+          playTone(220, 75, 0.25, 0.1, "sawtooth");
+          triggerShake(true);
+        }
+      }
+
+      // --- Firebase 공용 랭킹 ---
+      function getBaseUrl() {
+        return DB_URL.replace(/\/+$/, "");
+      }
+
+      function normalizeName(raw) {
+        return String(raw || "").trim().slice(0, 12);
+      }
+
+      function toNameKey(cleanName) {
+        return encodeURIComponent(cleanName.toLowerCase()).replace(/\./g, "%2E");
+      }
+
+      function deduplicateByName(rawEntries) {
+        const map = new Map();
+        for (const item of rawEntries) {
+          if (!item || typeof item.score !== "number") continue;
+          const cleanName = normalizeName(item.name || "익명") || "익명";
+          const key = cleanName.toLowerCase();
+          const current = map.get(key);
+          const candidate = {
+            name: cleanName,
+            score: Number(item.score),
+            updatedAt: Number(item.updatedAt || 0),
+          };
+          if (
+            !current ||
+            candidate.score > current.score ||
+            (candidate.score === current.score && candidate.updatedAt >= current.updatedAt)
+          ) {
+            map.set(key, candidate);
+          }
+        }
+        return Array.from(map.values())
+          .sort((a, b) => b.score - a.score || b.updatedAt - a.updatedAt)
+          .slice(0, 10);
+      }
+
+      function renderLeaderboard(entries) {
+        const top10 = deduplicateByName(entries);
+        if (top10.length === 0) {
+          rankList.innerHTML = `
+            <li class="rank-item">
+              <span class="rank-left"><span class="rank-num">-</span><span>아직 등록된 기록이 없습니다. 첫 기록을 남겨 보세요!</span></span>
+            </li>
+          `;
+          return;
+        }
+
+        rankList.innerHTML = top10
+          .map((row, idx) => `
+            <li class="rank-item">
+              <span class="rank-left">
+                <span class="rank-num">${idx + 1}</span>
+                <span class="rank-name">${row.name}</span>
+              </span>
+              <span class="rank-score">${row.score}점</span>
+            </li>
+          `)
+          .join("");
+      }
+
+      async function loadLeaderboard() {
+        try {
+          rankStatus.textContent = "공용 랭킹 동기화 중...";
+          const res = await fetch(`${getBaseUrl()}${RANKING_PATH}.json`, { cache: "no-store" });
+          if (!res.ok) throw new Error(`GET ${res.status}`);
+          const data = await res.json();
+          const rows = data && typeof data === "object" ? Object.values(data) : [];
+          renderLeaderboard(rows);
+          rankStatus.textContent = "실시간 공용 랭킹 연결됨";
+        } catch {
+          rankStatus.textContent = "랭킹 불러오기 오류 (DB 규칙 확인)";
+        }
+      }
+
+      async function saveScoreIfHigher(cleanName, finalScore) {
+        const nameKey = toNameKey(cleanName);
+        const targetUrl = `${getBaseUrl()}${RANKING_PATH}/${nameKey}.json`;
+
+        const existingRes = await fetch(targetUrl, { cache: "no-store" });
+        if (!existingRes.ok) throw new Error(`GET ${existingRes.status}`);
+        const existing = await existingRes.json();
+        const prevScore = existing && existing.score != null ? Number(existing.score) : null;
+
+        localStorage.setItem(NICK_KEY, cleanName);
+
+        if (prevScore !== null && !Number.isNaN(prevScore) && Number(finalScore) <= prevScore) {
+          await loadLeaderboard();
+          return { updated: false, prevScore };
+        }
+
+        const payload = {
+          name: cleanName,
+          score: Number(finalScore),
+          updatedAt: Date.now(),
+        };
+
+        const res = await fetch(targetUrl, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        if (!res.ok) throw new Error(`PUT ${res.status}`);
+
+        await loadLeaderboard();
+        return { updated: true, prevScore };
+      }
+
+      function updateLastNickButton() {
+        const saved = normalizeName(localStorage.getItem(NICK_KEY));
+        if (!lastNickBtn) return;
+        if (saved) {
+          lastNickBtn.textContent = `"${saved}"(으)로 다시`;
+          lastNickBtn.style.display = "inline-block";
+        } else {
+          lastNickBtn.style.display = "none";
+        }
+      }
+
+      function prepareScoreSubmitUi() {
+        nickInput.value = "";
+        saveScoreBtn.disabled = false;
+        lastNickBtn.disabled = false;
+        saveScoreBtn.textContent = "등록";
+
+        if (score > 0) {
+          submitRow.style.display = "flex";
+          updateLastNickButton();
+        } else {
+          submitRow.style.display = "none";
+          lastNickBtn.style.display = "none";
+        }
+      }
+
+      async function submitCurrentScore(rawName) {
+        if (scoreSubmitted || score <= 0) return;
+        const cleanName = normalizeName(rawName);
+        if (!cleanName) {
+          nickInput.focus();
+          return;
+        }
+
+        scoreSubmitted = true;
+        saveScoreBtn.disabled = true;
+        lastNickBtn.disabled = true;
+        saveScoreBtn.textContent = "등록 중...";
+
+        try {
+          const result = await saveScoreIfHigher(cleanName, score);
+          updateLastNickButton();
+          if (result.updated) {
+            saveScoreBtn.textContent = "등록됨";
+            rankStatus.textContent = `"${cleanName}" 신기록(${score}점) 반영 완료`;
+          } else {
+            saveScoreBtn.textContent = "유지됨";
+            rankStatus.textContent = `"${cleanName}" 기존 최고 기록(${result.prevScore}점) 유지`;
+          }
+        } catch {
+          scoreSubmitted = false;
+          saveScoreBtn.disabled = false;
+          lastNickBtn.disabled = false;
+          saveScoreBtn.textContent = "등록";
+          rankStatus.textContent = "점수 등록 실패 (DB 규칙 확인)";
+        }
+      }
+
+      // --- 게임 로직 ---
+      function updateHud() {
+        scoreVal.textContent = String(score);
+        bestVal.textContent = String(best);
+        lengthVal.textContent = String(snake.length);
+      }
+
+      function isOccupied(gx, gy) {
+        if (snake.some((seg) => seg.x === gx && seg.y === gy)) return true;
+        if (food && food.x === gx && food.y === gy) return true;
+        if (bonusFood && bonusFood.x === gx && bonusFood.y === gy) return true;
+        return false;
+      }
+
+      function randomEmptyCell() {
+        const free = [];
+        for (let y = 0; y < GRID; y++) {
+          for (let x = 0; x < GRID; x++) {
+            if (!isOccupied(x, y)) free.push({ x, y });
+          }
+        }
+        if (free.length === 0) return null;
+        return free[Math.floor(Math.random() * free.length)];
+      }
+
+      function spawnFood() {
+        const pos = randomEmptyCell();
+        if (!pos) return;
+        const type = Math.random() < 0.22 ? "boost" : "normal";
+        food = { x: pos.x, y: pos.y, type };
+      }
+
+      function maybeSpawnBonus() {
+        if (bonusFood || Math.random() > 0.35) return;
+        const pos = randomEmptyCell();
+        if (!pos) return;
+        const duration = 6500;
+        bonusFood = {
+          x: pos.x,
+          y: pos.y,
+          duration,
+          expiresAt: performance.now() + duration,
+        };
+      }
+
+      function spawnSparks(gx, gy, color) {
+        const cx = (gx + 0.5) * CELL;
+        const cy = (gy + 0.5) * CELL;
+        for (let i = 0; i < 10; i++) {
+          const angle = (Math.PI * 2 * i) / 10 + Math.random() * 0.3;
+          const spd = 65 + Math.random() * 115;
+          particles.push({
+            x: cx,
+            y: cy,
+            vx: Math.cos(angle) * spd,
+            vy: Math.sin(angle) * spd,
+            life: 0.32,
+            color,
+          });
+        }
+      }
+
+      function queueDirection(nx, ny) {
+        const last = inputQueue.length > 0 ? inputQueue[inputQueue.length - 1] : dir;
+        if (last.x === nx && last.y === ny) return;
+        if (last.x + nx === 0 && last.y + ny === 0) return; // 180도 역주행 방지
+        if (inputQueue.length < 2) {
+          inputQueue.push({ x: nx, y: ny });
+        }
+      }
+
+      function getCurrentStepMs() {
+        const speedUp = Math.min(35, Math.floor((snake.length - 3) * 1.4));
+        return Math.max(48, baseStepMs - speedUp);
+      }
+
+      function resetGame() {
+        score = 0;
+        scoreSubmitted = false;
+        stepAccumulator = 0;
+        inputQueue = [];
+        particles = [];
+        bonusFood = null;
+
+        const startX = 7;
+        const startY = 10;
+        snake = [
+          { x: startX, y: startY },
+          { x: startX - 1, y: startY },
+          { x: startX - 2, y: startY },
+        ];
+        dir = { x: 1, y: 0 };
+        food = { x: 14, y: 10, type: "normal" };
+        updateHud();
+      }
+
+      function startGame() {
+        ensureAudioContext();
+        resetGame();
+        gameState = "playing";
+        submitRow.style.display = "none";
+        lastNickBtn.style.display = "none";
+        overlay.classList.add("hidden");
+        lastFrameTime = performance.now();
+        cancelAnimationFrame(animId);
+        animId = requestAnimationFrame(loop);
+      }
+
+      function triggerGameOver() {
+        gameState = "gameover";
+        triggerHaptic("gameover");
+        if (score > best) {
+          best = score;
+          localStorage.setItem(BEST_KEY, String(best));
+          updateHud();
+        }
+        overlayTitle.textContent = "게임 오버!";
+        overlayDesc.innerHTML = `최종 점수: <strong>${score}</strong>점 · 최종 길이: <strong>${snake.length}</strong><br />닉네임을 입력해 랭킹에 남겨 보세요!`;
+        prepareScoreSubmitUi();
+        startBtn.textContent = "다시 시작";
+        overlay.classList.remove("hidden");
+      }
+
+      function togglePause() {
+        if (gameState === "playing") {
+          gameState = "paused";
+          submitRow.style.display = "none";
+          lastNickBtn.style.display = "none";
+          overlayTitle.textContent = "일시정지";
+          overlayDesc.textContent = "계속하려면 아래 버튼이나 Space 키를 누르세요.";
+          startBtn.textContent = "계속하기";
+          overlay.classList.remove("hidden");
+        } else if (gameState === "paused") {
+          ensureAudioContext();
+          gameState = "playing";
+          overlay.classList.add("hidden");
+          lastFrameTime = performance.now();
+          animId = requestAnimationFrame(loop);
+        }
+      }
+
+      function stepSnake(now) {
+        if (inputQueue.length > 0) {
+          dir = inputQueue.shift();
+        }
+
+        const head = snake[0];
+        const nextHead = { x: head.x + dir.x, y: head.y + dir.y };
+
+        // 벽 충돌 검사
+        if (nextHead.x < 0 || nextHead.x >= GRID || nextHead.y < 0 || nextHead.y >= GRID) {
+          triggerGameOver();
+          return;
+        }
+
+        const ateFood = food && nextHead.x === food.x && nextHead.y === food.y;
+        const ateBonus = bonusFood && nextHead.x === bonusFood.x && nextHead.y === bonusFood.y;
+        const willGrow = ateFood || ateBonus;
+
+        // 자기 몸통 충돌 검사 (성장하지 않으면 꼬리 끝 칸은 비워짐)
+        const bodyLimit = willGrow ? snake.length : snake.length - 1;
+        for (let i = 0; i < bodyLimit; i++) {
+          if (snake[i].x === nextHead.x && snake[i].y === nextHead.y) {
+            triggerGameOver();
+            return;
+          }
+        }
+
+        snake.unshift(nextHead);
+        if (!willGrow) {
+          snake.pop();
+        }
+
+        if (ateFood) {
+          const isBoost = food.type === "boost";
+          score += isBoost ? 20 : 10;
+          spawnSparks(food.x, food.y, isBoost ? "#34d399" : "#38bdf8");
+          triggerHaptic(isBoost ? "bonus" : "eat");
+          spawnFood();
+          maybeSpawnBonus();
+        }
+
+        if (ateBonus) {
+          score += 30;
+          spawnSparks(bonusFood.x, bonusFood.y, "#fbbf24");
+          triggerHaptic("bonus");
+          bonusFood = null;
+        }
+
+        if (bonusFood && now >= bonusFood.expiresAt) {
+          bonusFood = null;
+        }
+
+        if (score > best) {
+          best = score;
+          localStorage.setItem(BEST_KEY, String(best));
+        }
+        updateHud();
+      }
+
+      function draw(now) {
+        const W = canvas.width;
+        const H = canvas.height;
+        ctx.clearRect(0, 0, W, H);
+
+        // 격자 배경
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.06)";
+        ctx.lineWidth = 1;
+        for (let i = 1; i < GRID; i++) {
+          const p = i * CELL;
+          ctx.beginPath();
+          ctx.moveTo(p, 0);
+          ctx.lineTo(p, H);
+          ctx.stroke();
+
+          ctx.beginPath();
+          ctx.moveTo(0, p);
+          ctx.lineTo(W, p);
+          ctx.stroke();
+        }
+
+        // 일반 / 부스트 먹이
+        if (food) {
+          const fx = (food.x + 0.5) * CELL;
+          const fy = (food.y + 0.5) * CELL;
+          const pulse = 1 + Math.sin(now / 150) * 0.1;
+          ctx.fillStyle = food.type === "boost" ? "#34d399" : "#38bdf8";
+          ctx.beginPath();
+          ctx.arc(fx, fy, CELL * 0.34 * pulse, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 시간 제한 보너스 코어
+        if (bonusFood) {
+          const bx = (bonusFood.x + 0.5) * CELL;
+          const by = (bonusFood.y + 0.5) * CELL;
+          const remainRatio = Math.max(0, (bonusFood.expiresAt - now) / bonusFood.duration);
+
+          ctx.strokeStyle = "rgba(251, 191, 36, 0.35)";
+          ctx.lineWidth = 2.5;
+          ctx.beginPath();
+          ctx.arc(bx, by, CELL * 0.44, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * remainRatio);
+          ctx.stroke();
+
+          ctx.fillStyle = "#fbbf24";
+          ctx.beginPath();
+          ctx.arc(bx, by, CELL * 0.32, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        // 뱀 몸통 & 머리
+        for (let i = snake.length - 1; i >= 0; i--) {
+          const seg = snake[i];
+          const pad = i === 0 ? 1.5 : 2.5;
+          const x = seg.x * CELL + pad;
+          const y = seg.y * CELL + pad;
+          const size = CELL - pad * 2;
+
+          if (i === 0) {
+            ctx.fillStyle = "#38bdf8";
+          } else {
+            const ratio = Math.max(0.35, 1 - i / (snake.length + 6));
+            ctx.fillStyle = `rgba(59, 130, 246, ${ratio.toFixed(2)})`;
+          }
+
+          ctx.beginPath();
+          ctx.roundRect(x, y, size, size, i === 0 ? 7 : 5);
+          ctx.fill();
+
+          // 머리 눈 표시
+          if (i === 0) {
+            ctx.fillStyle = "#070b14";
+            const cx = (seg.x + 0.5) * CELL;
+            const cy = (seg.y + 0.5) * CELL;
+            const offX = dir.x * 4;
+            const offY = dir.y * 4;
+            const perpX = dir.y * 4.2;
+            const perpY = dir.x * 4.2;
+
+            ctx.beginPath();
+            ctx.arc(cx + offX + perpX, cy + offY + perpY, 2.2, 0, Math.PI * 2);
+            ctx.arc(cx + offX - perpX, cy + offY - perpY, 2.2, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+
+        // 파티클
+        for (const pt of particles) {
+          ctx.globalAlpha = Math.max(0, pt.life / 0.32);
+          ctx.fillStyle = pt.color;
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 3, 0, Math.PI * 2);
+          ctx.fill();
+        }
+        ctx.globalAlpha = 1;
+      }
+
+      function loop(now) {
+        if (gameState !== "playing") return;
+        const dtMs = Math.min(100, now - lastFrameTime);
+        lastFrameTime = now;
+
+        stepAccumulator += dtMs;
+        const stepMs = getCurrentStepMs();
+        while (stepAccumulator >= stepMs && gameState === "playing") {
+          stepAccumulator -= stepMs;
+          stepSnake(now);
+        }
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const pt = particles[i];
+          const dt = dtMs / 1000;
+          pt.x += pt.vx * dt;
+          pt.y += pt.vy * dt;
+          pt.life -= dt;
+          if (pt.life <= 0) particles.splice(i, 1);
+        }
+
+        draw(now);
+
+        if (gameState === "playing") {
+          animId = requestAnimationFrame(loop);
+        }
+      }
+
+      // --- 입력 이벤트 ---
+      window.addEventListener("keydown", (e) => {
+        if (document.activeElement === nickInput) return;
+        if (e.key === "ArrowUp" || e.key === "w" || e.key === "W") {
+          e.preventDefault();
+          queueDirection(0, -1);
+        } else if (e.key === "ArrowDown" || e.key === "s" || e.key === "S") {
+          e.preventDefault();
+          queueDirection(0, 1);
+        } else if (e.key === "ArrowLeft" || e.key === "a" || e.key === "A") {
+          e.preventDefault();
+          queueDirection(-1, 0);
+        } else if (e.key === "ArrowRight" || e.key === "d" || e.key === "D") {
+          e.preventDefault();
+          queueDirection(1, 0);
+        } else if (e.code === "Space") {
+          e.preventDefault();
+          if (gameState === "idle" || gameState === "gameover") startGame();
+          else togglePause();
+        }
+      });
+
+      // 캔버스 스와이프 조작
+      let touchStartX = 0;
+      let touchStartY = 0;
+
+      canvas.addEventListener("pointerdown", (e) => {
+        ensureAudioContext();
+        touchStartX = e.clientX;
+        touchStartY = e.clientY;
+      });
+
+      canvas.addEventListener("pointerup", (e) => {
+        if (gameState !== "playing") return;
+        const dx = e.clientX - touchStartX;
+        const dy = e.clientY - touchStartY;
+        if (Math.abs(dx) < 18 && Math.abs(dy) < 18) return;
+
+        if (Math.abs(dx) > Math.abs(dy)) {
+          queueDirection(dx > 0 ? 1 : -1, 0);
+        } else {
+          queueDirection(0, dy > 0 ? 1 : -1);
+        }
+      });
+
+      // 십자 패드 버튼
+      dpadBtns.forEach((btn) => {
+        btn.addEventListener("pointerdown", (e) => {
+          e.preventDefault();
+          ensureAudioContext();
+          const d = btn.dataset.dir;
+          if (d === "UP") queueDirection(0, -1);
+          else if (d === "DOWN") queueDirection(0, 1);
+          else if (d === "LEFT") queueDirection(-1, 0);
+          else if (d === "RIGHT") queueDirection(1, 0);
+        });
+      });
+
+      speedBtns.forEach((btn) => {
+        btn.addEventListener("click", () => {
+          speedBtns.forEach((b) => b.classList.remove("active"));
+          btn.classList.add("active");
+          baseStepMs = Number(btn.dataset.speed);
+        });
+      });
+
+      feedbackBtn?.addEventListener("click", () => {
+        feedbackEnabled = !feedbackEnabled;
+        localStorage.setItem(FEEDBACK_KEY, feedbackEnabled ? "on" : "off");
+        syncFeedbackUi();
+        if (feedbackEnabled) {
+          ensureAudioContext();
+          triggerHaptic("eat");
+        }
+      });
+
+      saveScoreBtn.addEventListener("click", () => {
+        submitCurrentScore(nickInput.value);
+      });
+
+      nickInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          submitCurrentScore(nickInput.value);
+        }
+      });
+
+      lastNickBtn?.addEventListener("click", () => {
+        const saved = normalizeName(localStorage.getItem(NICK_KEY));
+        if (!saved) return;
+        nickInput.value = saved;
+        submitCurrentScore(saved);
+      });
+
+      startBtn.addEventListener("click", () => {
+        if (gameState === "paused") togglePause();
+        else startGame();
+      });
+
+      pauseBtn?.addEventListener("click", togglePause);
+
+      syncFeedbackUi();
+      resetGame();
+      draw(performance.now());
+      loadLeaderboard();
+    })();
+  </script>
+</body>
+</html>
