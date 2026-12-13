@@ -16,7 +16,6 @@
       --accent-hover: #2563eb;
       --success: #34d399;
       --gold: #fbbf24;
-      --danger: #f87171;
     }
 
     * {
@@ -134,14 +133,14 @@
     .overlay {
       position: absolute;
       inset: 0;
-      background: rgba(9, 14, 26, 0.85);
+      background: rgba(9, 14, 26, 0.86);
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
       text-align: center;
       padding: 1.25rem;
-      gap: 0.75rem;
+      gap: 0.7rem;
     }
 
     .overlay.hidden {
@@ -176,6 +175,7 @@
       padding: 0.55rem 0.7rem;
       font-size: 0.88rem;
       outline: none;
+      user-select: text;
     }
 
     .nick-input:focus {
@@ -207,6 +207,27 @@
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
+    }
+
+    .btn-save:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+
+    .btn-quick-nick {
+      background: var(--panel-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.42rem 0.85rem;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-quick-nick:hover:not(:disabled) {
+      border-color: var(--accent);
+      background: rgba(59, 130, 246, 0.16);
     }
 
     .controls-bar {
@@ -302,6 +323,7 @@
       align-items: center;
       margin-bottom: 0.6rem;
       gap: 0.5rem;
+      flex-wrap: wrap;
     }
 
     .ranking-head h3 {
@@ -330,23 +352,33 @@
       border-radius: 8px;
       padding: 0.5rem 0.75rem;
       font-size: 0.88rem;
+      gap: 0.5rem;
     }
 
     .rank-left {
       display: flex;
       align-items: center;
       gap: 0.6rem;
+      min-width: 0;
     }
 
     .rank-num {
       font-weight: 900;
       width: 24px;
       color: var(--gold);
+      flex-shrink: 0;
+    }
+
+    .rank-name {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
     }
 
     .rank-score {
       font-weight: 800;
       color: var(--success);
+      flex-shrink: 0;
     }
 
     .help-text {
@@ -392,9 +424,17 @@
           초록 발판은 더 높이 튀고, 노란 발판은 좌우로 움직입니다.
         </p>
         <div id="submitRow" class="nick-row" style="display: none;">
-          <input id="nickInput" class="nick-input" type="text" maxlength="12" placeholder="닉네임 입력" />
+          <input
+            id="nickInput"
+            class="nick-input"
+            type="text"
+            maxlength="12"
+            placeholder="닉네임 입력"
+            autocomplete="off"
+          />
           <button type="button" id="saveScoreBtn" class="btn-save">등록</button>
         </div>
+        <button type="button" id="lastNickBtn" class="btn-quick-nick" style="display: none;"></button>
         <button type="button" id="startBtn" class="btn-primary">게임 시작</button>
       </div>
     </div>
@@ -444,7 +484,6 @@
 
     const BEST_KEY = "pmsg_bounce_game_best_v2";
     const NICK_KEY = "pmsg_bounce_game_nick_v1";
-    const DEMO_RANK_KEY = "pmsg_bounce_demo_shared_v1";
 
     const canvas = document.getElementById("gameCanvas");
     const ctx = canvas.getContext("2d");
@@ -458,6 +497,7 @@
     const submitRow = document.getElementById("submitRow");
     const nickInput = document.getElementById("nickInput");
     const saveScoreBtn = document.getElementById("saveScoreBtn");
+    const lastNickBtn = document.getElementById("lastNickBtn");
     const startBtn = document.getElementById("startBtn");
     const pauseBtn = document.getElementById("pauseBtn");
     const leftBtn = document.getElementById("leftBtn");
@@ -471,7 +511,6 @@
 
     let best = Number(localStorage.getItem(BEST_KEY) || 0);
     bestVal.textContent = best;
-    nickInput.value = localStorage.getItem(NICK_KEY) || "";
 
     let baseMult = 1.6;
     let score = 0;
@@ -486,10 +525,6 @@
     const paddle = { w: 96, h: 14, x: W / 2 - 48, y: H - 54, speed: 520 };
     let platforms = [];
     let particles = [];
-
-    function hasFirebaseDb() {
-      return Boolean(FIREBASE_CONFIG.databaseURL && FIREBASE_CONFIG.databaseURL.startsWith("https://"));
-    }
 
     function getDbBaseUrl() {
       return FIREBASE_CONFIG.databaseURL.replace(/\/+$/, "");
@@ -517,7 +552,7 @@
             <li class="rank-item">
               <span class="rank-left">
                 <span class="rank-num">${idx + 1}</span>
-                <span>${safeName}</span>
+                <span class="rank-name">${safeName}</span>
               </span>
               <span class="rank-score">${item.score}점</span>
             </li>
@@ -527,13 +562,6 @@
     }
 
     async function loadLeaderboard() {
-      if (!hasFirebaseDb()) {
-        rankStatus.textContent = "Firebase URL 미설정 (로컬 미리보기)";
-        const localRows = JSON.parse(localStorage.getItem(DEMO_RANK_KEY) || "[]");
-        renderLeaderboard(localRows);
-        return;
-      }
-
       try {
         rankStatus.textContent = "공용 랭킹 동기화 중...";
         const res = await fetch(`${getDbBaseUrl()}/bounce_ranking.json`);
@@ -547,39 +575,71 @@
       }
     }
 
-    async function pushScoreToLeaderboard(name, finalScore) {
-      const cleanName = (name || "플레이어").trim().slice(0, 12) || "플레이어";
-      localStorage.setItem(NICK_KEY, cleanName);
-
-      if (finalScore <= 0) {
-        rankStatus.textContent = "0점은 랭킹에 등록되지 않습니다.";
-        return;
-      }
-
+    async function pushScoreToLeaderboard(cleanName, finalScore) {
       const payload = {
         name: cleanName,
         score: finalScore,
         updatedAt: Date.now(),
       };
 
-      if (!hasFirebaseDb()) {
-        const localRows = JSON.parse(localStorage.getItem(DEMO_RANK_KEY) || "[]");
-        localRows.push(payload);
-        localStorage.setItem(DEMO_RANK_KEY, JSON.stringify(localRows));
-        renderLeaderboard(localRows);
-        rankStatus.textContent = "로컬 미리보기 저장됨 (Firebase 연결 시 모두 공유)";
+      const res = await fetch(`${getDbBaseUrl()}/bounce_ranking.json`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      if (!res.ok) throw new Error("post failed");
+
+      localStorage.setItem(NICK_KEY, cleanName);
+      await loadLeaderboard();
+    }
+
+    function updateLastNickButton() {
+      const savedNick = (localStorage.getItem(NICK_KEY) || "").trim();
+      if (savedNick) {
+        lastNickBtn.textContent = `"${savedNick}"(으)로 다시`;
+        lastNickBtn.style.display = "inline-block";
+      } else {
+        lastNickBtn.style.display = "none";
+      }
+    }
+
+    function prepareScoreSubmitUi() {
+      nickInput.value = "";
+      saveScoreBtn.disabled = false;
+      lastNickBtn.disabled = false;
+      saveScoreBtn.textContent = "등록";
+
+      if (score > 0) {
+        submitRow.style.display = "flex";
+        updateLastNickButton();
+      } else {
+        submitRow.style.display = "none";
+        lastNickBtn.style.display = "none";
+      }
+    }
+
+    async function submitCurrentScore(rawName) {
+      if (scoreSubmitted || score <= 0) return;
+      const cleanName = (rawName || "").trim().slice(0, 12);
+      if (!cleanName) {
+        nickInput.focus();
         return;
       }
 
+      scoreSubmitted = true;
+      saveScoreBtn.disabled = true;
+      lastNickBtn.disabled = true;
+      saveScoreBtn.textContent = "등록 중...";
+
       try {
-        const res = await fetch(`${getDbBaseUrl()}/bounce_ranking.json`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
-        if (!res.ok) throw new Error("post failed");
-        await loadLeaderboard();
+        await pushScoreToLeaderboard(cleanName, score);
+        updateLastNickButton();
+        saveScoreBtn.textContent = "등록됨";
       } catch {
+        scoreSubmitted = false;
+        saveScoreBtn.disabled = false;
+        lastNickBtn.disabled = false;
+        saveScoreBtn.textContent = "등록";
         rankStatus.textContent = "점수 등록 실패 (DB 쓰기 권한 확인)";
       }
     }
@@ -649,6 +709,7 @@
       resetGame();
       gameState = "playing";
       submitRow.style.display = "none";
+      lastNickBtn.style.display = "none";
       overlay.classList.add("hidden");
       lastTime = performance.now();
       cancelAnimationFrame(animId);
@@ -664,9 +725,7 @@
       }
       overlayTitle.textContent = "게임 오버!";
       overlayDesc.innerHTML = `최종 점수: <strong>${score}</strong>점 · 최고 기록: <strong>${best}</strong>점<br />닉네임을 입력해 모두의 랭킹에 남겨 보세요!`;
-      submitRow.style.display = score > 0 ? "flex" : "none";
-      saveScoreBtn.disabled = false;
-      saveScoreBtn.textContent = "등록";
+      prepareScoreSubmitUi();
       startBtn.textContent = "다시 시작";
       overlay.classList.remove("hidden");
     }
@@ -675,6 +734,7 @@
       if (gameState === "playing") {
         gameState = "paused";
         submitRow.style.display = "none";
+        lastNickBtn.style.display = "none";
         overlayTitle.textContent = "일시정지";
         overlayDesc.textContent = "계속하려면 아래 버튼이나 Space 키를 누르세요.";
         startBtn.textContent = "계속하기";
@@ -915,13 +975,22 @@
       });
     });
 
-    saveScoreBtn.addEventListener("click", async () => {
-      if (scoreSubmitted) return;
-      scoreSubmitted = true;
-      saveScoreBtn.disabled = true;
-      saveScoreBtn.textContent = "등록 중...";
-      await pushScoreToLeaderboard(nickInput.value, score);
-      saveScoreBtn.textContent = "등록됨";
+    saveScoreBtn.addEventListener("click", () => {
+      submitCurrentScore(nickInput.value);
+    });
+
+    nickInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        submitCurrentScore(nickInput.value);
+      }
+    });
+
+    lastNickBtn.addEventListener("click", () => {
+      const savedNick = (localStorage.getItem(NICK_KEY) || "").trim();
+      if (!savedNick) return;
+      nickInput.value = savedNick;
+      submitCurrentScore(savedNick);
     });
 
     startBtn.addEventListener("click", () => {
