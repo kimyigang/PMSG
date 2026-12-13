@@ -530,6 +530,10 @@
       return FIREBASE_CONFIG.databaseURL.replace(/\/+$/, "");
     }
 
+    function toSafeKey(name) {
+      return encodeURIComponent(name).replace(/\./g, "%2E");
+    }
+
     function renderLeaderboard(entries) {
       const sorted = [...entries]
         .filter((item) => item && typeof item.score === "number")
@@ -576,20 +580,34 @@
     }
 
     async function pushScoreToLeaderboard(cleanName, finalScore) {
+      const safeKey = toSafeKey(cleanName);
+      const itemUrl = `${getDbBaseUrl()}/bounce_ranking/${safeKey}.json`;
+
+      const existingRes = await fetch(itemUrl);
+      if (!existingRes.ok) throw new Error("get failed");
+      const existing = await existingRes.json();
+
+      localStorage.setItem(NICK_KEY, cleanName);
+
+      if (existing && typeof existing.score === "number" && finalScore <= existing.score) {
+        rankStatus.textContent = `기존 최고 기록(${existing.score}점) 유지됨`;
+        await loadLeaderboard();
+        return;
+      }
+
       const payload = {
         name: cleanName,
         score: finalScore,
         updatedAt: Date.now(),
       };
 
-      const res = await fetch(`${getDbBaseUrl()}/bounce_ranking.json`, {
-        method: "POST",
+      const res = await fetch(itemUrl, {
+        method: "PUT",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      if (!res.ok) throw new Error("post failed");
+      if (!res.ok) throw new Error("put failed");
 
-      localStorage.setItem(NICK_KEY, cleanName);
       await loadLeaderboard();
     }
 
