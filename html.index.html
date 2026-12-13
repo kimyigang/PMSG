@@ -1,0 +1,211 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PMSG | Pocheon Middle School Game room</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- 상단 내비게이션 -->
+  <header class="navbar">
+    <div class="container nav-inner">
+      <a href="#" class="logo">PMSG</a>
+      <nav class="nav-links">
+        <a href="#projects">게임 목록</a>
+        <a href="#about">소개</a>
+        <a href="#support" id="nav-support-link">문의 / 오류 제보</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 메인 히어로 영역 -->
+  <main>
+    <section class="hero">
+      <div class="container">
+        <span class="badge">POCHEON MIDDLE SCHOOL GAME ROOM</span>
+        <h1>가볍게 켜서 바로 즐기는<br />PMSG 웹 게임 공간</h1>
+        <p class="hero-desc">
+          Pocheon Middle School Game room에서 만든 미니게임을 한곳에 모아둔 공간입니다.
+        </p>
+        <div class="hero-actions">
+          <a href="#projects" class="btn btn-primary">게임 둘러보기</a>
+          <a href="#support" id="hero-support-link" class="btn btn-secondary">의견 보내기</a>
+        </div>
+      </div>
+    </section>
+
+    <!-- 게임 목록 -->
+    <section id="projects" class="section">
+      <div class="container">
+        <div class="section-header">
+          <h2>게임 목록</h2>
+          <p>PMSG에 올라오는 새 게임들이 이곳에 추가됩니다.</p>
+        </div>
+
+        <div class="card-grid">
+          <!-- 1호 게임: 계속 튕기기 -->
+          <article class="card">
+            <div class="card-tag">GAME 01 · 2D 랠리</div>
+            <h3>계속 튕기기</h3>
+            <p>날아다니는 사물을 벽과 판에 계속 튕겨 이어 가는 게임입니다. 충돌 진동과 TOP 5 랭킹을 지원합니다.</p>
+            <a href="bounce-game.html" class="btn btn-outline">게임 시작</a>
+          </article>
+
+          <!-- 2호 게임: 과학 실험실 -->
+          <article class="card">
+            <div class="card-tag">GAME 02 · 2022 과학 탐구</div>
+            <h3>과학 실험실 (Science Lab)</h3>
+            <p>빛의 합성, 경사면 낙하, 단열 팽창, 산·염기 반응, 전기와 자기 실험을 직접 조작해 탐구하는 2D 실험실입니다.</p>
+            <a href="science-lab.html" class="btn btn-outline">실험실 열기</a>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- 간단한 소개 섹션 -->
+    <section id="about" class="section section-alt">
+      <div class="container">
+        <div class="section-header">
+          <h2>PMSG 소개</h2>
+          <p>아이디어를 코드로 옮기고, 누구나 링크 하나로 바로 플레이할 수 있는 캐주얼 웹 공간입니다.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 문의 및 오류 제보 섹션 -->
+    <section id="support" class="section">
+      <div class="container support-wrapper">
+        <div class="section-header">
+          <h2>문의 및 오류 제보</h2>
+          <p>사이트 이용 중 궁금한 점이나 버그가 있다면 양식을 열어 보내주세요.</p>
+        </div>
+
+        <button type="button" id="toggle-support-btn" class="accordion-toggle" aria-expanded="false">
+          <span>문의 / 오류 제보 창 열기</span>
+          <span class="arrow">▼</span>
+        </button>
+
+        <div id="support-panel" class="support-box hidden">
+          <div class="tab-bar">
+            <button type="button" class="tab-btn active" data-tab="inquiry">문의하기</button>
+            <button type="button" class="tab-btn" data-tab="bug">오류 제보</button>
+          </div>
+
+          <div id="status-message" class="status-msg hidden"></div>
+
+          <!-- 1. 문의하기 폼 -->
+          <form id="inquiry-form" class="support-form">
+            <div class="form-row">
+              <div class="form-group">
+                <label for="inq-name">이름 *</label>
+                <input type="text" id="inq-name" placeholder="홍길동" required />
+              </div>
+              <div class="form-group">
+                <label for="inq-phone">전화번호 *</label>
+                <input type="tel" id="inq-phone" placeholder="010-1234-5678" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="inq-title">제목 *</label>
+              <input type="text" id="inq-title" placeholder="문의 제목을 입력하세요" required />
+            </div>
+
+            <div class="form-group">
+              <label for="inq-desc">설명 *</label>
+              <textarea id="inq-desc" rows="4" placeholder="문의 내용을 자세히 적어주세요" required></textarea>
+            </div>
+
+            <div class="consent-box">
+              <p class="consent-title">[필수] 개인정보 수집 및 이용 동의</p>
+              <label class="checkbox-label">
+                <input type="checkbox" id="inq-consent" />
+                <span>문의 답변 처리를 위해 전화번호 수집 및 개인정보 수집에 동의합니다.</span>
+              </label>
+              <button type="button" class="detail-toggle" data-target="inq-consent-detail">
+                전화번호 수집 및 개인정보 수집 설명 보기/닫기
+              </button>
+              <div id="inq-consent-detail" class="consent-detail hidden">
+                <strong>전화번호 수집 및 개인정보 수집 안내</strong>
+                <ul>
+                  <li>수집 항목: 이름, 전화번호, 문의 제목 및 설명 내용</li>
+                  <li>이용 목적: 문의 내용 확인, 답변 안내 및 이용자 응대</li>
+                  <li>보유 및 이용 기간: 문의 처리 완료 후 관련 법령 및 내부 기준에 따라 보관 후 파기하며, 동의 거부 시 문의 접수가 제한됩니다.</li>
+                </ul>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary full-width">문의 보내기</button>
+          </form>
+
+          <!-- 2. 오류 제보 폼 -->
+          <form id="bug-form" class="support-form hidden">
+            <div class="form-group">
+              <label>이용 디바이스 *</label>
+              <div class="radio-group">
+                <label><input type="radio" name="bug-device" value="PC" checked /> PC</label>
+                <label><input type="radio" name="bug-device" value="태블릿" /> 태블릿</label>
+                <label><input type="radio" name="bug-device" value="휴대폰" /> 휴대폰</label>
+                <label><input type="radio" name="bug-device" value="노트북" /> 노트북</label>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label for="bug-name">이름 *</label>
+                <input type="text" id="bug-name" placeholder="홍길동" required />
+              </div>
+              <div class="form-group">
+                <label for="bug-phone">전화번호 *</label>
+                <input type="tel" id="bug-phone" placeholder="010-1234-5678" required />
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label for="bug-title">제목 *</label>
+              <input type="text" id="bug-title" placeholder="예: 게임 시작 버튼 오류 제보" required />
+            </div>
+
+            <div class="form-group">
+              <label for="bug-desc">설명 *</label>
+              <textarea id="bug-desc" rows="4" placeholder="발생한 오류 상황과 화면 상태를 자세히 적어주세요" required></textarea>
+            </div>
+
+            <div class="consent-box">
+              <p class="consent-title">[필수] 개인정보 및 디바이스 정보 수집 동의</p>
+              <label class="checkbox-label">
+                <input type="checkbox" id="bug-consent" />
+                <span>오류 확인 및 안내를 위해 전화번호 수집 및 개인정보 수집, 사용자 디바이스 정보 수집에 동의합니다.</span>
+              </label>
+              <button type="button" class="detail-toggle" data-target="bug-consent-detail">
+                전화번호 수집 및 개인정보 수집, 사용자 디바이스 정보 수집 설명 보기/닫기
+              </button>
+              <div id="bug-consent-detail" class="consent-detail hidden">
+                <strong>전화번호 수집 및 개인정보 수집, 사용자 디바이스 정보 수집 안내</strong>
+                <ul>
+                  <li>수집 항목: 이름, 전화번호, 이용 디바이스(PC, 태블릿, 휴대폰, 노트북), 오류 제목 및 설명 내용</li>
+                  <li>이용 목적: 제보된 오류 재현 및 원인 파악, 수정 진행 상황 안내</li>
+                  <li>보유 및 이용 기간: 오류 확인 및 조치 완료 후 관련 법령 및 내부 기준에 따라 보관 후 파기하며, 동의 거부 시 오류 제보 접수가 제한됩니다.</li>
+                </ul>
+              </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary full-width">오류 제보 보내기</button>
+          </form>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- 하단 푸터 -->
+  <footer class="footer">
+    <div class="container">
+      <p class="signature">-by 김이강-</p>
+      <p class="copyright">© 2026 PMSG. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
