@@ -650,7 +650,12 @@
             score: Number(item.score),
             updatedAt: Number(item.updatedAt || 0),
           };
-          if (!current || candidate.updatedAt >= current.updatedAt) {
+          // 같은 닉네임 중 가장 높은 점수를 남기고, 동점이면 최신 기록을 남김
+          if (
+            !current ||
+            candidate.score > current.score ||
+            (candidate.score === current.score && candidate.updatedAt >= current.updatedAt)
+          ) {
             map.set(key, candidate);
           }
         }
@@ -697,9 +702,23 @@
         }
       }
 
-      async function overwriteScoreByName(cleanName, finalScore) {
+      async function saveScoreIfHigher(cleanName, finalScore) {
         const nameKey = toNameKey(cleanName);
         const targetUrl = `${getDbBaseUrl()}/bounce_ranking/${nameKey}.json`;
+
+        const existingRes = await fetch(targetUrl, { cache: "no-store" });
+        if (!existingRes.ok) throw new Error(`GET ${existingRes.status}`);
+        const existing = await existingRes.json();
+        const prevScore = existing && existing.score != null ? Number(existing.score) : null;
+
+        localStorage.setItem(NICK_KEY, cleanName);
+
+        // 기존 점수가 더 높거나 같으면 덮어쓰지 않고 유지
+        if (prevScore !== null && !Number.isNaN(prevScore) && Number(finalScore) <= prevScore) {
+          await loadLeaderboard();
+          return { updated: false, prevScore };
+        }
+
         const payload = {
           name: cleanName,
           score: Number(finalScore),
@@ -713,8 +732,8 @@
         });
         if (!res.ok) throw new Error(`PUT ${res.status}`);
 
-        localStorage.setItem(NICK_KEY, cleanName);
         await loadLeaderboard();
+        return { updated: true, prevScore };
       }
 
       function updateLastNickButton() {
@@ -757,10 +776,15 @@
         saveScoreBtn.textContent = "등록 중...";
 
         try {
-          await overwriteScoreByName(cleanName, score);
+          const result = await saveScoreIfHigher(cleanName, score);
           updateLastNickButton();
-          saveScoreBtn.textContent = "등록됨";
-          rankStatus.textContent = `"${cleanName}" 기록 덮어쓰기 완료`;
+          if (result.updated) {
+            saveScoreBtn.textContent = "등록됨";
+            rankStatus.textContent = `"${cleanName}" 신기록(${score}점) 반영 완료`;
+          } else {
+            saveScoreBtn.textContent = "유지됨";
+            rankStatus.textContent = `"${cleanName}" 기존 최고 기록(${result.prevScore}점) 유지`;
+          }
         } catch {
           scoreSubmitted = false;
           saveScoreBtn.disabled = false;
