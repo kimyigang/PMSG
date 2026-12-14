@@ -543,17 +543,14 @@
   <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
 
   <script>
-    // =========================================================================
-    // [중요] 본인의 Firebase 프로젝트 설정값으로 교체하세요.
-    // =========================================================================
     const firebaseConfig = {
-      apiKey: "YOUR_API_KEY",
-      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
-      databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
-      projectId: "YOUR_PROJECT_ID",
-      storageBucket: "YOUR_PROJECT_ID.appspot.com",
-      messagingSenderId: "YOUR_SENDER_ID",
-      appId: "YOUR_APP_ID"
+      apiKey: "",
+      authDomain: "",
+      databaseURL: "https://pmsg-leaderboard-default-rtdb.firebaseio.com",
+      projectId: "pmsg-leaderboard",
+      storageBucket: "",
+      messagingSenderId: "",
+      appId: ""
     };
 
     let db = null;
@@ -1029,7 +1026,7 @@
         return;
       }
 
-      if (!db || firebaseConfig.apiKey === "YOUR_API_KEY") {
+      if (!db || !firebaseConfig.databaseURL) {
         msgEl.style.color = "#f87171";
         msgEl.textContent = "Firebase 설정을 먼저 연결해 주세요.";
         return;
@@ -1078,7 +1075,7 @@
     function loadRanking(modeCount) {
       const listEl = document.getElementById("rankList");
 
-      if (!db || firebaseConfig.apiKey === "YOUR_API_KEY") {
+      if (!db || !firebaseConfig.databaseURL) {
         listEl.innerHTML = '<div class="rank-empty">Firebase 설정을 연결하면 실시간 랭킹이 표시됩니다.</div>';
         return;
       }
