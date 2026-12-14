@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PMSG - 상식 퀴즈 200</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      background-color: #0b1120;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px 16px 40px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 500px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .back-btn {
+      background: #1e293b;
+      color: #94a3b8;
+      border: 1px solid #334155;
+      padding: 8px 14px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .back-btn:active {
+      transform: scale(0.96);
+    }
+
+    .title {
+      font-size: 20px;
+      font-weight: 800;
+      background: linear-gradient(90deg, #38bdf8, #a855f7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .card {
+      background: #131c31;
+      border: 1px solid #1e293b;
+      border-radius: 20px;
+      padding: 24px 20px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* 시작 화면 */
+    .start-screen, .result-screen {
+      text-align: center;
+    }
+
+    .badge {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.15);
+      color: #38bdf8;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .main-heading {
+      font-size: 24px;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+
+    .desc {
+      color: #94a3b8;
+      font-size: 14px;
+      line-height: 1.6;
+      margin-bottom: 22px;
+    }
+
+    .mode-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 20px;
+    }
+
+    .mode-btn {
+      background: #1e293b;
+      border: 2px solid #334155;
+      border-radius: 14px;
+      padding: 14px 8px;
+      color: #e2e8f0;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .mode-btn .count {
+      display: block;
+      font-size: 20px;
+      font-weight: 800;
+      color: #38bdf8;
+      margin-bottom: 4px;
+    }
+
+    .mode-btn .label {
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    .mode-btn.selected {
+      border-color: #a855f7;
+      background: rgba(168, 85, 247, 0.16);
+      transform: translateY(-2px);
+    }
+
+    .mode-btn.selected .count {
+      color: #c084fc;
+    }
+
+    .primary-btn {
+      width: 100%;
+      padding: 15px;
+      border: none;
+      border-radius: 14px;
+      background: linear-gradient(135deg, #0ea5e9, #8b5cf6);
+      color: white;
+      font-size: 16px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.15s;
+    }
+
+    .primary-btn:active {
+      transform: scale(0.98);
+    }
+
+    .secondary-btn {
+      width: 100%;
+      padding: 13px;
+      margin-top: 10px;
+      border: 1px solid #334155;
+      border-radius: 14px;
+      background: #1e293b;
+      color: #e2e8f0;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* 퀴즈 화면 */
+    .status-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+
+    .score-tag {
+      color: #38bdf8;
+    }
+
+    .timer-wrap {
+      width: 100%;
+      height: 8px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 18px;
+    }
+
+    .timer-bar {
+      height: 100%;
+      width: 100%;
+      background: linear-gradient(90deg, #38bdf8, #a855f7);
+      transition: width 0.1s linear;
+    }
+
+    .top-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+    }
+
+    .category-chip {
+      display: inline-block;
+      font-size: 12px;
+      font-weight: 700;
+      color: #a855f7;
+      background: rgba(168, 85, 247, 0.15);
+      padding: 4px 10px;
+      border-radius: 8px;
+    }
+
+    .quit-btn {
+      background: transparent;
+      border: 1px solid #334155;
+      color: #94a3b8;
+      font-size: 12px;
+      padding: 4px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .question-text {
+      font-size: 18px;
+      font-weight: 700;
+      line-height: 1.5;
+      margin-bottom: 20px;
+      min-height: 54px;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      padding: 14px 16px;
+      background: #1e293b;
+      border: 1.5px solid #334155;
+      border-radius: 14px;
+      color: #f1f5f9;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .option-btn:active:not(:disabled) {
+      transform: scale(0.98);
+    }
+
+    .option-btn.correct {
+      background: rgba(16, 185, 129, 0.22);
+      border-color: #10b981;
+      color: #6ee7b7;
+    }
+
+    .option-btn.wrong {
+      background: rgba(239, 68, 68, 0.22);
+      border-color: #ef4444;
+      color: #fca5a5;
+    }
+
+    .feedback {
+      margin-top: 16px;
+      font-size: 14px;
+      font-weight: 600;
+      text-align: center;
+      min-height: 22px;
+      color: #94a3b8;
+    }
+
+    /* 결과 및 점수 등록 */
+    .final-score {
+      font-size: 42px;
+      font-weight: 900;
+      background: linear-gradient(90deg, #38bdf8, #a855f7);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin: 12px 0;
+    }
+
+    .stat-box {
+      background: #1e293b;
+      border-radius: 14px;
+      padding: 16px;
+      margin-bottom: 18px;
+      font-size: 14px;
+      line-height: 1.7;
+      color: #cbd5e1;
+    }
+
+    .submit-box {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+
+    .nickname-input {
+      flex: 1;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1.5px solid #334155;
+      background: #0f172a;
+      color: #f8fafc;
+      font-size: 15px;
+      outline: none;
+    }
+
+    .nickname-input:focus {
+      border-color: #38bdf8;
+    }
+
+    .submit-btn {
+      padding: 12px 18px;
+      border-radius: 12px;
+      border: none;
+      background: #10b981;
+      color: #06281e;
+      font-weight: 800;
+      font-size: 14px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .submit-msg {
+      font-size: 13px;
+      color: #38bdf8;
+      min-height: 20px;
+      margin-bottom: 10px;
+    }
+
+    /* 랭킹 보드 */
+    .rank-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .rank-title {
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .rank-tabs {
+      display: flex;
+      gap: 6px;
+    }
+
+    .rank-tab {
+      background: #1e293b;
+      border: 1px solid #334155;
+      color: #94a3b8;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 6px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .rank-tab.active {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: #38bdf8;
+      color: #38bdf8;
+    }
+
+    .rank-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .rank-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #1e293b;
+      border-radius: 12px;
+      padding: 11px 14px;
+      font-size: 14px;
+    }
+
+    .rank-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .rank-medal {
+      width: 24px;
+      text-align: center;
+      font-weight: 800;
+      color: #94a3b8;
+    }
+
+    .rank-item:nth-child(1) .rank-medal { color: #facc15; }
+    .rank-item:nth-child(2) .rank-medal { color: #e2e8f0; }
+    .rank-item:nth-child(3) .rank-medal { color: #fb923c; }
+
+    .rank-name {
+      font-weight: 700;
+      color: #f8fafc;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .rank-sub {
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    .rank-score {
+      font-weight: 800;
+      color: #38bdf8;
+      white-space: nowrap;
+    }
+
+    .rank-empty {
+      text-align: center;
+      color: #64748b;
+      font-size: 13px;
+      padding: 18px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <a href="index.html" class="back-btn">← 홈으로</a>
+      <div class="title">PMSG 상식 퀴즈</div>
+      <div style="width: 68px;"></div>
+    </header>
+
+    <!-- 시작 화면 -->
+    <div id="startScreen" class="card start-screen">
+      <div class="badge">200 QUESTIONS POOL</div>
+      <h1 class="main-heading">종합 상식 퀴즈</h1>
+      <p class="desc">
+        과학·역사·지리·국어·수학·IT·스포츠·문화 등<br />
+        200문제 중 매번 다른 문제가 랜덤 출제됩니다!
+      </p>
+
+      <div class="mode-grid">
+        <button type="button" class="mode-btn selected" data-count="10" onclick="selectMode(10, this)">
+          <span class="count">10문제</span>
+          <span class="label">가볍게 한 판</span>
+        </button>
+        <button type="button" class="mode-btn" data-count="50" onclick="selectMode(50, this)">
+          <span class="count">50문제</span>
+          <span class="label">실력 테스트</span>
+        </button>
+        <button type="button" class="mode-btn" data-count="100" onclick="selectMode(100, this)">
+          <span class="count">100문제</span>
+          <span class="label">상식 마라톤</span>
+        </button>
+      </div>
+
+      <button class="primary-btn" onclick="startQuiz()">퀴즈 시작하기</button>
+    </div>
+
+    <!-- 퀴즈 화면 -->
+    <div id="quizScreen" class="card hidden">
+      <div class="status-bar">
+        <span id="progressText">문제 1 / 10</span>
+        <span class="score-tag">점수: <span id="scoreText">0</span>점</span>
+      </div>
+      <div class="timer-wrap">
+        <div id="timerBar" class="timer-bar"></div>
+      </div>
+      <div class="top-meta">
+        <span id="categoryChip" class="category-chip">일반 상식</span>
+        <button type="button" class="quit-btn" onclick="finishEarly()">그만하고 결과 보기</button>
+      </div>
+      <div id="questionText" class="question-text">문제를 불러오는 중...</div>
+      <div id="optionsContainer" class="options"></div>
+      <div id="feedbackText" class="feedback"></div>
+    </div>
+
+    <!-- 결과 화면 -->
+    <div id="resultScreen" class="card result-screen hidden">
+      <div class="badge">RESULT</div>
+      <h2 id="gradeTitle" class="main-heading">퀴즈 완료!</h2>
+      <div id="finalScore" class="final-score">0점</div>
+      <div id="statBox" class="stat-box">0문제 중 0문제 정답</div>
+
+      <div id="submitArea">
+        <div class="submit-box">
+          <input
+            type="text"
+            id="nicknameInput"
+            class="nickname-input"
+            maxlength="12"
+            placeholder="닉네임 입력 (최대 12자)"
+          />
+          <button type="button" id="submitScoreBtn" class="submit-btn" onclick="submitScore()">기록 등록</button>
+        </div>
+        <div id="submitMsg" class="submit-msg"></div>
+      </div>
+
+      <button class="primary-btn" onclick="startQuiz()">같은 모드로 다시 하기</button>
+      <button class="secondary-btn" onclick="resetToStart()">문제 수 다시 고르기</button>
+    </div>
+
+    <!-- 실시간 랭킹 보드 -->
+    <div class="card">
+      <div class="rank-header">
+        <div class="rank-title">🏆 실시간 랭킹</div>
+        <div class="rank-tabs">
+          <button type="button" class="rank-tab active" data-tab="10" onclick="switchRankTab(10, this)">10문제</button>
+          <button type="button" class="rank-tab" data-tab="50" onclick="switchRankTab(50, this)">50문제</button>
+          <button type="button" class="rank-tab" data-tab="100" onclick="switchRankTab(100, this)">100문제</button>
+        </div>
+      </div>
+      <div id="rankList" class="rank-list">
+        <div class="rank-empty">랭킹을 불러오는 중...</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase Realtime Database SDK (Compat) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-database-compat.js"></script>
+
+  <script>
+    // =========================================================================
+    // [중요] 본인의 Firebase 프로젝트 설정값으로 교체하세요.
+    // =========================================================================
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+      databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.firebaseio.com",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT_ID.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    let db = null;
+    try {
+      if (!firebase.apps.length) {
+        firebase.initializeApp(firebaseConfig);
+      }
+      db = firebase.database();
+    } catch (e) {
+      console.warn("Firebase 초기화 안내:", e);
+    }
+
+    // 총 200개 상식 문제 풀 (c: 카테고리, q: 문제, o: 보기 4개, a: 정답 인덱스 0~3)
+    const QUESTION_POOL = [
+      // 1. 과학 · 우주 (1~35)
+      { c: "과학·우주", q: "지구 대기에서 가장 많은 비중을 차지하는 기체는?", o: ["산소", "질소", "이산화탄소", "아르곤"], a: 1 },
+      { c: "과학·우주", q: "태양계에서 가장 큰 행성은 무엇일까요?", o: ["토성", "지구", "해왕성", "목성"], a: 3 },
+      { c: "과학·우주", q: "태양에서 가장 가까운 행성은?", o: ["금성", "수성", "화성", "지구"], a: 1 },
+      { c: "과학·우주", q: "식물이 빛에너지를 이용해 양분을 만드는 과정은?", o: ["증산 작용", "광합성", "세포 호흡", "삼투 현상"], a: 1 },
+      { c: "과학·우주", q: "소리의 속도가 가장 빠른 매질은 어디일까요?", o: ["진공", "공기", "물", "철(고체)"], a: 3 },
+      { c: "과학·우주", q: "인간의 몸에서 가장 큰 장기는 무엇일까요?", o: ["간", "폐", "피부", "위"], a: 2 },
+      { c: "과학·우주", q: "물의 화학식은 무엇일까요?", o: ["CO2", "H2O", "O2", "NaCl"], a: 1 },
+      { c: "과학·우주", q: "원소 기호 'Fe'가 나타내는 금속은?", o: ["금", "은", "철", "구리"], a: 2 },
+      { c: "과학·우주", q: "원소 기호 'Au'가 나타내는 금속은?", o: ["은", "알루미늄", "금", "수은"], a: 2 },
+      { c: "과학·우주", q: "지구에서 달까지 빛이 도달하는 데 걸리는 시간은 약 얼마일까요?", o: ["약 1.3초", "약 8분", "약 1시간", "약 1일"], a: 0 },
+      { c: "과학·우주", q: "태양빛이 지구에 도달하는 데 걸리는 시간은 약 얼마일까요?", o: ["약 8초", "약 8분 20초", "약 1시간", "약 24시간"], a: 1 },
+      { c: "과학·우주", q: "중력의 법칙(만유인력)을 체계화한 과학자는?", o: ["갈릴레이", "뉴턴", "아인슈타인", "다윈"], a: 1 },
+      { c: "과학·우주", q: "상대성 이론을 발표한 물리학자는?", o: ["뉴턴", "패러데이", "아인슈타인", "보어"], a: 2 },
+      { c: "과학·우주", q: "전류의 단위는 무엇일까요?", o: ["볼트(V)", "옴(Ω)", "암페어(A)", "와트(W)"], a: 2 },
+      { c: "과학·우주", q: "전압의 단위는 무엇일까요?", o: ["볼트(V)", "암페어(A)", "헤르츠(Hz)", "줄(J)"], a: 0 },
+      { c: "과학·우주", q: "사람의 정상 체온은 섭씨 약 몇 도일까요?", o: ["35.0도", "36.5도", "38.0도", "39.5도"], a: 1 },
+      { c: "과학·우주", q: "혈액 속에서 산소를 운반하는 세포는?", o: ["백혈구", "적혈구", "혈소판", "림프구"], a: 1 },
+      { c: "과학·우주", q: "우리 몸에 세균이 들어왔을 때 싸우는 면역 세포는?", o: ["적혈구", "백혈구", "혈소판", "혈장"], a: 1 },
+      { c: "과학·우주", q: "상처가 났을 때 피를 굳게 만드는 혈액 성분은?", o: ["적혈구", "백혈구", "혈소판", "헤모글로빈"], a: 2 },
+      { c: "과학·우주", q: "순수한 물의 pH(수소 이온 농도 지수)는 얼마일까요?", o: ["0", "3", "7", "14"], a: 2 },
+      { c: "과학·우주", q: "무지개 색깔 중 파장이 가장 긴 색은?", o: ["보라색", "파란색", "초록색", "빨간색"], a: 3 },
+      { c: "과학·우주", q: "지구 자전 방향은 어느 쪽에서 어느 쪽일까요?", o: ["동에서 서", "서에서 동", "남에서 북", "북에서 남"], a: 1 },
+      { c: "과학·우주", q: "지구가 태양 주위를 한 바퀴 도는 데 걸리는 시간은?", o: ["약 24시간", "약 30일", "약 365.25일", "약 100일"], a: 2 },
+      { c: "과학·우주", q: "화성이 붉게 보이는 주된 이유는 표면에 어떤 성분이 많아서일까요?", o: ["산화철(녹)", "황산", "구리", "메탄"], a: 0 },
+      { c: "과학·우주", q: "고체가 액체를 거치지 않고 바로 기체로 변하는 현상은?", o: ["응고", "융해", "기화", "승화"], a: 3 },
+      { c: "과학·우주", q: "드라이아이스는 어떤 기체를 고체로 만든 것일까요?", o: ["산소", "질소", "이산화탄소", "수소"], a: 2 },
+      { c: "과학·우주", q: "빛의 속도는 진공에서 초속 약 몇 km일까요?", o: ["약 300km", "약 3,000km", "약 3만 km", "약 30만 km"], a: 3 },
+      { c: "과학·우주", q: "진화론의 기초가 된 책 『종의 기원』을 쓴 학자는?", o: ["멘델", "찰스 다윈", "파스퇴르", "라마르크"], a: 1 },
+      { c: "과학·우주", q: "유전의 법칙을 완두콩 실험으로 발견한 과학자는?", o: ["멘델", "다윈", "왓슨", "플레밍"], a: 0 },
+      { c: "과학·우주", q: "최초의 항생제 '페니실린'을 발견한 과학자는?", o: ["파스퇴르", "플레밍", "퀴리 부인", "코흐"], a: 1 },
+      { c: "과학·우주", q: "라듐과 폴로늄을 발견해 노벨상을 두 번 받은 과학자는?", o: ["마리 퀴리", "로절린드 프랭클린", "리제 마이트너", "에이다 러브레이스"], a: 0 },
+      { c: "과학·우주", q: "사람의 뼈 중 가장 길고 튼튼한 뼈가 있는 부위는?", o: ["팔뚝", "허벅지(대퇴골)", "정강이", "척추"], a: 1 },
+      { c: "과학·우주", q: "바다에서 밀물과 썰물이 생기는 가장 큰 원인은 무엇의 인력 때문일까요?", o: ["화성", "달", "목성", "금성"], a: 1 },
+      { c: "과학·우주", q: "태양계 행성 중 아름다운 고리가 가장 뚜렷하게 보이는 행성은?", o: ["수성", "금성", "토성", "화성"], a: 2 },
+      { c: "과학·우주", q: "자전축이 거의 옆으로 누운 채 공전하는 태양계 행성은?", o: ["천왕성", "해왕성", "목성", "금성"], a: 0 },
+
+      // 2. 한국사 · 세계사 (36~70)
+      { c: "한국사·세계사", q: "훈민정음을 창제하고 반포한 조선의 왕은 누구일까요?", o: ["태종", "세종", "성종", "정조"], a: 1 },
+      { c: "한국사·세계사", q: "임진왜란 때 한산도 대첩에서 학익진으로 승리한 장군은?", o: ["강감찬", "을지문덕", "이순신", "권율"], a: 2 },
+      { c: "한국사·세계사", q: "고구려를 건국한 인물은 누구일까요?", o: ["주몽", "온조", "박혁거세", "왕건"], a: 0 },
+      { c: "한국사·세계사", q: "백제를 건국한 인물은 누구일까요?", o: ["주몽", "온조", "김수로", "궁예"], a: 1 },
+      { c: "한국사·세계사", q: "신라를 건국한 인물은 누구일까요?", o: ["박혁거세", "석탈해", "김알지", "진흥왕"], a: 0 },
+      { c: "한국사·세계사", q: "고려를 건국하고 후삼국을 통일한 왕은?", o: ["광종", "태조 왕건", "성종", "공민왕"], a: 1 },
+      { c: "한국사·세계사", q: "조선을 건국한 태조의 본명은 무엇일까요?", o: ["이방원", "이성계", "이순신", "이황"], a: 1 },
+      { c: "한국사·세계사", q: "고구려 살수대첩에서 수나라 대군을 물리친 장군은?", o: ["연개소문", "을지문덕", "양만춘", "강감찬"], a: 1 },
+      { c: "한국사·세계사", q: "고려 귀주대첩에서 거란군을 크게 물리친 장군은?", o: ["서희", "윤관", "강감찬", "최영"], a: 2 },
+      { c: "한국사·세계사", q: "금관가야를 세운 시조는 누구일까요?", o: ["김수로", "온조", "주몽", "견훤"], a: 0 },
+      { c: "한국사·세계사", q: "발해를 건국한 인물은 누구일까요?", o: ["대조영", "장보고", "궁예", "왕건"], a: 0 },
+      { c: "한국사·세계사", q: "수원 화성을 건설하고 규장각을 육성한 조선의 왕은?", o: ["영조", "정조", "숙종", "광해군"], a: 1 },
+      { c: "한국사·세계사", q: "현존하는 세계 최고(最古)의 금속 활자본은 무엇일까요?", o: ["팔만대장경", "직지심체요절", "삼국사기", "훈민정음 해례본"], a: 1 },
+      { c: "한국사·세계사", q: "김부식이 편찬한 우리나라 현존 가장 오래된 역사서는?", o: ["삼국유사", "삼국사기", "고려사", "조선왕조실록"], a: 1 },
+      { c: "한국사·세계사", q: "승려 일연이 단군 신화 등을 수록하여 저술한 역사서는?", o: ["삼국사기", "삼국유사", "동국통감", "제왕운기"], a: 1 },
+      { c: "한국사·세계사", q: "3·1 운동이 일어난 연도는 몇 년일까요?", o: ["1910년", "1919년", "1945년", "1950년"], a: 1 },
+      { c: "한국사·세계사", q: "1909년 하얼빈역에서 이토 히로부미를 처단한 독립운동가는?", o: ["윤봉길", "안중근", "이봉창", "김구"], a: 1 },
+      { c: "한국사·세계사", q: "1932년 상하이 훙커우 공원에서 도시락·물통 폭탄 의거를 일으킨 인물은?", o: ["안중근", "윤봉길", "유관순", "안창호"], a: 1 },
+      { c: "한국사·세계사", q: "광복절은 매년 몇 월 며칠일까요?", o: ["3월 1일", "6월 6일", "8월 15일", "10월 3일"], a: 2 },
+      { c: "한국사·세계사", q: "6·25 전쟁이 발발한 연도는 몇 년일까요?", o: ["1945년", "1948년", "1950년", "1953년"], a: 2 },
+      { c: "한국사·세계사", q: "고조선의 8조법 중 남아 있는 3개 조항에 포함되지 않는 내용은?", o: ["사람을 죽인 자는 사형에 처한다", "남에게 상해를 입힌 자는 곡식으로 갚는다", "도둑질한 자는 노비로 삼는다", "왕을 모욕한 자는 유배를 보낸다"], a: 3 },
+      { c: "한국사·세계사", q: "고대 이집트 문명이 발달한 강은 어디일까요?", o: ["티그리스강", "나일강", "인더스강", "황허강"], a: 1 },
+      { c: "한국사·세계사", q: "메소포타미아 문명에서 만들어진 고대 법전은?", o: ["함무라비 법전", "12표법", "나폴레옹 법전", "유스티니아누스 법전"], a: 0 },
+      { c: "한국사·세계사", q: "1492년 스페인 왕실의 후원을 받아 아메리카 대륙에 도달한 탐험가는?", o: ["마젤란", "콜럼버스", "바스코 다 가마", "제임스 쿡"], a: 1 },
+      { c: "한국사·세계사", q: "프랑스 혁명의 상징적 출발점이 된 사건은?", o: ["워털루 전투", "바스티유 감옥 습격", "보스턴 차 사건", "명예혁명"], a: 1 },
+      { c: "한국사·세계사", q: "18세기 후반 영국에서 시작된 기계화와 공장제 생산의 변화를 무엇이라 할까요?", o: ["르네상스", "종교 개혁", "산업 혁명", "시민 혁명"], a: 2 },
+      { c: "한국사·세계사", q: "14~16세기 이탈리아에서 시작된 고대 그리스·로마 문화 부흥 운동은?", o: ["르네상스", "계몽주의", "바로크", "낭만주의"], a: 0 },
+      { c: "한국사·세계사", q: "『최후의 만찬』과 『모나리자』를 그린 르네상스 시대의 거장은?", o: ["미켈란젤로", "레오나르도 다 빈치", "라파엘로", "고흐"], a: 1 },
+      { c: "한국사·세계사", q: "제2차 세계 대전이 끝난 연도는 몇 년일까요?", o: ["1918년", "1939년", "1945년", "1950년"], a: 2 },
+      { c: "한국사·세계사", q: "미국 초대 대통령은 누구일까요?", o: ["에이브러햄 링컨", "조지 워싱턴", "토머스 제퍼슨", "프랭클린 루스벨트"], a: 1 },
+      { c: "한국사·세계사", q: "노예 해방 선언을 발표하고 남북 전쟁을 이끈 미국 대통령은?", o: ["조지 워싱턴", "에이브러햄 링컨", "존 F. 케네디", "시어도어 루스벨트"], a: 1 },
+      { c: "한국사·세계사", q: "신라의 화랑도로 삼국 통일에 큰 공을 세운 장군은?", o: ["김유신", "계백", "연개소문", "장보고"], a: 0 },
+      { c: "한국사·세계사", q: "황산벌 전투에서 신라군에 맞서 싸운 백제의 장군은?", o: ["흑치상지", "계백", "성충", "의자왕"], a: 1 },
+      { c: "한국사·세계사", q: "통일 신라 시대 완도에 청해진을 설치해 해적을 소탕한 인물은?", o: ["최치원", "원효", "장보고", "김춘추"], a: 2 },
+      { c: "한국사·세계사", q: "1988년 제24회 하계 올림픽이 열린 도시는?", o: ["도쿄", "서울", "베이징", "바르셀로나"], a: 1 },
+
+      // 3. 지리 · 세계 수도 (71~100)
+      { c: "지리·수도", q: "세계에서 면적이 가장 넓은 나라는 어디일까요?", o: ["캐나다", "중국", "미국", "러시아"], a: 3 },
+      { c: "지리·수도", q: "세계에서 면적이 가장 작은 나라는 어디일까요?", o: ["모나코", "바티칸 시국", "산마리노", "몰타"], a: 1 },
+      { c: "지리·수도", q: "대한민국에서 가장 높은 산은 어디일까요?", o: ["지리산", "설악산", "한라산", "북한산"], a: 2 },
+      { c: "지리·수도", q: "한반도 전체에서 가장 높은 산은 어디일까요?", o: ["한라산", "백두산", "금강산", "묘향산"], a: 1 },
+      { c: "지리·수도", q: "호주(오스트레일리아)의 수도는 어디일까요?", o: ["시드니", "멜버른", "캔버라", "브리즈번"], a: 2 },
+      { c: "지리·수도", q: "캐나다의 수도는 어디일까요?", o: ["토론토", "밴쿠버", "오타와", "몬트리올"], a: 2 },
+      { c: "지리·수도", q: "브라질의 수도는 어디일까요?", o: ["리우데자네이루", "상파울루", "브라질리아", "살바도르"], a: 2 },
+      { c: "지리·수도", q: "튀르키예의 수도는 어디일까요?", o: ["이스탄불", "앙카라", "이즈미르", "안탈리아"], a: 1 },
+      { c: "지리·수도", q: "스위스의 실질적인 수도 역할을 하는 도시는?", o: ["취리히", "제네바", "베른", "바젤"], a: 2 },
+      { c: "지리·수도", q: "세계에서 가장 높은 산(해발 8,848m)은 어디일까요?", o: ["K2", "에베레스트산", "킬리만자로", "몽블랑"], a: 1 },
+      { c: "지리·수도", q: "세계에서 가장 넓은 사막(한랭 사막 제외 모래·열대 사막 기준)은?", o: ["고비 사막", "사하라 사막", "아타카마 사막", "칼라하리 사막"], a: 1 },
+      { c: "지리·수도", q: "세계에서 유량이 가장 많고 유역 면적이 가장 넓은 강은?", o: ["나일강", "아마존강", "양쯔강", "미시시피강"], a: 1 },
+      { c: "지리·수도", q: "세계 5대양 중 가장 넓고 깊은 바다는?", o: ["대서양", "인도양", "태평양", "북극해"], a: 2 },
+      { c: "지리·수도", q: "우리나라에서 가장 큰 섬은 어디일까요?", o: ["거제도", "진도", "제주도", "강화도"], a: 2 },
+      { c: "지리·수도", q: "우리나라에서 두 번째로 큰 섬은 어디일까요?", o: ["강화도", "거제도", "진도", "남해도"], a: 1 },
+      { c: "지리·수도", q: "독도가 행정구역상 속해 있는 시·군은?", o: ["포항시", "울진군", "울릉군", "영덕군"], a: 2 },
+      { c: "지리·수도", q: "영국의 수도는 어디일까요?", o: ["맨체스터", "런던", "리버풀", "에든버러"], a: 1 },
+      { c: "지리·수도", q: "프랑스의 수도는 어디일까요?", o: ["리옹", "마르세유", "파리", "니스"], a: 2 },
+      { c: "지리·수도", q: "독일의 수도는 어디일까요?", o: ["뮌헨", "프랑크푸르트", "베를린", "함부르크"], a: 2 },
+      { c: "지리·수도", q: "이탈리아의 수도는 어디일까요?", o: ["밀라노", "베네치아", "로마", "나폴리"], a: 2 },
+      { c: "지리·수도", q: "스페인의 수도는 어디일까요?", o: ["바르셀로나", "마드리드", "세비야", "발렌시아"], a: 1 },
+      { c: "지리·수도", q: "인도의 수도는 어디일까요?", o: ["뭄바이", "뉴델리", "콜카타", "벵갈루루"], a: 1 },
+      { c: "지리·수도", q: "베트남의 수도는 어디일까요?", o: ["호찌민", "다낭", "하노이", "나트랑"], a: 2 },
+      { c: "지리·수도", q: "태국의 수도는 어디일까요?", o: ["치앙마이", "푸껫", "방콕", "파타야"], a: 2 },
+      { c: "지리·수도", q: "이집트의 수도는 어디일까요?", o: ["알렉산드리아", "카이로", "룩소르", "기자"], a: 1 },
+      { c: "지리·수도", q: "지구를 북반구와 남반구로 나누는 위도 0도의 기준선은?", o: ["본초 자오선", "적도", "날짜 변경선", "북회귀선"], a: 1 },
+      { c: "지리·수도", q: "세계 표준시의 기준이 되는 경도 0도 선은?", o: ["적도", "본초 자오선", "남회귀선", "극권"], a: 1 },
+      { c: "지리·수도", q: "수심 1만 미터가 넘는 지구상에서 가장 깊은 해구는?", o: ["일본 해구", "마리아나 해구", "통가 해구", "필리핀 해구"], a: 1 },
+      { c: "지리·수도", q: "아프리카 대륙에서 가장 높은 산은 어디일까요?", o: ["케냐산", "킬리만자로", "아틀라스산", "드라켄즈버그"], a: 1 },
+      { c: "지리·수도", q: "북아메리카와 남아메리카를 연결하며 태평양과 대서양을 잇는 운하는?", o: ["수에즈 운하", "파나마 운하", "킬 운하", "대운하"], a: 1 },
+
+      // 4. 국어 · 문학 · 속담 (101~125)
+      { c: "국어·문학", q: "한글의 자음과 모음을 합친 기본 글자 수는 총 몇 자일까요?", o: ["21자", "24자", "26자", "28자"], a: 1 },
+      { c: "국어·문학", q: "소설 『봄·봄』과 『동백꽃』을 쓴 한국 근대 소설가는?", o: ["현진건", "김유정", "이효석", "황순원"], a: 1 },
+      { c: "국어·문학", q: "소설 『소나기』를 쓴 작가는 누구일까요?", o: ["황순원", "김유정", "이상", "채만식"], a: 0 },
+      { c: "국어·문학", q: "시 「진달래꽃」을 쓴 시인은 누구일까요?", o: ["윤동주", "김소월", "한용운", "이육사"], a: 1 },
+      { c: "국어·문학", q: "시 「서시」와 「별 헤는 밤」을 쓴 저항 시인은?", o: ["김소월", "윤동주", "정지용", "백석"], a: 1 },
+      { c: "국어·문학", q: "다음 중 맞춤법이 올바른 표현은 무엇일까요?", o: ["금새", "금세", "몇일", "어떻해"], a: 1 },
+      { c: "국어·문학", q: "다음 중 맞춤법이 올바른 표현은 무엇일까요?", o: ["되려나", "돼려나", "안되요", "할께요"], a: 0 },
+      { c: "국어·문학", q: "다음 중 맞춤법이 올바른 표현은 무엇일까요?", o: ["어의없다", "어이없다", "오랫만에", "문안하다"], a: 1 },
+      { c: "국어·문학", q: "'가는 말이 고와야 (   ) 말이 곱다'의 빈칸에 들어갈 말은?", o: ["하는", "오는", "듣는", "보는"], a: 1 },
+      { c: "국어·문학", q: "'소 잃고 (   ) 고친다'의 빈칸에 들어갈 말은?", o: ["울타리", "외양간", "지붕", "대문"], a: 1 },
+      { c: "국어·문학", q: "'가재는 (   ) 편이다'의 빈칸에 들어갈 말은?", o: ["새우", "게", "물고기", "개구리"], a: 1 },
+      { c: "국어·문학", q: "사자성어 '일석이조(一石二鳥)'의 뜻과 가장 가까운 것은?", o: ["돌을 던져 새를 쫓는다", "한 가지 일로 두 가지 이익을 얻는다", "매우 위급한 상황이다", "노력 없이 결과를 얻는다"], a: 1 },
+      { c: "국어·문학", q: "사자성어 '동문서답(東問西答)'의 뜻은?", o: ["동쪽에서 묻고 서쪽에서 인사한다", "묻는 말에 엉뚱한 대답을 한다", "매우 빠르게 대답한다", "서로 같은 생각을 한다"], a: 1 },
+      { c: "국어·문학", q: "사자성어 '유비무환(有備無患)'의 뜻은?", o: ["미리 준비가 되어 있으면 걱정이 없다", "친구가 많으면 근심이 없다", "돈이 있으면 근심이 없다", "아는 것이 많으면 병이 된다"], a: 0 },
+      { c: "국어·문학", q: "사자성어 '작심삼일(作心三日)'의 뜻은?", o: ["마음을 먹은 지 사흘 만에 결심이 흐지부지된다", "삼일 동안 열심히 공부한다", "세 사람이 마음을 합친다", "매일 새로운 마음을 먹는다"], a: 0 },
+      { c: "국어·문학", q: "사자성어 '금상첨화(錦上添花)'의 뜻은?", o: ["비단 위에 꽃을 더한다는 뜻으로, 좋은 일에 또 좋은 일이 더해짐", "그림의 떡이라는 뜻", "겉과 속이 다르다는 뜻", "어려움 끝에 즐거움이 온다는 뜻"], a: 0 },
+      { c: "국어·문학", q: "사자성어 '어부지리(漁夫之利)'의 뜻은?", o: ["어부가 물고기를 놓친다", "두 사람이 다투는 틈을 타 제3자가 이익을 얻는다", "노력한 만큼 대가를 얻는다", "바다에서 큰 복을 얻는다"], a: 1 },
+      { c: "국어·문학", q: "고전 소설 『홍길동전』을 지은 작가는 누구일까요?", o: ["김만중", "허균", "박지원", "정약용"], a: 1 },
+      { c: "국어·문학", q: "영국의 극작가 셰익스피어의 4대 비극에 포함되지 않는 작품은?", o: ["햄릿", "오셀로", "리어왕", "로미오와 줄리엣"], a: 3 },
+      { c: "국어·문학", q: "소설 『어린 왕자』를 쓴 프랑스 작가는?", o: ["빅토르 위고", "생텍쥐페리", "알베르 카뮈", "쥘 베른"], a: 1 },
+      { c: "국어·문학", q: "소설 『노인과 바다』를 쓴 미국 작가는?", o: ["마크 트웨인", "어니스트 헤밍웨이", "스콧 피츠제럴드", "존 스타인벡"], a: 1 },
+      { c: "국어·문학", q: "순우리말 '윤슬'의 뜻은 무엇일까요?", o: ["새벽에 내리는 이슬", "햇빛이나 달빛에 비치어 반짝이는 잔물결", "가을에 부는 선선한 바람", "눈이 녹아 흐르는 물"], a: 1 },
+      { c: "국어·문학", q: "순우리말 '미리내'는 무엇을 뜻할까요?", o: ["은하수", "무지개", "소나기", "해돋이"], a: 0 },
+      { c: "국어·문학", q: "순우리말 '가온누리'의 뜻은?", o: ["세상의 중심", "어두운 밤하늘", "맑은 시냇물", "넓은 들판"], a: 0 },
+      { c: "국어·문학", q: "국어 품사 중 사람이나 사물의 이름을 나타내는 말은?", o: ["동사", "형용사", "명사", "부사"], a: 2 },
+
+      // 5. 수학 · 논리 (126~145)
+      { c: "수학·논리", q: "가장 작은 소수(Prime Number)는 무엇일까요?", o: ["1", "2", "3", "5"], a: 1 },
+      { c: "수학·논리", q: "원주율(π)의 소수점 둘째 자리까지의 근삿값은?", o: ["3.12", "3.14", "3.16", "3.18"], a: 1 },
+      { c: "수학·논리", q: "삼각형의 세 내각의 합은 몇 도일까요?", o: ["90도", "180도", "270도", "360도"], a: 1 },
+      { c: "수학·논리", q: "사각형의 네 내각의 합은 몇 도일까요?", o: ["180도", "270도", "360도", "540도"], a: 2 },
+      { c: "수학·논리", q: "직각삼각형에서 빗변의 제곱은 다른 두 변의 제곱의 합과 같다는 정리는?", o: ["탈레스의 정리", "피타고라스의 정리", "페르마의 정리", "오일러의 정리"], a: 1 },
+      { c: "수학·논리", q: "1부터 10까지의 자연수를 모두 더하면 얼마일까요?", o: ["45", "50", "55", "60"], a: 2 },
+      { c: "수학·논리", q: "1부터 100까지의 자연수를 모두 더하면 얼마일까요?", o: ["4950", "5000", "5050", "5500"], a: 2 },
+      { c: "수학·논리", q: "2의 10제곱(2¹⁰)은 얼마일까요?", o: ["256", "512", "1000", "1024"], a: 3 },
+      { c: "수학·논리", q: "정육면체의 면은 모두 몇 개일까요?", o: ["4개", "6개", "8개", "12개"], a: 1 },
+      { c: "수학·논리", q: "정육면체의 모서리는 모두 몇 개일까요?", o: ["6개", "8개", "10개", "12개"], a: 3 },
+      { c: "수학·논리", q: "1000원짜리 물건을 20% 할인하면 얼마일까요?", o: ["200원", "700원", "800원", "980원"], a: 2 },
+      { c: "수학·논리", q: "시속 60km로 달리는 자동차가 2시간 30분 동안 이동한 거리는?", o: ["120km", "130km", "150km", "180km"], a: 2 },
+      { c: "수학·논리", q: "다음 수열의 빈칸에 들어갈 숫자는? 1, 1, 2, 3, 5, 8, (   )", o: ["11", "12", "13", "15"], a: 2 },
+      { c: "수학·논리", q: "다음 중 무리수에 해당하는 것은 무엇일까요?", o: ["0.5", "1/3", "√2", "√9"], a: 2 },
+      { c: "수학·논리", q: "반지름이 r인 원의 넓이를 구하는 공식은?", o: ["2πr", "πr²", "4πr²", "(4/3)πr³"], a: 1 },
+      { c: "수학·논리", q: "10 이하의 자연수 중 소수는 모두 몇 개일까요? (2, 3, 5, 7)", o: ["3개", "4개", "5개", "6개"], a: 1 },
+      { c: "수학·논리", q: "동전 2개를 동시에 던졌을 때 모두 앞면이 나올 확률은?", o: ["1/2", "1/3", "1/4", "1/6"], a: 2 },
+      { c: "수학·논리", q: "주사위 1개를 던졌을 때 짝수의 눈이 나올 확률은?", o: ["1/6", "1/3", "1/2", "2/3"], a: 2 },
+      { c: "수학·논리", q: "1km는 몇 미터(m)일까요?", o: ["10m", "100m", "1,000m", "10,000m"], a: 2 },
+      { c: "수학·논리", q: "1시간은 몇 초일까요?", o: ["60초", "600초", "3,600초", "36,000초"], a: 2 },
+
+      // 6. IT · 컴퓨터 · 기술 (146~165)
+      { c: "IT·컴퓨터", q: "컴퓨터에서 'CPU'는 무엇의 약자일까요?", o: ["중앙처리장치", "주변기기장치", "그래픽처리장치", "보조기억장치"], a: 0 },
+      { c: "IT·컴퓨터", q: "전원을 끄면 저장된 데이터가 지워지는 휘발성 주 기억장치는?", o: ["SSD", "HDD", "RAM", "USB"], a: 2 },
+      { c: "IT·컴퓨터", q: "1킬로바이트(KB)는 이진법 기준으로 몇 바이트(Byte)일까요?", o: ["100", "512", "1000", "1024"], a: 3 },
+      { c: "IT·컴퓨터", q: "웹 페이지를 만들 때 뼈대(구조)를 담당하는 마크업 언어는?", o: ["HTML", "Python", "SQL", "C++"], a: 0 },
+      { c: "IT·컴퓨터", q: "웹 페이지의 색상, 글꼴, 레이아웃 등 디자인을 꾸미는 언어는?", o: ["HTML", "CSS", "Java", "PHP"], a: 1 },
+      { c: "IT·컴퓨터", q: "웹 브라우저에서 동적인 기능과 상호작용을 구현하는 프로그래밍 언어는?", o: ["CSS", "JavaScript", "Markdown", "JSON"], a: 1 },
+      { c: "IT·컴퓨터", q: "인터넷 주소창의 'HTTP'에서 끝에 'S'가 붙은 'HTTPS'의 S는 무엇을 뜻할까요?", o: ["Speed(속도)", "Secure(보안)", "Server(서버)", "Simple(단순)"], a: 1 },
+      { c: "IT·컴퓨터", q: "사람이 읽기 쉬운 도메인 이름(예: google.com)을 IP 주소로 변환해 주는 시스템은?", o: ["VPN", "DNS", "URL", "FTP"], a: 1 },
+      { c: "IT·컴퓨터", q: "컴퓨터가 데이터를 처리하는 가장 작은 기본 단위는?", o: ["바이트(Byte)", "비트(Bit)", "픽셀(Pixel)", "헤르츠(Hz)"], a: 1 },
+      { c: "IT·컴퓨터", q: "1바이트(Byte)는 몇 비트(Bit)로 이루어져 있을까요?", o: ["2비트", "4비트", "8비트", "16비트"], a: 2 },
+      { c: "IT·컴퓨터", q: "코드의 변경 이력을 관리하고 협업할 때 쓰는 분산 버전 관리 시스템은?", o: ["Git", "Docker", "Linux", "Figma"], a: 0 },
+      { c: "IT·컴퓨터", q: "리누스 토르발스가 개발한 오픈소스 운영체제 커널은?", o: ["Windows", "macOS", "Linux", "iOS"], a: 2 },
+      { c: "IT·컴퓨터", q: "근거리 무선 통신 기술로 교통카드나 스마트폰 결제 등에 쓰이는 기술은?", o: ["GPS", "NFC", "LTE", "HDMI"], a: 1 },
+      { c: "IT·컴퓨터", q: "인터넷에서 '404 Not Found' 오류 코드는 무엇을 의미할까요?", o: ["비밀번호 오류", "요청한 페이지를 찾을 수 없음", "서버 과부하", "인터넷 연결 끊김"], a: 1 },
+      { c: "IT·컴퓨터", q: "디지털 화면을 구성하는 가장 작은 점 단위를 무엇이라 할까요?", o: ["벡터(Vector)", "픽셀(Pixel)", "비트(Bit)", "폴리곤(Polygon)"], a: 1 },
+      { c: "IT·컴퓨터", q: "인공지능 분야에서 인간의 뇌 신경망을 모방해 학습하는 기술은?", o: ["블록체인", "딥러닝", "클라우드", "사물인터넷"], a: 1 },
+      { c: "IT·컴퓨터", q: "윈도우에서 작업한 내용을 되돌리기(실행 취소) 하는 단축키는?", o: ["Ctrl + C", "Ctrl + V", "Ctrl + Z", "Ctrl + S"], a: 2 },
+      { c: "IT·컴퓨터", q: "비밀번호 외에 문자 인증이나 OTP 등을 추가로 거치는 보안 방식은?", o: ["2단계 인증(2FA)", "방화벽", "쿠키 삭제", "캐시 초기화"], a: 0 },
+      { c: "IT·컴퓨터", q: "배경이 투명한 이미지를 저장할 때 주로 사용하는 이미지 파일 형식은?", o: ["JPG", "PNG", "BMP", "TXT"], a: 1 },
+      { c: "IT·컴퓨터", q: "유튜브, 웹툰 등에서 사용자가 좋아할 만한 콘텐츠를 자동으로 추천해 주는 기술은?", o: ["추천 알고리즘", "압축 코덱", "방화벽", "디스크 조각모음"], a: 0 },
+
+      // 7. 스포츠 · 예술 · 음악 (166~185)
+      { c: "스포츠·예술", q: "올림픽 오륜기의 다섯 가지 색깔에 포함되지 않는 색은?", o: ["파랑", "노랑", "보라", "초록"], a: 2 },
+      { c: "스포츠·예술", q: "야구에서 한 팀이 수비할 때 그라운드에 나가는 선수는 총 몇 명일까요?", o: ["7명", "9명", "10명", "11명"], a: 1 },
+      { c: "스포츠·예술", q: "야구에서 타자가 공을 치고 1루, 2루, 3루를 돌아 홈까지 한 번에 들어오는 플레이는?", o: ["안타", "2루타", "희생플라이", "홈런"], a: 3 },
+      { c: "스포츠·예술", q: "축구에서 골키퍼를 포함해 한 팀당 경기장에 뛰는 선수는 몇 명일까요?", o: ["9명", "10명", "11명", "12명"], a: 2 },
+      { c: "스포츠·예술", q: "축구 경기에서 한 선수가 한 경기에 3골을 넣는 것을 무엇이라 할까요?", o: ["트리플 더블", "해트트릭", "그랜드슬램", "퍼펙트게임"], a: 1 },
+      { c: "스포츠·예술", q: "농구에서 한 팀당 코트에 동시에 출전하는 선수는 몇 명일까요?", o: ["5명", "6명", "7명", "9명"], a: 0 },
+      { c: "스포츠·예술", q: "배구에서 한 팀당 코트에 동시에 들어가는 선수는 몇 명일까요?", o: ["5명", "6명", "7명", "8명"], a: 1 },
+      { c: "스포츠·예술", q: "마라톤 풀코스의 공식 거리는 얼마일까요?", o: ["40.195km", "42.195km", "45.195km", "50km"], a: 1 },
+      { c: "스포츠·예술", q: "FIFA 월드컵은 몇 년마다 한 번씩 열릴까요?", o: ["2년", "3년", "4년", "5년"], a: 2 },
+      { c: "스포츠·예술", q: "태권도에서 검은띠(유단자)가 되기 전 단계인 1급의 띠 색깔은 주로 무엇일까요?", o: ["흰띠", "노란띠", "파란띠", "빨간띠"], a: 3 },
+      { c: "스포츠·예술", q: "『별이 빛나는 밤』과 『해바라기』를 그린 네덜란드의 화가는?", o: ["파블로 피카소", "빈센트 반 고흐", "클로드 모네", "살바도르 달리"], a: 1 },
+      { c: "스포츠·예술", q: "『게르니카』를 그린 입체파의 대표 화가는?", o: ["파블로 피카소", "빈센트 반 고흐", "앙리 마티스", "렘브란트"], a: 0 },
+      { c: "스포츠·예술", q: "『절규』라는 작품을 그린 노르웨이의 화가는?", o: ["에드바르 뭉크", "구스타프 클림트", "폴 고갱", "폴 세잔"], a: 0 },
+      { c: "스포츠·예술", q: "청력을 잃은 뒤에도 교향곡 제9번 「합창」을 작곡한 '악성(樂聖)'은?", o: ["모차르트", "베토벤", "바흐", "쇼팽"], a: 1 },
+      { c: "스포츠·예술", q: "「피아노의 시인」이라 불리며 주로 피아노 독주곡을 작곡한 폴란드 출신 작곡가는?", o: ["쇼팽", "리스트", "슈베르트", "브람스"], a: 0 },
+      { c: "스포츠·예술", q: "오케스트라에서 지휘자가 악단을 지휘할 때 사용하는 막대기는?", o: ["지휘봉(바통)", "활(보우)", "피크", "스틱"], a: 0 },
+      { c: "스포츠·예술", q: "피아노의 표준 건반 수는 흰 건반과 검은 건반을 합쳐 총 몇 개일까요?", o: ["76개", "84개", "88개", "92개"], a: 2 },
+      { c: "스포츠·예술", q: "음계 '도-레-미-파-솔-라-시' 중 '라'에 해당하는 영어 음이름은?", o: ["A", "C", "F", "G"], a: 0 },
+      { c: "스포츠·예술", q: "우리나라의 전통 성악곡으로, 소리꾼 한 명과 고수 한 명이 호흡을 맞추는 무형유산은?", o: ["판소리", "가곡", "시조", "농악"], a: 0 },
+      { c: "스포츠·예술", q: "김홍도의 풍속화 중 씨름판을 둘러싼 구경꾼들의 표정이 생생하게 담긴 그림은?", o: ["서당", "씨름", "무동", "단오풍정"], a: 1 },
+
+      // 8. 음식 · 생활 · 일반 상식 (186~200)
+      { c: "생활·일반", q: "빛의 삼원색(RGB)에 해당하지 않는 색은?", o: ["빨강", "초록", "파랑", "노랑"], a: 3 },
+      { c: "생활·일반", q: "물감(색료)의 삼원색에 해당하는 조합은?", o: ["빨강·초록·파랑", "시안(청록)·마젠타(자홍)·노랑", "검정·흰색·회색", "주황·보라·연두"], a: 1 },
+      { c: "생활·일반", q: "비타민 C가 풍부하며 부족할 경우 괴혈병이 생길 수 있는 영양소 급원은?", o: ["쌀밥", "과일과 채소", "소금", "식용유"], a: 1 },
+      { c: "생활·일반", q: "우리 몸에서 칼슘 흡수를 돕고 햇빛을 쬐면 피부에서 합성되는 비타민은?", o: ["비타민 A", "비타민 B1", "비타민 C", "비타민 D"], a: 3 },
+      { c: "생활·일반", q: "체스 경기에서 가장 중요하며 잡히면 게임이 끝나는 말은?", o: ["퀸", "룩", "킹", "나이트"], a: 2 },
+      { c: "생활·일반", q: "바둑판의 가로줄과 세로줄은 각각 몇 줄일까요?", o: ["15줄", "17줄", "19줄", "21줄"], a: 2 },
+      { c: "생활·일반", q: "윷놀이에서 윷가락 4개가 모두 뒤집혀(배가 보이게) 나온 패는?", o: ["도", "개", "걸", "윷"], a: 3 },
+      { c: "생활·일반", q: "음력 1월 1일, 한 해의 시작을 기념하는 우리나라의 대표 명절은?", o: ["설날", "단오", "추석", "동지"], a: 0 },
+      { c: "생활·일반", q: "음력 8월 15일, 햇곡식과 햇과일로 차례를 지내는 우리나라 명절은?", o: ["정월대보름", "한식", "추석", "칠석"], a: 2 },
+      { c: "생활·일반", q: "일 년 중 밤이 가장 길고 낮이 가장 짧은 절기는 무엇일까요?", o: ["춘분", "하지", "추분", "동지"], a: 3 },
+      { c: "생활·일반", q: "일 년 중 낮이 가장 길고 밤이 가장 짧은 절기는 무엇일까요?", o: ["입춘", "하지", "백로", "입동"], a: 1 },
+      { c: "생활·일반", q: "국제연합(UN)의 본부가 위치해 있는 미국의 도시는?", o: ["워싱턴 D.C.", "뉴욕", "로스앤젤레스", "시카고"], a: 1 },
+      { c: "생활·일반", q: "화재가 발생했을 때 신고하는 우리나라 긴급 전화번호는?", o: ["112", "119", "114", "120"], a: 1 },
+      { c: "생활·일반", q: "범죄 신고 및 경찰 출동 요청 긴급 전화번호는?", o: ["110", "112", "119", "1339"], a: 1 },
+      { c: "생활·일반", q: "커피 원두의 원산지로 가장 유명한 아프리카의 나라는?", o: ["에티오피아", "이집트", "나이지리아", "모로코"], a: 0 }
+    ];
+
+    let selectedCount = 10;
+    let activeRankTab = 10;
+    let questions = [];
+    let currentIndex = 0;
+    let score = 0;
+    let correctCount = 0;
+    let solvedCount = 0;
+    let timeLeft = 15;
+    let timerInterval = null;
+    let answered = false;
+    let scoreSubmitted = false;
+
+    const startScreen = document.getElementById("startScreen");
+    const quizScreen = document.getElementById("quizScreen");
+    const resultScreen = document.getElementById("resultScreen");
+
+    function selectMode(count, btnEl) {
+      selectedCount = count;
+      document.querySelectorAll(".mode-btn").forEach(btn => btn.classList.remove("selected"));
+      btnEl.classList.add("selected");
+      syncRankTab(count);
+    }
+
+    function syncRankTab(count) {
+      activeRankTab = count;
+      document.querySelectorAll(".rank-tab").forEach(tab => {
+        tab.classList.toggle("active", Number(tab.dataset.tab) === count);
+      });
+      loadRanking(count);
+    }
+
+    function switchRankTab(count, btnEl) {
+      activeRankTab = count;
+      document.querySelectorAll(".rank-tab").forEach(tab => tab.classList.remove("active"));
+      btnEl.classList.add("active");
+      loadRanking(count);
+    }
+
+    function shuffle(array) {
+      const arr = [...array];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function startQuiz() {
+      const picked = shuffle(QUESTION_POOL).slice(0, selectedCount);
+      questions = picked.map(item => {
+        const mappedOptions = item.o.map((text, idx) => ({
+          text,
+          isCorrect: idx === item.a
+        }));
+        const shuffledOptions = shuffle(mappedOptions);
+        return {
+          c: item.c,
+          q: item.q,
+          o: shuffledOptions.map(opt => opt.text),
+          a: shuffledOptions.findIndex(opt => opt.isCorrect)
+        };
+      });
+
+      currentIndex = 0;
+      score = 0;
+      correctCount = 0;
+      solvedCount = 0;
+      scoreSubmitted = false;
+
+      document.getElementById("submitScoreBtn").disabled = false;
+      document.getElementById("submitMsg").textContent = "";
+
+      startScreen.classList.add("hidden");
+      resultScreen.classList.add("hidden");
+      quizScreen.classList.remove("hidden");
+
+      showQuestion();
+    }
+
+    function showQuestion() {
+      answered = false;
+      timeLeft = 15;
+      const current = questions[currentIndex];
+
+      document.getElementById("progressText").textContent = `문제 ${currentIndex + 1} / ${questions.length}`;
+      document.getElementById("scoreText").textContent = score;
+      document.getElementById("categoryChip").textContent = current.c;
+      document.getElementById("questionText").textContent = current.q;
+      document.getElementById("feedbackText").textContent = "";
+
+      const optionsContainer = document.getElementById("optionsContainer");
+      optionsContainer.innerHTML = "";
+
+      current.o.forEach((opt, idx) => {
+        const btn = document.createElement("button");
+        btn.className = "option-btn";
+        btn.textContent = `${idx + 1}. ${opt}`;
+        btn.onclick = () => selectAnswer(idx);
+        optionsContainer.appendChild(btn);
+      });
+
+      startTimer();
+    }
+
+    function startTimer() {
+      clearInterval(timerInterval);
+      const timerBar = document.getElementById("timerBar");
+      timerBar.style.width = "100%";
+
+      timerInterval = setInterval(() => {
+        timeLeft -= 0.1;
+        const pct = Math.max(0, (timeLeft / 15) * 100);
+        timerBar.style.width = `${pct}%`;
+
+        if (timeLeft <= 0) {
+          clearInterval(timerInterval);
+          handleTimeout();
+        }
+      }, 100);
+    }
+
+    function handleTimeout() {
+      if (answered) return;
+      answered = true;
+      solvedCount++;
+      const current = questions[currentIndex];
+      const buttons = document.querySelectorAll(".option-btn");
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === current.a) btn.classList.add("correct");
+      });
+
+      if (navigator.vibrate) navigator.vibrate([80, 50, 80]);
+      document.getElementById("feedbackText").textContent = "시간 초과! 다음 문제로 넘어갑니다.";
+      setTimeout(nextQuestion, 1100);
+    }
+
+    function selectAnswer(selectedIdx) {
+      if (answered) return;
+      answered = true;
+      solvedCount++;
+      clearInterval(timerInterval);
+
+      const current = questions[currentIndex];
+      const buttons = document.querySelectorAll(".option-btn");
+
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (idx === current.a) btn.classList.add("correct");
+        if (idx === selectedIdx && idx !== current.a) btn.classList.add("wrong");
+      });
+
+      if (selectedIdx === current.a) {
+        const bonus = Math.round(timeLeft * 3);
+        const earned = 100 + bonus;
+        score += earned;
+        correctCount++;
+        document.getElementById("scoreText").textContent = score;
+        document.getElementById("feedbackText").textContent = `정답! (+${earned}점)`;
+        if (navigator.vibrate) navigator.vibrate(40);
+      } else {
+        document.getElementById("feedbackText").textContent = `오답! 정답은 ${current.a + 1}번입니다.`;
+        if (navigator.vibrate) navigator.vibrate([80, 50, 80]);
+      }
+
+      setTimeout(nextQuestion, 1100);
+    }
+
+    function nextQuestion() {
+      currentIndex++;
+      if (currentIndex < questions.length) {
+        showQuestion();
+      } else {
+        showResult();
+      }
+    }
+
+    function finishEarly() {
+      clearInterval(timerInterval);
+      showResult();
+    }
+
+    function showResult() {
+      clearInterval(timerInterval);
+      quizScreen.classList.add("hidden");
+      resultScreen.classList.remove("hidden");
+
+      const accuracy = solvedCount > 0 ? Math.round((correctCount / solvedCount) * 100) : 0;
+
+      document.getElementById("finalScore").textContent = `${score.toLocaleString()}점`;
+      document.getElementById("statBox").innerHTML =
+        `선택 모드: <strong>${questions.length}문제</strong> (풀이 완료: ${solvedCount}문제)<br />` +
+        `정답 수: <strong>${correctCount}문제</strong> (정답률 ${accuracy}%)`;
+
+      let title = "도전 완료!";
+      if (solvedCount === questions.length && correctCount === questions.length) {
+        title = "퍼펙트! 상식 마스터 🏆";
+      } else if (accuracy >= 80) {
+        title = "대단해요! 상식 고수 🔥";
+      } else if (accuracy >= 50) {
+        title = "좋아요! 훌륭한 성적입니다 👍";
+      } else {
+        title = "다음엔 더 잘할 수 있어요! 💪";
+      }
+
+      document.getElementById("gradeTitle").textContent = title;
+      syncRankTab(questions.length);
+    }
+
+    function resetToStart() {
+      clearInterval(timerInterval);
+      quizScreen.classList.add("hidden");
+      resultScreen.classList.add("hidden");
+      startScreen.classList.remove("hidden");
+    }
+
+    // =========================================================================
+    // Firebase 실시간 랭킹 로직 (csquiz_ranking/{모드문항수}/{닉네임키})
+    // =========================================================================
+    function sanitizeNickKey(nick) {
+      return nick.trim().replace(/[.#$[\]/]/g, "_");
+    }
+
+    function escapeHtml(str) {
+      const div = document.createElement("div");
+      div.textContent = str;
+      return div.innerHTML;
+    }
+
+    async function submitScore() {
+      if (scoreSubmitted) return;
+
+      const inputEl = document.getElementById("nicknameInput");
+      const msgEl = document.getElementById("submitMsg");
+      const btnEl = document.getElementById("submitScoreBtn");
+      const nick = inputEl.value.trim();
+
+      if (!nick) {
+        msgEl.style.color = "#f87171";
+        msgEl.textContent = "닉네임을 입력해 주세요!";
+        inputEl.focus();
+        return;
+      }
+
+      if (!db || firebaseConfig.apiKey === "YOUR_API_KEY") {
+        msgEl.style.color = "#f87171";
+        msgEl.textContent = "Firebase 설정을 먼저 연결해 주세요.";
+        return;
+      }
+
+      btnEl.disabled = true;
+      msgEl.style.color = "#38bdf8";
+      msgEl.textContent = "점수 등록 중...";
+
+      const modeKey = String(questions.length || selectedCount);
+      const nickKey = sanitizeNickKey(nick);
+      const userRef = db.ref(`csquiz_ranking/${modeKey}/${nickKey}`);
+
+      try {
+        const snap = await userRef.get();
+        const prevData = snap.exists() ? snap.val() : null;
+
+        if (prevData && typeof prevData.score === "number" && prevData.score >= score) {
+          msgEl.style.color = "#cbd5e1";
+          msgEl.textContent = `기존 최고 기록(${prevData.score.toLocaleString()}점)이 더 높아 유지되었습니다.`;
+          scoreSubmitted = true;
+          return;
+        }
+
+        const totalQ = questions.length || selectedCount;
+        await userRef.set({
+          name: nick,
+          score: score,
+          correct: correctCount,
+          total: totalQ,
+          updatedAt: Date.now()
+        });
+
+        scoreSubmitted = true;
+        msgEl.style.color = "#34d399";
+        msgEl.textContent = "랭킹에 점수가 등록되었습니다! 🎉";
+        syncRankTab(Number(modeKey));
+      } catch (err) {
+        console.error(err);
+        btnEl.disabled = false;
+        msgEl.style.color = "#f87171";
+        msgEl.textContent = "등록 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.";
+      }
+    }
+
+    function loadRanking(modeCount) {
+      const listEl = document.getElementById("rankList");
+
+      if (!db || firebaseConfig.apiKey === "YOUR_API_KEY") {
+        listEl.innerHTML = '<div class="rank-empty">Firebase 설정을 연결하면 실시간 랭킹이 표시됩니다.</div>';
+        return;
+      }
+
+      const modeRef = db.ref(`csquiz_ranking/${modeCount}`);
+      modeRef.off();
+      modeRef.on("value", snapshot => {
+        if (activeRankTab !== modeCount) return;
+
+        if (!snapshot.exists()) {
+          listEl.innerHTML = `<div class="rank-empty">${modeCount}문제 모드 첫 기록의 주인공이 되어보세요!</div>`;
+          return;
+        }
+
+        const rows = [];
+        snapshot.forEach(child => {
+          const val = child.val();
+          if (val && typeof val.score === "number") {
+            rows.push({
+              name: val.name || child.key,
+              score: val.score,
+              correct: val.correct ?? 0,
+              total: val.total ?? modeCount
+            });
+          }
+        });
+
+        rows.sort((a, b) => b.score - a.score);
+        const topRows = rows.slice(0, 10);
+
+        listEl.innerHTML = topRows
+          .map((item, index) => {
+            const medal = index === 0 ? "🥇" : index === 1 ? "🥈" : index === 2 ? "🥉" : `${index + 1}`;
+            return `
+              <div class="rank-item">
+                <div class="rank-left">
+                  <span class="rank-medal">${medal}</span>
+                  <div>
+                    <div class="rank-name">${escapeHtml(item.name)}</div>
+                    <div class="rank-sub">${item.correct}/${item.total} 정답</div>
+                  </div>
+                </div>
+                <div class="rank-score">${item.score.toLocaleString()}점</div>
+              </div>
+            `;
+          })
+          .join("");
+      });
+    }
+
+    // 페이지 진입 시 기본 10문제 랭킹 로드
+    loadRanking(10);
+  </script>
+</body>
+</html>
