@@ -41,6 +41,91 @@
     <!-- 게임 목록 -->
     <section id="projects" class="section">
       <div class="container">
+        <!-- 게임·퀴즈 검색창 -->
+        <div id="pmsgSearchWrap" style="margin-bottom: 1.25rem;">
+          <div style="position: relative; display: flex; align-items: center;">
+            <input
+              type="search"
+              id="pmsgSearchInput"
+              placeholder="게임이나 퀴즈 검색 (예: 튕기기, 과학, 스네이크, 퀴즈)"
+              autocomplete="off"
+              style="
+                width: 100%;
+                padding: 0.8rem 2.6rem 0.8rem 1rem;
+                border-radius: 12px;
+                border: 1.5px solid #334155;
+                background: #0f172a;
+                color: #f8fafc;
+                font-size: 0.95rem;
+                outline: none;
+                transition: border-color 0.2s, box-shadow 0.2s;
+              "
+            />
+            <button
+              type="button"
+              id="pmsgSearchClear"
+              title="검색어 지우기"
+              style="
+                position: absolute;
+                right: 0.65rem;
+                background: transparent;
+                border: none;
+                color: #94a3b8;
+                font-size: 1rem;
+                cursor: pointer;
+                padding: 0.2rem 0.4rem;
+              "
+            >✕</button>
+          </div>
+          <div id="pmsgSearchStatus" style="margin-top: 0.45rem; font-size: 0.82rem; color: #94a3b8; min-height: 1.1rem;"></div>
+          <div id="pmsgSearchEmpty" style="display: none; text-align: center; padding: 1.6rem 1rem; border-radius: 12px; border: 1px dashed #334155; color: #94a3b8; margin-top: 0.75rem;">
+            일치하는 게임이나 퀴즈가 없어요.
+          </div>
+        </div>
+
+        <style>
+          @keyframes pmsgRainbowShift {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+          }
+
+          @keyframes pmsgCardPulse {
+            0%, 100% {
+              box-shadow: 0 0 14px rgba(56, 189, 248, 0.45), 0 0 24px rgba(236, 72, 153, 0.28);
+            }
+            50% {
+              box-shadow: 0 0 22px rgba(250, 204, 21, 0.65), 0 0 34px rgba(168, 85, 247, 0.45);
+            }
+          }
+
+          body.pmsg-bling-theme {
+            background: linear-gradient(135deg, #1a0b2e, #0b1d3a, #2a0d29, #0d2b2a) !important;
+            background-size: 300% 300% !important;
+            animation: pmsgRainbowShift 6s ease infinite !important;
+          }
+
+          body.pmsg-bling-theme .navbar,
+          body.pmsg-bling-theme .section-alt,
+          body.pmsg-bling-theme .footer {
+            background: rgba(15, 23, 42, 0.72) !important;
+            backdrop-filter: blur(8px);
+          }
+
+          body.pmsg-bling-theme .card {
+            border-color: #f472b6 !important;
+            animation: pmsgCardPulse 2.2s ease-in-out infinite !important;
+          }
+
+          body.pmsg-bling-theme h1,
+          body.pmsg-bling-theme .logo {
+            background: linear-gradient(90deg, #38bdf8, #f472b6, #facc15, #34d399, #38bdf8);
+            background-size: 250% 250%;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: pmsgRainbowShift 3s linear infinite;
+          }
+        </style>
         <div class="section-header">
           <h2>게임 목록</h2>
           <p>PMSG에 올라오는 새 게임들이 이곳에 추가됩니다.</p>
@@ -354,6 +439,65 @@
     });
 
     closeEggBtn?.addEventListener("click", closeRickrollEgg);
+  })();
+</script>
+  <script>
+  (function () {
+    const input = document.getElementById("pmsgSearchInput");
+    const clearBtn = document.getElementById("pmsgSearchClear");
+    const statusEl = document.getElementById("pmsgSearchStatus");
+    const emptyEl = document.getElementById("pmsgSearchEmpty");
+    const cards = Array.from(document.querySelectorAll("#projects .card-grid .card"));
+
+    const SECRET_KEYWORD = "김이강이이";
+    let blingLocked = false;
+
+    function updateCards(rawQuery) {
+      const q = rawQuery.trim().toLowerCase();
+
+      if (rawQuery.trim() === SECRET_KEYWORD) {
+        blingLocked = true;
+        document.body.classList.add("pmsg-bling-theme");
+      }
+
+      let visibleCount = 0;
+      cards.forEach((card) => {
+        const text = (card.textContent || "").toLowerCase();
+        const match = !q || text.includes(q);
+        card.style.display = match ? "" : "none";
+        if (match) visibleCount += 1;
+      });
+
+      if (emptyEl) {
+        emptyEl.style.display = visibleCount === 0 ? "block" : "none";
+      }
+
+      if (statusEl) {
+        if (blingLocked) {
+          statusEl.style.color = "#facc15";
+          statusEl.textContent = q
+            ? `✨ 제작자 히든 테마 발동 중! (${visibleCount}개 표시)`
+            : "✨ 제작자 히든 테마 발동 중! (전체 표시)";
+        } else if (!q) {
+          statusEl.style.color = "#94a3b8";
+          statusEl.textContent = "";
+        } else {
+          statusEl.style.color = "#38bdf8";
+          statusEl.textContent = `검색 결과 ${visibleCount}개`;
+        }
+      }
+    }
+
+    input?.addEventListener("input", (e) => {
+      updateCards(e.target.value);
+    });
+
+    clearBtn?.addEventListener("click", () => {
+      if (!input) return;
+      input.value = "";
+      updateCards("");
+      input.focus();
+    });
   })();
 </script>
 <!-- 패치노트 이동 버튼 -->
