@@ -805,6 +805,11 @@
           bCtx.stroke();
         }
 
+        bCtx.save();
+        bCtx.beginPath();
+        bCtx.rect(0, 0, boardCanvas.width, boardCanvas.height);
+        bCtx.clip();
+
         for (let r = 0; r < ROWS; r++) {
           for (let c = 0; c < COLS; c++) {
             if (board[r][c]) {
@@ -822,12 +827,11 @@
               if (!mat[r][c]) continue;
               const py = (smoothY + r) * cellPx;
               const px = (active.col + c) * cellPx;
-              if (smoothY + r > -1) {
-                paintTile(bCtx, px, py, cellPx, active.color);
-              }
+              paintTile(bCtx, px, py, cellPx, active.color);
             }
           }
         }
+        bCtx.restore();
 
         nCtx.clearRect(0, 0, nextCanvas.width, nextCanvas.height);
         if (nextBlock) {
@@ -863,6 +867,7 @@
         softDrop = false;
         settleTimer = 0;
         active = nextTetromino();
+        active.subRow = 0.12;
         nextBlock = nextTetromino();
         playing = true;
         prevTick = performance.now();
