@@ -84,7 +84,7 @@
     }
 
     .sidebar {
-      width: 118px;
+      width: 120px;
       display: flex;
       flex-direction: column;
       gap: 8px;
@@ -107,7 +107,7 @@
     }
 
     .card-num {
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       font-weight: 900;
       color: #38bdf8;
     }
@@ -313,6 +313,11 @@
         </div>
 
         <div class="card">
+          <div class="card-title">낙하 간격</div>
+          <div id="hudSpeed" class="card-num">7.0s</div>
+        </div>
+
+        <div class="card">
           <div class="card-title">점수</div>
           <div id="hudScore" class="card-num gold">0</div>
         </div>
@@ -320,11 +325,6 @@
         <div class="card">
           <div class="card-title">지운 줄</div>
           <div id="hudLines" class="card-num green">0</div>
-        </div>
-
-        <div class="card">
-          <div class="card-title">레벨</div>
-          <div id="hudLevel" class="card-num">1</div>
         </div>
       </aside>
     </div>
@@ -347,8 +347,8 @@
       <span class="modal-tag">CLASSIC ENDLESS TETRIS</span>
       <h1>무한 테트리스</h1>
       <p>
-        블록이 스르륵 내려오는 동안 위치와 회전을 맞춰 줄을 없애세요.<br />
-        무한 모드로 계속 이어지며 최고 점수가 랭킹에 기록됩니다.
+        누르지 않아도 블록이 스스로 스르륵 내려옵니다.<br />
+        처음엔 <strong>7초</strong> 간격으로 천천히 시작해 <strong>5초 → 3초</strong> 순으로 점점 빨라집니다!
       </p>
       <input type="text" id="nickInput" maxlength="12" placeholder="닉네임 (1~12자)" />
       <button type="button" id="btnStart" class="btn-main">시작하기</button>
@@ -377,7 +377,7 @@
       <div class="summary-grid">
         <div class="summary-item"><span>점수</span><strong id="endScore">0</strong></div>
         <div class="summary-item"><span>지운 줄</span><strong id="endLines">0</strong></div>
-        <div class="summary-item"><span>레벨</span><strong id="endLevel">1</strong></div>
+        <div class="summary-item"><span>최종 간격</span><strong id="endInterval">7.0s</strong></div>
       </div>
 
       <div class="rank-panel" style="margin-top: 0; margin-bottom: 14px;">
@@ -406,9 +406,9 @@
       const nextCanvas = document.getElementById("nextCanvas");
       const nCtx = nextCanvas.getContext("2d");
 
+      const hudSpeed = document.getElementById("hudSpeed");
       const hudScore = document.getElementById("hudScore");
       const hudLines = document.getElementById("hudLines");
-      const hudLevel = document.getElementById("hudLevel");
 
       const startModal = document.getElementById("startModal");
       const overModal = document.getElementById("overModal");
@@ -418,7 +418,7 @@
 
       const endScore = document.getElementById("endScore");
       const endLines = document.getElementById("endLines");
-      const endLevel = document.getElementById("endLevel");
+      const endInterval = document.getElementById("endInterval");
       const saveStatus = document.getElementById("saveStatus");
       const startRankRows = document.getElementById("startRankRows");
       const overRankRows = document.getElementById("overRankRows");
@@ -604,11 +604,24 @@
       let nextBlock = null;
       let points = 0;
       let clearedLines = 0;
-      let level = 1;
+      let elapsedSec = 0;
       let playing = false;
       let softDrop = false;
       let settleTimer = 0;
       let lastTs = 0;
+
+      // 처음 7.0초 -> 진행될수록 5초 -> 3초 -> 최소 0.8초까지 부드럽게 줄어드는 간격(초)
+      function getStepIntervalSec() {
+        const lineFactor = clearedLines * 0.35;
+        const timeFactor = elapsedSec * 0.035;
+        const raw = 7.0 - lineFactor - timeFactor;
+        const clamped = Math.max(0.8, Math.min(7.0, raw));
+        return softDrop ? Math.min(clamped * 0.16, 0.14) : clamped;
+      }
+
+      function getCurrentLevelFromInterval(intervalSec) {
+        return Math.max(1, Math.floor((7.0 - intervalSec) / 0.8) + 1);
+      }
 
       function makeBoard() {
         return Array.from({ length: ROWS }, () => Array(COLS).fill(null));
@@ -634,7 +647,7 @@
           rotIdx: 0,
           col: Math.floor((COLS - firstMat[0].length) / 2),
           row: 0,
-          subRow: 0 // 0 ~ 1 사이로 부드럽게 내려오는 칸 비율
+          subRow: 0 // 0 ~ 1 사이로 조금씩 부드럽게 내려오는 비율
         };
       }
 
@@ -708,10 +721,10 @@
         }
 
         if (linesNow > 0) {
+          const lv = getCurrentLevelFromInterval(getStepIntervalSec());
           const table = [0, 100, 300, 500, 800];
-          points += (table[linesNow] || linesNow * 200) * level;
+          points += (table[linesNow] || linesNow * 200) * lv;
           clearedLines += linesNow;
-          level = Math.floor(clearedLines / 10) + 1;
         }
 
         settleTimer = 0;
@@ -735,17 +748,17 @@
         commitPiece();
       }
 
-      function getFallSpeed() {
-        const normalSpeed = Math.min(7.2, 1.3 + (level - 1) * 0.34);
-        return softDrop ? Math.max(normalSpeed * 4.5, 13.5) : normalSpeed;
-      }
-
       function stepSimulation(dt) {
         if (!active) return;
+        elapsedSec += dt;
+
+        const stepInterval = getStepIntervalSec();
+        hudSpeed.textContent = `${stepInterval.toFixed(1)}s`;
 
         if (canStepDown()) {
           settleTimer = 0;
-          active.subRow += getFallSpeed() * dt;
+          // stepInterval 초마다 1칸씩 내려가도록 subRow를 조금씩 누적 (렌더는 이 값을 즉시 반영)
+          active.subRow += dt / stepInterval;
 
           while (active.subRow >= 1 && playing) {
             active.subRow -= 1;
@@ -763,7 +776,7 @@
         } else {
           active.subRow = 0;
           settleTimer += dt;
-          if (settleTimer >= 0.35 || softDrop) {
+          if (settleTimer >= 0.45 || softDrop) {
             commitPiece();
           }
         }
@@ -837,7 +850,6 @@
       function refreshHud() {
         hudScore.textContent = points.toLocaleString();
         hudLines.textContent = clearedLines;
-        hudLevel.textContent = level;
       }
 
       function startGame() {
@@ -849,13 +861,14 @@
         fillBag();
         points = 0;
         clearedLines = 0;
-        level = 1;
+        elapsedSec = 0;
         softDrop = false;
         settleTimer = 0;
         active = nextTetromino();
         nextBlock = nextTetromino();
         playing = true;
 
+        hudSpeed.textContent = "7.0s";
         refreshHud();
         startModal.style.display = "none";
         overModal.style.display = "none";
@@ -865,12 +878,15 @@
       function finishGame() {
         playing = false;
         softDrop = false;
+        const lastInterval = getStepIntervalSec();
+        const reachedLevel = getCurrentLevelFromInterval(lastInterval);
+
         endScore.textContent = points.toLocaleString();
         endLines.textContent = clearedLines;
-        endLevel.textContent = level;
+        endInterval.textContent = `${lastInterval.toFixed(1)}s`;
         saveStatus.textContent = "반영 중...";
         overModal.style.display = "flex";
-        submitScore(nickInput.value, points, clearedLines, level);
+        submitScore(nickInput.value, points, clearedLines, reachedLevel);
       }
 
       function frame(ts) {
