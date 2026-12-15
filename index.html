@@ -132,7 +132,29 @@
         </div>
 
         <div class="card-grid">
-          <!-- 1호 게임: 계속 튕기기 -->
+          <!-- 카테고리 필터 탭 -->
+    <div id="pmsgCategoryTabs" style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px;">
+      <button type="button" class="pmsg-tab active" data-category="all" style="padding: 8px 14px; border-radius: 999px; border: 1px solid #38bdf8; background: #38bdf8; color: #061224; font-weight: 800; cursor: pointer;">
+        전체 보기
+      </button>
+      <button type="button" class="pmsg-tab" data-category="game" style="padding: 8px 14px; border-radius: 999px; border: 1px solid #334155; background: #0f172a; color: #e2e8f0; font-weight: 700; cursor: pointer;">
+        🎮 게임
+      </button>
+      <button type="button" class="pmsg-tab" data-category="quiz" style="padding: 8px 14px; border-radius: 999px; border: 1px solid #334155; background: #0f172a; color: #e2e8f0; font-weight: 700; cursor: pointer;">
+        🧠 퀴즈
+      </button>
+    </div>
+
+    <!-- 🎮 게임 섹션 -->
+    <section id="sectionGames" data-section="game" style="margin-bottom: 32px;">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #1e293b;">
+        <h2 style="font-size: 1.2rem; color: #38bdf8;">🎮 게임</h2>
+        <span style="font-size: 0.8rem; color: #94a3b8;">아케이드 · 시뮬레이션</span>
+      </div>
+      <div class="card-grid">
+        <!-- 여기에 튕기기, 과학 실험실, 네온 스네이크, 지렁이 아레나, 무한 테트리스 등 게임 .card 배치 -->
+        
+        <!-- 1호 게임: 계속 튕기기 -->
           <article class="card">
             <div class="card-tag">GAME 01 · 2D 랠리</div>
             <h3>계속 튕기기</h3>
@@ -155,15 +177,9 @@
         <p>에너지를 먹고 길이를 늘리며 벽과 내 몸통을 피해 최고 점수와 공용 랭킹에 도전하는 스네이크 게임입니다.</p>
         <a href="snake-game.html" class="btn btn-outline">게임 열기</a>
       </article>
-
-          <!-- 상식 퀴즈 -->
-          <article class="card">
-            <div class="card-tag">QUIZ 01 · 200문제 랜덤 & 랭킹</div>
-            <h3>상식 퀴즈 (Common Sense Quiz)</h3>
-            <p>과학·역사·지리·국어·수학·IT·스포츠·일반 상식 200문제 중 10·50·100문제를 골라 도전하고 실시간 랭킹을 겨루는 퀴즈입니다.</p>
-            <a href="Csquiz.html" class="btn btn-outline">퀴즈 열기</a>
-          </article>
-
+      </div>
+    </section>
+          
           <!-- 4호 게임 : 지렁이 아레나 -->
           <article class="card">
             <div class="card-tag">GAME 04 · TACTICAL ARENA</div>
@@ -183,6 +199,25 @@
       </div>
     </section>
 
+
+    <!-- 🧠 퀴즈 섹션 -->
+    <section id="sectionQuizzes" data-section="quiz" style="margin-bottom: 32px;">
+      <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #1e293b;">
+        <h2 style="font-size: 1.2rem; color: #34d399;">🧠 퀴즈</h2>
+        <span style="font-size: 0.8rem; color: #94a3b8;">상식 · 지식 챌린지</span>
+      </div>
+      <div class="card-grid">
+        <!-- 여기에 상식퀴즈(Csquiz.html) 등 퀴즈 .card 배치 -->
+        <!-- 상식 퀴즈 -->
+          <article class="card">
+            <div class="card-tag">QUIZ 01 · 200문제 랜덤 & 랭킹</div>
+            <h3>상식 퀴즈 (Common Sense Quiz)</h3>
+            <p>과학·역사·지리·국어·수학·IT·스포츠·일반 상식 200문제 중 10·50·100문제를 골라 도전하고 실시간 랭킹을 겨루는 퀴즈입니다.</p>
+            <a href="Csquiz.html" class="btn btn-outline">퀴즈 열기</a>
+          </article>
+      </div>
+    </section>
+        
     <!-- 간단한 소개 섹션 -->
     <section id="about" class="section section-alt">
       <div class="container">
