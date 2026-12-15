@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PMSG | 지렁이 아레나 (Worm Arena)</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-user-select: none; }
+    html, body {
+      width: 100%; height: 100%; overflow: hidden;
+      background: #070b14; color: #f8fafc;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", sans-serif;
+    }
+    canvas { display: block; width: 100%; height: 100%; touch-action: none; }
+
+    /* 상단 HUD */
+    .hud-top {
+      position: fixed; top: 12px; left: 12px; right: 12px;
+      display: flex; justify-content: space-between; align-items: flex-start;
+      pointer-events: none; z-index: 10; gap: 8px;
+    }
+    .hud-box {
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      backdrop-filter: blur(8px);
+      border-radius: 12px; padding: 8px 12px;
+      font-size: 0.85rem; line-height: 1.45;
+      pointer-events: auto;
+    }
+    .hud-box strong { color: #38bdf8; }
+    .back-btn {
+      display: inline-block; margin-bottom: 4px;
+      color: #94a3b8; text-decoration: none; font-weight: 700; font-size: 0.8rem;
+    }
+    .back-btn:hover { color: #f8fafc; }
+
+    /* 우측 실시간 순위표 */
+    .leaderboard-box {
+      min-width: 150px; text-align: left; font-size: 0.78rem;
+    }
+    .leaderboard-box h4 {
+      color: #facc15; margin-bottom: 4px; font-size: 0.82rem;
+    }
+    .lb-row { display: flex; justify-content: space-between; gap: 8px; color: #cbd5e1; }
+    .lb-row.me { color: #34d399; font-weight: 800; }
+
+    /* 모바일 부스트 버튼 */
+    #boostBtn {
+      position: fixed; right: 20px; bottom: 24px; z-index: 15;
+      width: 74px; height: 74px; border-radius: 50%;
+      border: 2px solid #38bdf8;
+      background: radial-gradient(circle, rgba(56,189,248,0.45), rgba(15,23,42,0.85));
+      color: #f8fafc; font-weight: 900; font-size: 0.85rem;
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.45);
+      cursor: pointer; touch-action: none;
+    }
+    #boostBtn:active, #boostBtn.active {
+      transform: scale(0.93);
+      background: radial-gradient(circle, rgba(250,204,21,0.7), rgba(234,88,12,0.85));
+      border-color: #facc15;
+    }
+
+    /* 시작 / 게임오버 오버레이 */
+    .overlay {
+      position: fixed; inset: 0; z-index: 30;
+      background: rgba(7, 11, 20, 0.84);
+      backdrop-filter: blur(6px);
+      display: flex; align-items: center; justify-content: center; padding: 16px;
+    }
+    .panel {
+      width: 100%; max-width: 400px;
+      background: #0f172a; border: 1px solid #334155;
+      border-radius: 18px; padding: 24px; text-align: center;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+    }
+    .panel .tag {
+      display: inline-block; padding: 4px 10px; border-radius: 999px;
+      background: rgba(56, 189, 248, 0.15); color: #38bdf8;
+      font-size: 0.75rem; font-weight: 800; margin-bottom: 10px;
+    }
+    .panel h1 { font-size: 1.5rem; margin-bottom: 8px; }
+    .panel p { color: #94a3b8; font-size: 0.9rem; line-height: 1.5; margin-bottom: 16px; }
+    .panel input {
+      width: 100%; padding: 11px 14px; border-radius: 10px;
+      border: 1px solid #334155; background: #1e293b; color: #f8fafc;
+      font-size: 0.95rem; margin-bottom: 12px; text-align: center; outline: none;
+    }
+    .panel input:focus { border-color: #38bdf8; }
+    .btn-start {
+      width: 100%; padding: 12px; border: none; border-radius: 12px;
+      background: linear-gradient(135deg, #38bdf8, #3b82f6);
+      color: #061224; font-weight: 900; font-size: 1rem; cursor: pointer;
+    }
+    .btn-home {
+      display: inline-block; margin-top: 12px; color: #94a3b8;
+      text-decoration: none; font-size: 0.85rem;
+    }
+    .stats-grid {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+      margin-bottom: 16px;
+    }
+    .stat-card {
+      background: #1e293b; border-radius: 10px; padding: 10px 6px;
+    }
+    .stat-card span { display: block; font-size: 0.72rem; color: #94a3b8; }
+    .stat-card strong { font-size: 1.05rem; color: #facc15; }
+  </style>
+</head>
+<body>
+  <canvas id="gameCanvas"></canvas>
+
+  <div class="hud-top">
+    <div class="hud-box">
+      <a href="index.html" class="back-btn">← PMSG 홈</a>
+      <div>길이: <strong id="hudScore">100</strong></div>
+      <div>처치(킬): <strong id="hudKills">0</strong></div>
+      <div>생존 AI: <strong id="hudAiCount">0</strong>마리</div>
+    </div>
+
+    <div class="hud-box leaderboard-box">
+      <h4>🏆 실시간 아레나 TOP 5</h4>
+      <div id="liveLeaderboard"></div>
+    </div>
+  </div>
+
+  <button type="button" id="boostBtn">⚡ 부스트</button>
+
+  <!-- 시작 화면 -->
+  <div id="startOverlay" class="overlay">
+    <div class="panel">
+      <span class="tag">GAME 05 · TACTICAL WORM ARENA</span>
+      <h1>지렁이 아레나</h1>
+      <p>
+        주기적으로 스폰되는 <strong>전술 AI 지렁이</strong>들과 생존 경쟁을 펼치세요!<br />
+        상대 머리를 내 몸통에 부딪히게 만들면 대량의 에너지가 쏟아집니다.
+      </p>
+      <input type="text" id="nicknameInput" maxlength="12" placeholder="닉네임 입력 (기본: 플레이어)" />
+      <button type="button" id="startBtn" class="btn-start">아레나 입장하기</button>
+      <a href="index.html" class="btn-home">메인 화면으로 돌아가기</a>
+    </div>
+  </div>
+
+  <!-- 게임 오버 화면 -->
+  <div id="gameOverOverlay" class="overlay" style="display: none;">
+    <div class="panel">
+      <span class="tag" style="background: rgba(248,113,113,0.18); color: #f87171;">ELIMINATED</span>
+      <h1 id="deathTitle">아레나에서 탈락했습니다!</h1>
+      <p id="deathReason">다른 지렁이의 몸통과 충돌했습니다.</p>
+      <div class="stats-grid">
+        <div class="stat-card"><span>최종 길이</span><strong id="finalScore">0</strong></div>
+        <div class="stat-card"><span>처치 수</span><strong id="finalKills">0</strong></div>
+        <div class="stat-card"><span>최고 기록</span><strong id="bestScore">0</strong></div>
+      </div>
+      <button type="button" id="restartBtn" class="btn-start">다시 도전하기</button>
+      <a href="index.html" class="btn-home">메인 화면으로 돌아가기</a>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const canvas = document.getElementById("gameCanvas");
+      const ctx = canvas.getContext("2d");
+
+      const hudScore = document.getElementById("hudScore");
+      const hudKills = document.getElementById("hudKills");
+      const hudAiCount = document.getElementById("hudAiCount");
+      const liveLeaderboard = document.getElementById("liveLeaderboard");
+
+      const startOverlay = document.getElementById("startOverlay");
+      const gameOverOverlay = document.getElementById("gameOverOverlay");
+      const nicknameInput = document.getElementById("nicknameInput");
+      const startBtn = document.getElementById("startBtn");
+      const restartBtn = document.getElementById("restartBtn");
+      const boostBtn = document.getElementById("boostBtn");
+
+      const finalScoreEl = document.getElementById("finalScore");
+      const finalKillsEl = document.getElementById("finalKills");
+      const bestScoreEl = document.getElementById("bestScore");
+      const deathReasonEl = document.getElementById("deathReason");
+
+      // 월드 설정
+      const WORLD_RADIUS = 2200;
+      const MAX_AI_COUNT = 14;
+      const AI_SPAWN_INTERVAL = 3500; // 3.5초마다 부족한 AI 자동 스폰
+      const TARGET_FOOD_COUNT = 420;
+
+      const AI_NAMES = [
+        "포천불주먹", "네온헌터", "지렁이장인", "부스트중독", "급커브장인",
+        "그림자뱀", "코브라킹", "먹보지렁이", "역전노리는중", "가로막기장인",
+        "새벽감성", "스피드러너", "포천중에이스", "치킨먹고싶다", "무빙고수",
+        "아레나지배자", "조용한암살자", "빛나는지렁이"
+      ];
+
+      const PALETTES = [
+        ["#38bdf8", "#0284c7"],
+        ["#f472b6", "#db2777"],
+        ["#a78bfa", "#7c3aed"],
+        ["#fb923c", "#ea580c"],
+        ["#facc15", "#ca8a04"],
+        ["#2dd4bf", "#0d9488"],
+        ["#f87171", "#dc2626"],
+        ["#4ade80", "#16a34a"]
+      ];
+
+      let width = window.innerWidth;
+      let height = window.innerHeight;
+      function resize() {
+        width = canvas.width = window.innerWidth;
+        height = canvas.height = window.innerHeight;
+      }
+      window.addEventListener("resize", resize);
+      resize();
+
+      // 게임 상태
+      let running = false;
+      let worms = [];
+      let foods = [];
+      let player = null;
+      let playerKills = 0;
+      let lastAiSpawnTime = 0;
+      let camera = { x: 0, y: 0, zoom: 1 };
+
+      // 입력 상태
+      let pointer = { active: false, targetAngle: 0, boosting: false };
+      let touchJoystick = { active: false, startX: 0, startY: 0, curX: 0, curY: 0 };
+
+      function randRange(min, max) {
+        return Math.random() * (max - min) + min;
+      }
+
+      function normalizeAngle(a) {
+        while (a > Math.PI) a -= Math.PI * 2;
+        while (a < -Math.PI) a += Math.PI * 2;
+        return a;
+      }
+
+      function angleDiff(from, to) {
+        return normalizeAngle(to - from);
+      }
+
+      function randomPointInArena(margin = 260) {
+        const r = Math.sqrt(Math.random()) * (WORLD_RADIUS - margin);
+        const theta = Math.random() * Math.PI * 2;
+        return { x: Math.cos(theta) * r, y: Math.sin(theta) * r };
+      }
+
+      function spawnFood(x, y, value = 1, isDrop = false) {
+        const pos = (x !== undefined && y !== undefined) ? { x, y } : randomPointInArena(80);
+        const colors = ["#38bdf8", "#f472b6", "#facc15", "#34d399", "#a78bfa", "#fb923c"];
+        foods.push({
+          x: pos.x,
+          y: pos.y,
+          value,
+          radius: isDrop ? Math.min(11, 5 + value * 0.7) : randRange(3.2, 5.2),
+          color: colors[Math.floor(Math.random() * colors.length)],
+          isDrop,
+          pulse: Math.random() * Math.PI * 2
+        });
+      }
+
+      function findSafeSpawnPoint() {
+        for (let attempt = 0; attempt < 25; attempt++) {
+          const pt = randomPointInArena(350);
+          let safe = true;
+          for (const w of worms) {
+            if (!w.alive) continue;
+            const d = Math.hypot(w.x - pt.x, w.y - pt.y);
+            if (d < 340) {
+              safe = false;
+              break;
+            }
+          }
+          if (safe) return pt;
+        }
+        return randomPointInArena(400);
+      }
+
+      function createWorm({ name, isPlayer = false, initialLength = 100 }) {
+        const spawn = isPlayer ? { x: 0, y: 0 } : findSafeSpawnPoint();
+        const angle = Math.random() * Math.PI * 2;
+        const palette = isPlayer ? ["#34d399", "#059669"] : PALETTES[Math.floor(Math.random() * PALETTES.length)];
+        const segmentCount = Math.floor(initialLength / 4);
+        const segments = [];
+        for (let i = 0; i < segmentCount; i++) {
+          segments.push({
+            x: spawn.x - Math.cos(angle) * i * 4.5,
+            y: spawn.y - Math.sin(angle) * i * 4.5
+          });
+        }
+
+        // AI 성향 (공격형 / 먹보형 / 균형형)
+        const personalities = ["hunter", "forager", "tactical"];
+        const personality = personalities[Math.floor(Math.random() * personalities.length)];
+
+        return {
+          id: Math.random().toString(36).slice(2),
+          name,
+          isPlayer,
+          x: spawn.x,
+          y: spawn.y,
+          angle,
+          targetAngle: angle,
+          lengthScore: initialLength,
+          segments,
+          palette,
+          alive: true,
+          boosting: false,
+          boostBurnAcc: 0,
+          personality,
+          aiDecisionTimer: 0,
+          aiBoostTimer: 0
+        };
+      }
+
+      function getWormRadius(w) {
+        return Math.min(26, 9 + Math.sqrt(w.lengthScore) * 0.42);
+      }
+
+      function spawnOneAi() {
+        const usedNames = new Set(worms.filter(w => w.alive).map(w => w.name));
+        const candidates = AI_NAMES.filter(n => !usedNames.has(n));
+        const name = candidates.length > 0
+          ? candidates[Math.floor(Math.random() * candidates.length)]
+          : "AI_" + Math.floor(100 + Math.random() * 900);
+
+        const startLen = Math.floor(randRange(95, 220));
+        worms.push(createWorm({ name, isPlayer: false, initialLength: startLen }));
+      }
+
+      // 사람 수준 전술 AI 판단 로직
+      function updateAiBrain(ai, dt) {
+        ai.aiDecisionTimer -= dt;
+        if (ai.aiBoostTimer > 0) ai.aiBoostTimer -= dt;
+
+        const headRadius = getWormRadius(ai);
+        const lookAhead = 155 + headRadius * 2.5;
+
+        // 1. 전방 부채꼴 Raycast로 장애물(다른 지렁이 몸통 + 경기장 외곽 벽) 회피
+        const rayAngles = [-0.85, -0.45, -0.2, 0, 0.2, 0.45, 0.85];
+        let dangerLeft = 0;
+        let dangerRight = 0;
+        let immediateDanger = false;
+
+        for (const offset of rayAngles) {
+          const checkAngle = ai.angle + offset;
+          const cos = Math.cos(checkAngle);
+          const sin = Math.sin(checkAngle);
+
+          for (let dist = 28; dist <= lookAhead; dist += 26) {
+            const px = ai.x + cos * dist;
+            const py = ai.y + sin * dist;
+
+            // 외곽 벽 체크
+            const distFromCenter = Math.hypot(px, py);
+            if (distFromCenter > WORLD_RADIUS - 65) {
+              const weight = (lookAhead - dist + 40) * 2.2;
+              if (offset <= 0) dangerLeft += weight;
+              if (offset >= 0) dangerRight += weight;
+              if (dist < 85) immediateDanger = true;
+              break;
+            }
+
+            // 다른 지렁이 몸통 체크
+            let hitBody = false;
+            for (const other of worms) {
+              if (!other.alive || other.id === ai.id) continue;
+              const otherR = getWormRadius(other) + headRadius + 10;
+              // 성능을 위해 2칸씩 건너뛰며 체크
+              for (let i = 0; i < other.segments.length; i += 2) {
+                const seg = other.segments[i];
+                const d = Math.hypot(px - seg.x, py - seg.y);
+                if (d < otherR) {
+                  const weight = (lookAhead - dist + 50) * 2.5;
+                  if (offset <= 0) dangerLeft += weight;
+                  if (offset >= 0) dangerRight += weight;
+                  if (dist < 90) immediateDanger = true;
+                  hitBody = true;
+                  break;
+                }
+              }
+              if (hitBody) break;
+            }
+            if (hitBody) break;
+          }
+        }
+
+        // 위험 감지 시 즉각 회피 선회 (사람의 반사신경)
+        if (dangerLeft > 0 || dangerRight > 0) {
+          const turnDir = dangerLeft > dangerRight ? 1 : -1;
+          ai.targetAngle = normalizeAngle(ai.angle + turnDir * 1.15);
+          ai.boosting = immediateDanger && ai.lengthScore > 130;
+          return;
+        }
+
+        // 2. 주기적 전술 목표 탐색 (가로막기 컷오프 vs 고가치 먹이 추적)
+        if (ai.aiDecisionTimer <= 0) {
+          ai.aiDecisionTimer = randRange(0.12, 0.24);
+          ai.boosting = ai.aiBoostTimer > 0 && ai.lengthScore > 140;
+
+          // 2-A. 공격형/전술형 AI는 주변 지렁이 앞길 컷오프(가로막기) 시도
+          if ((ai.personality === "hunter" || ai.personality === "tactical") && ai.lengthScore > 150) {
+            let bestTarget = null;
+            let bestScore = Infinity;
+
+            for (const other of worms) {
+              if (!other.alive || other.id === ai.id) continue;
+              const dist = Math.hypot(other.x - ai.x, other.y - ai.y);
+              if (dist > 110 && dist < 380) {
+                // 상대 진행 방향 앞쪽 예측 지점
+                const interceptX = other.x + Math.cos(other.angle) * 115;
+                const interceptY = other.y + Math.sin(other.angle) * 115;
+                if (Math.hypot(interceptX, interceptY) < WORLD_RADIUS - 140) {
+                  if (dist < bestScore) {
+                    bestScore = dist;
+                    bestTarget = { x: interceptX, y: interceptY };
+                  }
+                }
+              }
+            }
+
+            if (bestTarget && Math.random() < (ai.personality === "hunter" ? 0.65 : 0.35)) {
+              ai.targetAngle = Math.atan2(bestTarget.y - ai.y, bestTarget.x - ai.x);
+              if (bestScore < 240 && ai.lengthScore > 180) {
+                ai.aiBoostTimer = 0.45;
+                ai.boosting = true;
+              }
+              return;
+            }
+          }
+
+          // 2-B. 주변 먹이(특히 죽은 지렁이 드랍 먹이) 우선 탐색
+          let bestFood = null;
+          let bestFoodScore = -Infinity;
+          for (let i = 0; i < foods.length; i += 2) {
+            const f = foods[i];
+            const dist = Math.hypot(f.x - ai.x, f.y - ai.y);
+            if (dist > 460) continue;
+            const score = (f.isDrop ? f.value * 45 : f.value * 12) - dist * 0.35;
+            if (score > bestFoodScore) {
+              bestFoodScore = score;
+              bestFood = f;
+            }
+          }
+
+          if (bestFood) {
+            ai.targetAngle = Math.atan2(bestFood.y - ai.y, bestFood.x - ai.x);
+            if (bestFood.isDrop && Math.hypot(bestFood.x - ai.x, bestFood.y - ai.y) < 230 && ai.lengthScore > 140) {
+              ai.aiBoostTimer = 0.3;
+              ai.boosting = true;
+            }
+          } else {
+            // 중앙 쪽으로 완만하게 이동
+            const toCenter = Math.atan2(-ai.y, -ai.x);
+            ai.targetAngle = normalizeAngle(toCenter + randRange(-0.7, 0.7));
+          }
+        }
+      }
+
+      function eliminateWorm(victim, killer = null) {
+        if (!victim.alive) return;
+        victim.alive = false;
+
+        // 몸통 따라 빛나는 먹이 대량 드랍
+        const dropStep = Math.max(1, Math.floor(victim.segments.length / Math.min(60, Math.floor(victim.lengthScore / 6))));
+        for (let i = 0; i < victim.segments.length; i += dropStep) {
+          const seg = victim.segments[i];
+          spawnFood(
+            seg.x + randRange(-10, 10),
+            seg.y + randRange(-10, 10),
+            4,
+            true
+          );
+        }
+
+        if (killer && killer.isPlayer) {
+          playerKills += 1;
+          if (navigator.vibrate) {
+            try { navigator.vibrate(40); } catch (e) {}
+          }
+        }
+
+        if (victim.isPlayer) {
+          endGame(killer ? `'${killer.name}'의 몸통에 부딪혔습니다.` : "경기장 외곽 전기 벽에 닿았습니다.");
+        }
+      }
+
+      function updateWorms(dt) {
+        for (const w of worms) {
+          if (!w.alive) continue;
+
+          if (w.isPlayer) {
+            w.boosting = pointer.boosting && w.lengthScore > 110;
+            if (pointer.active) {
+              w.targetAngle = pointer.targetAngle;
+            }
+          } else {
+            updateAiBrain(w, dt);
+          }
+
+          // 회전 속도 (길이가 길어질수록 약간 묵직하게)
+          const turnSpeed = Math.max(2.6, 4.3 - Math.sqrt(w.lengthScore) * 0.035);
+          const diff = angleDiff(w.angle, w.targetAngle);
+          const maxStep = turnSpeed * dt;
+          if (Math.abs(diff) <= maxStep) {
+            w.angle = w.targetAngle;
+          } else {
+            w.angle = normalizeAngle(w.angle + Math.sign(diff) * maxStep);
+          }
+
+          // 이동 속도 및 부스트 소모
+          const baseSpeed = 165;
+          const speed = w.boosting ? baseSpeed * 1.72 : baseSpeed;
+          if (w.boosting) {
+            w.boostBurnAcc += dt * 18;
+            if (w.boostBurnAcc >= 1) {
+              const burn = Math.floor(w.boostBurnAcc);
+              w.boostBurnAcc -= burn;
+              w.lengthScore = Math.max(100, w.lengthScore - burn);
+              const tail = w.segments[w.segments.length - 1];
+              if (tail && Math.random() < 0.45) {
+                spawnFood(tail.x, tail.y, 1, false);
+              }
+            }
+          }
+
+          w.x += Math.cos(w.angle) * speed * dt;
+          w.y += Math.sin(w.angle) * speed * dt;
+
+          // 세그먼트 부드럽게 따라오기
+          const spacing = 4.6;
+          w.segments[0].x = w.x;
+          w.segments[0].y = w.y;
+
+          const desiredSegs = Math.max(18, Math.floor(w.lengthScore / 4));
+          while (w.segments.length < desiredSegs) {
+            const last = w.segments[w.segments.length - 1];
+            w.segments.push({ x: last.x, y: last.y });
+          }
+          while (w.segments.length > desiredSegs) {
+            w.segments.pop();
+          }
+
+          for (let i = 1; i < w.segments.length; i++) {
+            const prev = w.segments[i - 1];
+            const curr = w.segments[i];
+            const dx = prev.x - curr.x;
+            const dy = prev.y - curr.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist > spacing) {
+              const ratio = (dist - spacing) / dist;
+              curr.x += dx * ratio;
+              curr.y += dy * ratio;
+            }
+          }
+
+          // 먹이 섭취 판정
+          const eatRadius = getWormRadius(w) + 12;
+          for (let i = foods.length - 1; i >= 0; i--) {
+            const f = foods[i];
+            const d = Math.hypot(w.x - f.x, w.y - f.y);
+            if (d < eatRadius) {
+              w.lengthScore += f.value * 3;
+              foods.splice(i, 1);
+            }
+          }
+
+          // 경기장 외곽 벽 충돌 판정
+          if (Math.hypot(w.x, w.y) >= WORLD_RADIUS - getWormRadius(w) * 0.6) {
+            eliminateWorm(w, null);
+          }
+        }
+
+        // 지렁이 간 머리-몸통 충돌 판정
+        for (const attacker of worms) {
+          if (!attacker.alive) continue;
+          const headR = getWormRadius(attacker);
+
+          for (const target of worms) {
+            if (!target.alive || target.id === attacker.id) continue;
+            const bodyR = getWormRadius(target);
+            const hitDist = (headR + bodyR) * 0.78;
+
+            // 머리(0~2번 세그먼트)는 정면 충돌 여유를 두고 3번부터 몸통 판정
+            for (let i = 3; i < target.segments.length; i += 2) {
+              const seg = target.segments[i];
+              if (Math.hypot(attacker.x - seg.x, attacker.y - seg.y) < hitDist) {
+                eliminateWorm(attacker, target);
+                break;
+              }
+            }
+            if (!attacker.alive) break;
+          }
+        }
+
+        // 죽은 지렁이 정리
+        worms = worms.filter(w => w.alive);
+      }
+
+      function render() {
+        ctx.fillStyle = "#070b14";
+        ctx.fillRect(0, 0, width, height);
+
+        if (player && player.alive) {
+          camera.x += (player.x - camera.x) * 0.12;
+          camera.y += (player.y - camera.y) * 0.12;
+          const targetZoom = Math.max(0.58, 1.02 - Math.sqrt(player.lengthScore - 100) * 0.008);
+          camera.zoom += (targetZoom - camera.zoom) * 0.05;
+        }
+
+        ctx.save();
+        ctx.translate(width / 2, height / 2);
+        ctx.scale(camera.zoom, camera.zoom);
+        ctx.translate(-camera.x, -camera.y);
+
+        // 육각/격자 배경 그리드
+        const gridSize = 80;
+        const viewW = width / camera.zoom;
+        const viewH = height / camera.zoom;
+        const startX = Math.floor((camera.x - viewW / 2) / gridSize) * gridSize;
+        const endX = Math.ceil((camera.x + viewW / 2) / gridSize) * gridSize;
+        const startY = Math.floor((camera.y - viewH / 2) / gridSize) * gridSize;
+        const endY = Math.ceil((camera.y + viewH / 2) / gridSize) * gridSize;
+
+        ctx.strokeStyle = "rgba(30, 41, 59, 0.55)";
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        for (let gx = startX; gx <= endX; gx += gridSize) {
+          ctx.moveTo(gx, startY);
+          ctx.lineTo(gx, endY);
+        }
+        for (let gy = startY; gy <= endY; gy += gridSize) {
+          ctx.moveTo(startX, gy);
+          ctx.lineTo(endX, gy);
+        }
+        ctx.stroke();
+
+        // 아레나 외곽 위험 경계선
+        ctx.beginPath();
+        ctx.arc(0, 0, WORLD_RADIUS, 0, Math.PI * 2);
+        ctx.strokeStyle = "#ef4444";
+        ctx.lineWidth = 12;
+        ctx.stroke();
+
+        // 먹이 렌더링
+        const now = performance.now() * 0.004;
+        for (const f of foods) {
+          if (Math.abs(f.x - camera.x) > viewW * 0.6 || Math.abs(f.y - camera.y) > viewH * 0.6) continue;
+          const r = f.radius + Math.sin(now + f.pulse) * 0.8;
+          ctx.beginPath();
+          ctx.arc(f.x, f.y, r, 0, Math.PI * 2);
+          ctx.fillStyle = f.color;
+          if (f.isDrop) {
+            ctx.shadowColor = f.color;
+            ctx.shadowBlur = 10;
+          }
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        }
+
+        // 지렁이 렌더링 (꼬리 -> 머리 순서)
+        for (const w of worms) {
+          if (!w.alive) continue;
+          const r = getWormRadius(w);
+
+          for (let i = w.segments.length - 1; i >= 0; i--) {
+            const seg = w.segments[i];
+            const ratio = 1 - (i / w.segments.length) * 0.35;
+            ctx.beginPath();
+            ctx.arc(seg.x, seg.y, r * ratio, 0, Math.PI * 2);
+            ctx.fillStyle = i % 2 === 0 ? w.palette[0] : w.palette[1];
+            if (w.boosting && i % 3 === 0) {
+              ctx.shadowColor = w.palette[0];
+              ctx.shadowBlur = 12;
+            }
+            ctx.fill();
+            ctx.shadowBlur = 0;
+          }
+
+          // 눈 그리기
+          const eyeDist = r * 0.45;
+          const eyeSide = r * 0.44;
+          const eyeR = Math.max(2.6, r * 0.24);
+          const cos = Math.cos(w.angle);
+          const sin = Math.sin(w.angle);
+
+          for (const side of [-1, 1]) {
+            const ex = w.x + cos * eyeDist - sin * eyeSide * side;
+            const ey = w.y + sin * eyeDist + cos * eyeSide * side;
+            ctx.beginPath();
+            ctx.arc(ex, ey, eyeR, 0, Math.PI * 2);
+            ctx.fillStyle = "#ffffff";
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.arc(ex + cos * (eyeR * 0.35), ey + sin * (eyeR * 0.35), eyeR * 0.52, 0, Math.PI * 2);
+            ctx.fillStyle = "#0f172a";
+            ctx.fill();
+          }
+
+          // 닉네임 & 길이 표시
+          ctx.font = "bold 13px sans-serif";
+          ctx.textAlign = "center";
+          ctx.fillStyle = w.isPlayer ? "#34d399" : "#e2e8f0";
+          ctx.fillText(`${w.name} (${Math.floor(w.lengthScore)})`, w.x, w.y - r - 10);
+        }
+
+        ctx.restore();
+
+        // 우측 하단/좌측 하단 미니맵
+        drawMinimap();
+      }
+
+      function drawMinimap() {
+        const mapR = 52;
+        const cx = 68;
+        const cy = height - 68;
+
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(cx, cy, mapR, 0, Math.PI * 2);
+        ctx.fillStyle = "rgba(15, 23, 42, 0.78)";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(56, 189, 248, 0.45)";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        for (const w of worms) {
+          if (!w.alive) continue;
+          const mx = cx + (w.x / WORLD_RADIUS) * (mapR - 6);
+          const my = cy + (w.y / WORLD_RADIUS) * (mapR - 6);
+          ctx.beginPath();
+          ctx.arc(mx, my, w.isPlayer ? 3.8 : 2.3, 0, Math.PI * 2);
+          ctx.fillStyle = w.isPlayer ? "#34d399" : w.palette[0];
+          ctx.fill();
+        }
+        ctx.restore();
+      }
+
+      function updateHud() {
+        if (player && player.alive) {
+          hudScore.textContent = Math.floor(player.lengthScore);
+        }
+        hudKills.textContent = playerKills;
+        hudAiCount.textContent = worms.filter(w => !w.isPlayer && w.alive).length;
+
+        const sorted = [...worms]
+          .filter(w => w.alive)
+          .sort((a, b) => b.lengthScore - a.lengthScore)
+          .slice(0, 5);
+
+        liveLeaderboard.innerHTML = sorted
+          .map((w, idx) => `
+            <div class="lb-row ${w.isPlayer ? "me" : ""}">
+              <span>${idx + 1}. ${w.name}</span>
+              <span>${Math.floor(w.lengthScore)}</span>
+            </div>
+          `)
+          .join("");
+      }
+
+      let prevTime = performance.now();
+      function gameLoop(now) {
+        const dt = Math.min(0.05, (now - prevTime) / 1000);
+        prevTime = now;
+
+        if (running) {
+          // 주기적 AI 스폰 유지
+          const activeAiCount = worms.filter(w => !w.isPlayer && w.alive).length;
+          if (activeAiCount < MAX_AI_COUNT && now - lastAiSpawnTime >= AI_SPAWN_INTERVAL) {
+            lastAiSpawnTime = now;
+            spawnOneAi();
+          }
+
+          // 먹이 수 유지
+          while (foods.length < TARGET_FOOD_COUNT) {
+            spawnFood();
+          }
+
+          updateWorms(dt);
+          updateHud();
+        }
+
+        render();
+        requestAnimationFrame(gameLoop);
+      }
+
+      function startGame() {
+        const nick = (nicknameInput.value || "").trim() || "플레이어";
+        worms = [];
+        foods = [];
+        playerKills = 0;
+
+        for (let i = 0; i < TARGET_FOOD_COUNT; i++) spawnFood();
+
+        player = createWorm({ name: nick, isPlayer: true, initialLength: 110 });
+        worms.push(player);
+
+        for (let i = 0; i < MAX_AI_COUNT; i++) {
+          spawnOneAi();
+        }
+        lastAiSpawnTime = performance.now();
+
+        startOverlay.style.display = "none";
+        gameOverOverlay.style.display = "none";
+        running = true;
+      }
+
+      function endGame(reason) {
+        running = false;
+        const score = player ? Math.floor(player.lengthScore) : 100;
+        const prevBest = Number(localStorage.getItem("pmsg_worm_best") || 0);
+        const best = Math.max(prevBest, score);
+        localStorage.setItem("pmsg_worm_best", String(best));
+
+        finalScoreEl.textContent = score;
+        finalKillsEl.textContent = playerKills;
+        bestScoreEl.textContent = best;
+        deathReasonEl.textContent = reason;
+        gameOverOverlay.style.display = "flex";
+      }
+
+      // 마우스 조종 (PC)
+      canvas.addEventListener("mousemove", (e) => {
+        if (!running) return;
+        pointer.active = true;
+        pointer.targetAngle = Math.atan2(e.clientY - height / 2, e.clientX - width / 2);
+      });
+      canvas.addEventListener("mousedown", () => { if (running) pointer.boosting = true; });
+      window.addEventListener("mouseup", () => { pointer.boosting = false; });
+
+      // 키보드 부스트 (스페이스바)
+      window.addEventListener("keydown", (e) => {
+        if (e.code === "Space" && running) {
+          e.preventDefault();
+          pointer.boosting = true;
+        }
+      });
+      window.addEventListener("keyup", (e) => {
+        if (e.code === "Space") pointer.boosting = false;
+      });
+
+      // 터치 조종 (모바일)
+      canvas.addEventListener("touchstart", (e) => {
+        if (!running || e.touches.length === 0) return;
+        const t = e.touches[0];
+        touchJoystick.active = true;
+        touchJoystick.startX = t.clientX;
+        touchJoystick.startY = t.clientY;
+        pointer.active = true;
+        pointer.targetAngle = Math.atan2(t.clientY - height / 2, t.clientX - width / 2);
+      }, { passive: true });
+
+      canvas.addEventListener("touchmove", (e) => {
+        if (!running || !touchJoystick.active || e.touches.length === 0) return;
+        const t = e.touches[0];
+        const dx = t.clientX - touchJoystick.startX;
+        const dy = t.clientY - touchJoystick.startY;
+        if (Math.hypot(dx, dy) > 8) {
+          pointer.targetAngle = Math.atan2(dy, dx);
+        }
+      }, { passive: true });
+
+      canvas.addEventListener("touchend", () => {
+        touchJoystick.active = false;
+      });
+
+      // 부스트 버튼 이벤트
+      boostBtn.addEventListener("touchstart", (e) => {
+        e.preventDefault();
+        pointer.boosting = true;
+        boostBtn.classList.add("active");
+      });
+      boostBtn.addEventListener("touchend", (e) => {
+        e.preventDefault();
+        pointer.boosting = false;
+        boostBtn.classList.remove("active");
+      });
+      boostBtn.addEventListener("mousedown", () => {
+        pointer.boosting = true;
+        boostBtn.classList.add("active");
+      });
+      boostBtn.addEventListener("mouseup", () => {
+        pointer.boosting = false;
+        boostBtn.classList.remove("active");
+      });
+
+      startBtn.addEventListener("click", startGame);
+      restartBtn.addEventListener("click", startGame);
+
+      requestAnimationFrame(gameLoop);
+    })();
+  </script>
+</body>
+</html>
