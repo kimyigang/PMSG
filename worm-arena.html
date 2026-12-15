@@ -63,23 +63,25 @@
     /* 시작 / 게임오버 오버레이 */
     .overlay {
       position: fixed; inset: 0; z-index: 30;
-      background: rgba(7, 11, 20, 0.84);
+      background: rgba(7, 11, 20, 0.86);
       backdrop-filter: blur(6px);
       display: flex; align-items: center; justify-content: center; padding: 16px;
+      overflow-y: auto;
     }
     .panel {
-      width: 100%; max-width: 400px;
+      width: 100%; max-width: 420px;
       background: #0f172a; border: 1px solid #334155;
-      border-radius: 18px; padding: 24px; text-align: center;
+      border-radius: 18px; padding: 22px; text-align: center;
       box-shadow: 0 18px 40px rgba(0, 0, 0, 0.55);
+      max-height: 92vh; overflow-y: auto;
     }
     .panel .tag {
       display: inline-block; padding: 4px 10px; border-radius: 999px;
       background: rgba(56, 189, 248, 0.15); color: #38bdf8;
       font-size: 0.75rem; font-weight: 800; margin-bottom: 10px;
     }
-    .panel h1 { font-size: 1.5rem; margin-bottom: 8px; }
-    .panel p { color: #94a3b8; font-size: 0.9rem; line-height: 1.5; margin-bottom: 16px; }
+    .panel h1 { font-size: 1.45rem; margin-bottom: 8px; }
+    .panel p { color: #94a3b8; font-size: 0.88rem; line-height: 1.5; margin-bottom: 14px; }
     .panel input {
       width: 100%; padding: 11px 14px; border-radius: 10px;
       border: 1px solid #334155; background: #1e293b; color: #f8fafc;
@@ -97,13 +99,59 @@
     }
     .stats-grid {
       display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
-      margin-bottom: 16px;
+      margin-bottom: 14px;
     }
     .stat-card {
-      background: #1e293b; border-radius: 10px; padding: 10px 6px;
+      background: #1e293b; border-radius: 10px; padding: 9px 6px;
     }
     .stat-card span { display: block; font-size: 0.72rem; color: #94a3b8; }
     .stat-card strong { font-size: 1.05rem; color: #facc15; }
+
+    /* 공용 랭킹 박스 */
+    .global-rank-box {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 14px;
+      text-align: left;
+    }
+    .global-rank-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+    }
+    .global-rank-header h3 {
+      font-size: 0.9rem;
+      color: #facc15;
+    }
+    #rankSaveStatus {
+      font-size: 0.75rem;
+      color: #38bdf8;
+    }
+    .global-rank-list {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      max-height: 200px;
+      overflow-y: auto;
+      font-size: 0.82rem;
+    }
+    .global-rank-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 5px 8px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.7);
+      color: #e2e8f0;
+    }
+    .global-rank-item.highlight {
+      border: 1px solid #34d399;
+      color: #34d399;
+      font-weight: 800;
+    }
   </style>
 </head>
 <body>
@@ -118,7 +166,7 @@
     </div>
 
     <div class="hud-box leaderboard-box">
-      <h4>🏆 실시간 아레나 TOP 5</h4>
+      <h4>🔥 현재 방 TOP 5</h4>
       <div id="liveLeaderboard"></div>
     </div>
   </div>
@@ -128,14 +176,25 @@
   <!-- 시작 화면 -->
   <div id="startOverlay" class="overlay">
     <div class="panel">
-      <span class="tag">GAME 05 · TACTICAL WORM ARENA</span>
+      <span class="tag">GAME 04 · TACTICAL WORM ARENA</span>
       <h1>지렁이 아레나</h1>
       <p>
         주기적으로 스폰되는 <strong>전술 AI 지렁이</strong>들과 생존 경쟁을 펼치세요!<br />
-        상대 머리를 내 몸통에 부딪히게 만들면 대량의 에너지가 쏟아집니다.
+        닉네임을 입력하면 최고 길이가 공용 랭킹에 기록됩니다.
       </p>
-      <input type="text" id="nicknameInput" maxlength="12" placeholder="닉네임 입력 (기본: 플레이어)" />
+      <input type="text" id="nicknameInput" maxlength="12" placeholder="닉네임 입력 (1~12자)" />
       <button type="button" id="startBtn" class="btn-start">아레나 입장하기</button>
+
+      <div class="global-rank-box" style="margin-top: 14px; margin-bottom: 0;">
+        <div class="global-rank-header">
+          <h3>🏆 공용 TOP 10 랭킹</h3>
+          <span style="font-size: 0.74rem; color: #94a3b8;">최고 길이 기준</span>
+        </div>
+        <div id="startGlobalRankList" class="global-rank-list">
+          <div style="color: #94a3b8; text-align: center; padding: 8px;">랭킹 불러오는 중...</div>
+        </div>
+      </div>
+
       <a href="index.html" class="btn-home">메인 화면으로 돌아가기</a>
     </div>
   </div>
@@ -149,8 +208,19 @@
       <div class="stats-grid">
         <div class="stat-card"><span>최종 길이</span><strong id="finalScore">0</strong></div>
         <div class="stat-card"><span>처치 수</span><strong id="finalKills">0</strong></div>
-        <div class="stat-card"><span>최고 기록</span><strong id="bestScore">0</strong></div>
+        <div class="stat-card"><span>내 최고 기록</span><strong id="bestScore">0</strong></div>
       </div>
+
+      <div class="global-rank-box">
+        <div class="global-rank-header">
+          <h3>🏆 공용 TOP 10 랭킹</h3>
+          <span id="rankSaveStatus">기록 확인 중...</span>
+        </div>
+        <div id="endGlobalRankList" class="global-rank-list">
+          <div style="color: #94a3b8; text-align: center; padding: 8px;">랭킹 불러오는 중...</div>
+        </div>
+      </div>
+
       <button type="button" id="restartBtn" class="btn-start">다시 도전하기</button>
       <a href="index.html" class="btn-home">메인 화면으로 돌아가기</a>
     </div>
@@ -158,6 +228,8 @@
 
   <script>
     (function () {
+      const DB_BASE = "https://pmsg-leaderboard-default-rtdb.firebaseio.com";
+
       const canvas = document.getElementById("gameCanvas");
       const ctx = canvas.getContext("2d");
 
@@ -177,11 +249,121 @@
       const finalKillsEl = document.getElementById("finalKills");
       const bestScoreEl = document.getElementById("bestScore");
       const deathReasonEl = document.getElementById("deathReason");
+      const rankSaveStatus = document.getElementById("rankSaveStatus");
+      const startGlobalRankList = document.getElementById("startGlobalRankList");
+      const endGlobalRankList = document.getElementById("endGlobalRankList");
+
+      // 이전 닉네임 복원
+      const savedNick = localStorage.getItem("pmsg_worm_nick");
+      if (savedNick) nicknameInput.value = savedNick;
+
+      function sanitizeNickname(raw) {
+        return (raw || "")
+          .trim()
+          .replace(/[.#$\[\]\/]/g, "")
+          .slice(0, 12);
+      }
+
+      async function fetchWormLeaderboard(targetEl, highlightName = "") {
+        try {
+          const res = await fetch(`${DB_BASE}/worm_ranking.json`);
+          const data = await res.json();
+          if (!data || typeof data !== "object") {
+            targetEl.innerHTML = '<div style="color: #94a3b8; text-align: center; padding: 8px;">아직 등록된 랭킹이 없습니다.</div>';
+            return [];
+          }
+
+          const list = Object.values(data)
+            .filter(item => item && typeof item.name === "string" && typeof item.score === "number")
+            .sort((a, b) => b.score - a.score || (b.kills || 0) - (a.kills || 0))
+            .slice(0, 10);
+
+          if (list.length === 0) {
+            targetEl.innerHTML = '<div style="color: #94a3b8; text-align: center; padding: 8px;">아직 등록된 랭킹이 없습니다.</div>';
+            return [];
+          }
+
+          targetEl.innerHTML = list
+            .map((item, i) => {
+              const medal = i === 0 ? "🥇" : i === 1 ? "🥈" : i === 2 ? "🥉" : `${i + 1}위`;
+              const isMe = highlightName && item.name === highlightName;
+              return `
+                <div class="global-rank-item ${isMe ? "highlight" : ""}">
+                  <span>${medal} ${escapeHtml(item.name)}</span>
+                  <span>${Math.floor(item.score)}점 (${item.kills || 0}킬)</span>
+                </div>
+              `;
+            })
+            .join("");
+
+          return list;
+        } catch (err) {
+          targetEl.innerHTML = '<div style="color: #f87171; text-align: center; padding: 8px;">랭킹을 불러오지 못했습니다.</div>';
+          return [];
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      async function submitWormScore(nick, score, kills) {
+        const cleanNick = sanitizeNickname(nick);
+        if (!cleanNick) {
+          rankSaveStatus.textContent = "닉네임 미입력 (미등록)";
+          await fetchWormLeaderboard(endGlobalRankList);
+          return;
+        }
+
+        const encodedKey = encodeURIComponent(cleanNick);
+        const url = `${DB_BASE}/worm_ranking/${encodedKey}.json`;
+
+        try {
+          const prevRes = await fetch(url);
+          const prevData = await prevRes.json();
+
+          if (prevData && typeof prevData.score === "number" && score < prevData.score) {
+            rankSaveStatus.textContent = `기존 최고 기록(${prevData.score}점) 유지`;
+            await fetchWormLeaderboard(endGlobalRankList, cleanNick);
+            return;
+          }
+
+          const payload = {
+            name: cleanNick,
+            score: Math.floor(score),
+            kills: Math.floor(kills),
+            updatedAt: Date.now()
+          };
+
+          const putRes = await fetch(url, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+
+          if (!putRes.ok) {
+            throw new Error("Save failed");
+          }
+
+          rankSaveStatus.textContent = prevData ? "🎉 최고 기록 갱신 완료!" : "✅ 랭킹 등록 완료!";
+          await fetchWormLeaderboard(endGlobalRankList, cleanNick);
+        } catch (e) {
+          rankSaveStatus.textContent = "랭킹 저장 실패 (네트워크/규칙 확인)";
+          await fetchWormLeaderboard(endGlobalRankList, cleanNick);
+        }
+      }
+
+      // 첫 화면 열릴 때 공용 랭킹 로드
+      fetchWormLeaderboard(startGlobalRankList, savedNick || "");
 
       // 월드 설정
       const WORLD_RADIUS = 2200;
       const MAX_AI_COUNT = 14;
-      const AI_SPAWN_INTERVAL = 3500; // 3.5초마다 부족한 AI 자동 스폰
+      const AI_SPAWN_INTERVAL = 3500;
       const TARGET_FOOD_COUNT = 420;
 
       const AI_NAMES = [
@@ -211,18 +393,17 @@
       window.addEventListener("resize", resize);
       resize();
 
-      // 게임 상태
       let running = false;
       let worms = [];
       let foods = [];
       let player = null;
       let playerKills = 0;
+      let currentNick = "플레이어";
       let lastAiSpawnTime = 0;
       let camera = { x: 0, y: 0, zoom: 1 };
 
-      // 입력 상태
       let pointer = { active: false, targetAngle: 0, boosting: false };
-      let touchJoystick = { active: false, startX: 0, startY: 0, curX: 0, curY: 0 };
+      let touchJoystick = { active: false, startX: 0, startY: 0 };
 
       function randRange(min, max) {
         return Math.random() * (max - min) + min;
@@ -264,8 +445,7 @@
           let safe = true;
           for (const w of worms) {
             if (!w.alive) continue;
-            const d = Math.hypot(w.x - pt.x, w.y - pt.y);
-            if (d < 340) {
+            if (Math.hypot(w.x - pt.x, w.y - pt.y) < 340) {
               safe = false;
               break;
             }
@@ -288,7 +468,6 @@
           });
         }
 
-        // AI 성향 (공격형 / 먹보형 / 균형형)
         const personalities = ["hunter", "forager", "tactical"];
         const personality = personalities[Math.floor(Math.random() * personalities.length)];
 
@@ -327,7 +506,6 @@
         worms.push(createWorm({ name, isPlayer: false, initialLength: startLen }));
       }
 
-      // 사람 수준 전술 AI 판단 로직
       function updateAiBrain(ai, dt) {
         ai.aiDecisionTimer -= dt;
         if (ai.aiBoostTimer > 0) ai.aiBoostTimer -= dt;
@@ -335,7 +513,6 @@
         const headRadius = getWormRadius(ai);
         const lookAhead = 155 + headRadius * 2.5;
 
-        // 1. 전방 부채꼴 Raycast로 장애물(다른 지렁이 몸통 + 경기장 외곽 벽) 회피
         const rayAngles = [-0.85, -0.45, -0.2, 0, 0.2, 0.45, 0.85];
         let dangerLeft = 0;
         let dangerRight = 0;
@@ -350,9 +527,7 @@
             const px = ai.x + cos * dist;
             const py = ai.y + sin * dist;
 
-            // 외곽 벽 체크
-            const distFromCenter = Math.hypot(px, py);
-            if (distFromCenter > WORLD_RADIUS - 65) {
+            if (Math.hypot(px, py) > WORLD_RADIUS - 65) {
               const weight = (lookAhead - dist + 40) * 2.2;
               if (offset <= 0) dangerLeft += weight;
               if (offset >= 0) dangerRight += weight;
@@ -360,16 +535,13 @@
               break;
             }
 
-            // 다른 지렁이 몸통 체크
             let hitBody = false;
             for (const other of worms) {
               if (!other.alive || other.id === ai.id) continue;
               const otherR = getWormRadius(other) + headRadius + 10;
-              // 성능을 위해 2칸씩 건너뛰며 체크
               for (let i = 0; i < other.segments.length; i += 2) {
                 const seg = other.segments[i];
-                const d = Math.hypot(px - seg.x, py - seg.y);
-                if (d < otherR) {
+                if (Math.hypot(px - seg.x, py - seg.y) < otherR) {
                   const weight = (lookAhead - dist + 50) * 2.5;
                   if (offset <= 0) dangerLeft += weight;
                   if (offset >= 0) dangerRight += weight;
@@ -384,7 +556,6 @@
           }
         }
 
-        // 위험 감지 시 즉각 회피 선회 (사람의 반사신경)
         if (dangerLeft > 0 || dangerRight > 0) {
           const turnDir = dangerLeft > dangerRight ? 1 : -1;
           ai.targetAngle = normalizeAngle(ai.angle + turnDir * 1.15);
@@ -392,12 +563,10 @@
           return;
         }
 
-        // 2. 주기적 전술 목표 탐색 (가로막기 컷오프 vs 고가치 먹이 추적)
         if (ai.aiDecisionTimer <= 0) {
           ai.aiDecisionTimer = randRange(0.12, 0.24);
           ai.boosting = ai.aiBoostTimer > 0 && ai.lengthScore > 140;
 
-          // 2-A. 공격형/전술형 AI는 주변 지렁이 앞길 컷오프(가로막기) 시도
           if ((ai.personality === "hunter" || ai.personality === "tactical") && ai.lengthScore > 150) {
             let bestTarget = null;
             let bestScore = Infinity;
@@ -406,14 +575,11 @@
               if (!other.alive || other.id === ai.id) continue;
               const dist = Math.hypot(other.x - ai.x, other.y - ai.y);
               if (dist > 110 && dist < 380) {
-                // 상대 진행 방향 앞쪽 예측 지점
                 const interceptX = other.x + Math.cos(other.angle) * 115;
                 const interceptY = other.y + Math.sin(other.angle) * 115;
-                if (Math.hypot(interceptX, interceptY) < WORLD_RADIUS - 140) {
-                  if (dist < bestScore) {
-                    bestScore = dist;
-                    bestTarget = { x: interceptX, y: interceptY };
-                  }
+                if (Math.hypot(interceptX, interceptY) < WORLD_RADIUS - 140 && dist < bestScore) {
+                  bestScore = dist;
+                  bestTarget = { x: interceptX, y: interceptY };
                 }
               }
             }
@@ -428,7 +594,6 @@
             }
           }
 
-          // 2-B. 주변 먹이(특히 죽은 지렁이 드랍 먹이) 우선 탐색
           let bestFood = null;
           let bestFoodScore = -Infinity;
           for (let i = 0; i < foods.length; i += 2) {
@@ -449,7 +614,6 @@
               ai.boosting = true;
             }
           } else {
-            // 중앙 쪽으로 완만하게 이동
             const toCenter = Math.atan2(-ai.y, -ai.x);
             ai.targetAngle = normalizeAngle(toCenter + randRange(-0.7, 0.7));
           }
@@ -460,16 +624,10 @@
         if (!victim.alive) return;
         victim.alive = false;
 
-        // 몸통 따라 빛나는 먹이 대량 드랍
         const dropStep = Math.max(1, Math.floor(victim.segments.length / Math.min(60, Math.floor(victim.lengthScore / 6))));
         for (let i = 0; i < victim.segments.length; i += dropStep) {
           const seg = victim.segments[i];
-          spawnFood(
-            seg.x + randRange(-10, 10),
-            seg.y + randRange(-10, 10),
-            4,
-            true
-          );
+          spawnFood(seg.x + randRange(-10, 10), seg.y + randRange(-10, 10), 4, true);
         }
 
         if (killer && killer.isPlayer) {
@@ -497,7 +655,6 @@
             updateAiBrain(w, dt);
           }
 
-          // 회전 속도 (길이가 길어질수록 약간 묵직하게)
           const turnSpeed = Math.max(2.6, 4.3 - Math.sqrt(w.lengthScore) * 0.035);
           const diff = angleDiff(w.angle, w.targetAngle);
           const maxStep = turnSpeed * dt;
@@ -507,7 +664,6 @@
             w.angle = normalizeAngle(w.angle + Math.sign(diff) * maxStep);
           }
 
-          // 이동 속도 및 부스트 소모
           const baseSpeed = 165;
           const speed = w.boosting ? baseSpeed * 1.72 : baseSpeed;
           if (w.boosting) {
@@ -526,7 +682,6 @@
           w.x += Math.cos(w.angle) * speed * dt;
           w.y += Math.sin(w.angle) * speed * dt;
 
-          // 세그먼트 부드럽게 따라오기
           const spacing = 4.6;
           w.segments[0].x = w.x;
           w.segments[0].y = w.y;
@@ -553,24 +708,20 @@
             }
           }
 
-          // 먹이 섭취 판정
           const eatRadius = getWormRadius(w) + 12;
           for (let i = foods.length - 1; i >= 0; i--) {
             const f = foods[i];
-            const d = Math.hypot(w.x - f.x, w.y - f.y);
-            if (d < eatRadius) {
+            if (Math.hypot(w.x - f.x, w.y - f.y) < eatRadius) {
               w.lengthScore += f.value * 3;
               foods.splice(i, 1);
             }
           }
 
-          // 경기장 외곽 벽 충돌 판정
           if (Math.hypot(w.x, w.y) >= WORLD_RADIUS - getWormRadius(w) * 0.6) {
             eliminateWorm(w, null);
           }
         }
 
-        // 지렁이 간 머리-몸통 충돌 판정
         for (const attacker of worms) {
           if (!attacker.alive) continue;
           const headR = getWormRadius(attacker);
@@ -580,7 +731,6 @@
             const bodyR = getWormRadius(target);
             const hitDist = (headR + bodyR) * 0.78;
 
-            // 머리(0~2번 세그먼트)는 정면 충돌 여유를 두고 3번부터 몸통 판정
             for (let i = 3; i < target.segments.length; i += 2) {
               const seg = target.segments[i];
               if (Math.hypot(attacker.x - seg.x, attacker.y - seg.y) < hitDist) {
@@ -592,7 +742,6 @@
           }
         }
 
-        // 죽은 지렁이 정리
         worms = worms.filter(w => w.alive);
       }
 
@@ -612,7 +761,6 @@
         ctx.scale(camera.zoom, camera.zoom);
         ctx.translate(-camera.x, -camera.y);
 
-        // 육각/격자 배경 그리드
         const gridSize = 80;
         const viewW = width / camera.zoom;
         const viewH = height / camera.zoom;
@@ -634,14 +782,12 @@
         }
         ctx.stroke();
 
-        // 아레나 외곽 위험 경계선
         ctx.beginPath();
         ctx.arc(0, 0, WORLD_RADIUS, 0, Math.PI * 2);
         ctx.strokeStyle = "#ef4444";
         ctx.lineWidth = 12;
         ctx.stroke();
 
-        // 먹이 렌더링
         const now = performance.now() * 0.004;
         for (const f of foods) {
           if (Math.abs(f.x - camera.x) > viewW * 0.6 || Math.abs(f.y - camera.y) > viewH * 0.6) continue;
@@ -657,7 +803,6 @@
           ctx.shadowBlur = 0;
         }
 
-        // 지렁이 렌더링 (꼬리 -> 머리 순서)
         for (const w of worms) {
           if (!w.alive) continue;
           const r = getWormRadius(w);
@@ -676,7 +821,6 @@
             ctx.shadowBlur = 0;
           }
 
-          // 눈 그리기
           const eyeDist = r * 0.45;
           const eyeSide = r * 0.44;
           const eyeR = Math.max(2.6, r * 0.24);
@@ -697,7 +841,6 @@
             ctx.fill();
           }
 
-          // 닉네임 & 길이 표시
           ctx.font = "bold 13px sans-serif";
           ctx.textAlign = "center";
           ctx.fillStyle = w.isPlayer ? "#34d399" : "#e2e8f0";
@@ -705,8 +848,6 @@
         }
 
         ctx.restore();
-
-        // 우측 하단/좌측 하단 미니맵
         drawMinimap();
       }
 
@@ -751,7 +892,7 @@
         liveLeaderboard.innerHTML = sorted
           .map((w, idx) => `
             <div class="lb-row ${w.isPlayer ? "me" : ""}">
-              <span>${idx + 1}. ${w.name}</span>
+              <span>${idx + 1}. ${escapeHtml(w.name)}</span>
               <span>${Math.floor(w.lengthScore)}</span>
             </div>
           `)
@@ -764,14 +905,12 @@
         prevTime = now;
 
         if (running) {
-          // 주기적 AI 스폰 유지
           const activeAiCount = worms.filter(w => !w.isPlayer && w.alive).length;
           if (activeAiCount < MAX_AI_COUNT && now - lastAiSpawnTime >= AI_SPAWN_INTERVAL) {
             lastAiSpawnTime = now;
             spawnOneAi();
           }
 
-          // 먹이 수 유지
           while (foods.length < TARGET_FOOD_COUNT) {
             spawnFood();
           }
@@ -785,14 +924,19 @@
       }
 
       function startGame() {
-        const nick = (nicknameInput.value || "").trim() || "플레이어";
+        const clean = sanitizeNickname(nicknameInput.value);
+        currentNick = clean || "플레이어";
+        if (clean) {
+          localStorage.setItem("pmsg_worm_nick", clean);
+        }
+
         worms = [];
         foods = [];
         playerKills = 0;
 
         for (let i = 0; i < TARGET_FOOD_COUNT; i++) spawnFood();
 
-        player = createWorm({ name: nick, isPlayer: true, initialLength: 110 });
+        player = createWorm({ name: currentNick, isPlayer: true, initialLength: 110 });
         worms.push(player);
 
         for (let i = 0; i < MAX_AI_COUNT; i++) {
@@ -816,10 +960,13 @@
         finalKillsEl.textContent = playerKills;
         bestScoreEl.textContent = best;
         deathReasonEl.textContent = reason;
+        rankSaveStatus.textContent = "랭킹 반영 중...";
         gameOverOverlay.style.display = "flex";
+
+        const nickToSave = sanitizeNickname(nicknameInput.value);
+        submitWormScore(nickToSave, score, playerKills);
       }
 
-      // 마우스 조종 (PC)
       canvas.addEventListener("mousemove", (e) => {
         if (!running) return;
         pointer.active = true;
@@ -828,7 +975,6 @@
       canvas.addEventListener("mousedown", () => { if (running) pointer.boosting = true; });
       window.addEventListener("mouseup", () => { pointer.boosting = false; });
 
-      // 키보드 부스트 (스페이스바)
       window.addEventListener("keydown", (e) => {
         if (e.code === "Space" && running) {
           e.preventDefault();
@@ -839,7 +985,6 @@
         if (e.code === "Space") pointer.boosting = false;
       });
 
-      // 터치 조종 (모바일)
       canvas.addEventListener("touchstart", (e) => {
         if (!running || e.touches.length === 0) return;
         const t = e.touches[0];
@@ -864,7 +1009,6 @@
         touchJoystick.active = false;
       });
 
-      // 부스트 버튼 이벤트
       boostBtn.addEventListener("touchstart", (e) => {
         e.preventDefault();
         pointer.boosting = true;
