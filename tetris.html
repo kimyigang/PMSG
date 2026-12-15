@@ -71,7 +71,7 @@
 
     .board-box {
       background: #0b1220;
-      border: 2px solid #334155;
+      border: 2px solid #38bdf8;
       border-radius: 14px;
       padding: 8px;
       box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65);
@@ -496,7 +496,7 @@
       function resizeCanvas() {
         const hLimit = Math.max(300, Math.min(520, window.innerHeight - 235));
         const wLimit = Math.max(170, Math.min(270, window.innerWidth - 155));
-        cellPx = Math.floor(Math.min(hLimit / ROWS, wLimit / COLS));
+        cellPx = Math.max(16, Math.floor(Math.min(hLimit / ROWS, wLimit / COLS)));
         boardCanvas.width = cellPx * COLS;
         boardCanvas.height = cellPx * ROWS;
       }
@@ -608,12 +608,13 @@
       let settleTimer = 0;
       let prevTick = null;
 
+      // 처음 7.0초 -> 5초 -> 3초 -> 최소 0.8초
       function getStepIntervalSec() {
-        const lineFactor = clearedLines * 0.35;
-        const timeFactor = elapsedSec * 0.035;
+        const lineFactor = clearedLines * 0.45;
+        const timeFactor = elapsedSec * 0.04;
         const raw = 7.0 - lineFactor - timeFactor;
         const clamped = Math.max(0.8, Math.min(7.0, raw));
-        return softDrop ? Math.min(clamped * 0.15, 0.14) : clamped;
+        return softDrop ? Math.min(clamped * 0.14, 0.12) : clamped;
       }
 
       function getLevelFromInterval(intervalSec) {
@@ -643,7 +644,7 @@
           rotations: item.rotations,
           rotIdx: 0,
           col: Math.floor((COLS - firstMat[0].length) / 2),
-          row: 0,
+          row: 1,
           subRow: 0
         };
       }
@@ -780,17 +781,19 @@
         }
       }
 
-      function paintTile(ctx, x, y, size, color) {
+      function paintTile(ctx, x, y, size, color, isActivePiece = false) {
         ctx.fillStyle = color;
         ctx.fillRect(x + 1, y + 1, size - 2, size - 2);
-        ctx.fillStyle = "rgba(255,255,255,0.25)";
-        ctx.fillRect(x + 2, y + 2, size - 4, Math.max(2, size * 0.2));
+
+        ctx.strokeStyle = isActivePiece ? "#ffffff" : "rgba(255,255,255,0.28)";
+        ctx.lineWidth = isActivePiece ? 1.6 : 1;
+        ctx.strokeRect(x + 1.5, y + 1.5, size - 3, size - 3);
       }
 
       function drawGame() {
         bCtx.clearRect(0, 0, boardCanvas.width, boardCanvas.height);
 
-        bCtx.strokeStyle = "rgba(30, 41, 59, 0.45)";
+        bCtx.strokeStyle = "rgba(56, 189, 248, 0.14)";
         bCtx.lineWidth = 1;
         for (let c = 1; c < COLS; c++) {
           bCtx.beginPath();
@@ -805,15 +808,10 @@
           bCtx.stroke();
         }
 
-        bCtx.save();
-        bCtx.beginPath();
-        bCtx.rect(0, 0, boardCanvas.width, boardCanvas.height);
-        bCtx.clip();
-
         for (let r = 0; r < ROWS; r++) {
           for (let c = 0; c < COLS; c++) {
             if (board[r][c]) {
-              paintTile(bCtx, c * cellPx, r * cellPx, cellPx, board[r][c]);
+              paintTile(bCtx, c * cellPx, r * cellPx, cellPx, board[r][c], false);
             }
           }
         }
@@ -827,11 +825,10 @@
               if (!mat[r][c]) continue;
               const py = (smoothY + r) * cellPx;
               const px = (active.col + c) * cellPx;
-              paintTile(bCtx, px, py, cellPx, active.color);
+              paintTile(bCtx, px, py, cellPx, active.color, true);
             }
           }
         }
-        bCtx.restore();
 
         nCtx.clearRect(0, 0, nextCanvas.width, nextCanvas.height);
         if (nextBlock) {
@@ -842,7 +839,7 @@
           for (let r = 0; r < nMat.length; r++) {
             for (let c = 0; c < nMat[r].length; c++) {
               if (nMat[r][c]) {
-                paintTile(nCtx, ox + c * pSize, oy + r * pSize, pSize, nextBlock.color);
+                paintTile(nCtx, ox + c * pSize, oy + r * pSize, pSize, nextBlock.color, true);
               }
             }
           }
@@ -867,7 +864,6 @@
         softDrop = false;
         settleTimer = 0;
         active = nextTetromino();
-        active.subRow = 0.12;
         nextBlock = nextTetromino();
         playing = true;
         prevTick = performance.now();
