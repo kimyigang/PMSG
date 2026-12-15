@@ -5,9 +5,103 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PMSG | Pocheon Middle School Game room</title>
   <link rel="icon" type="image/png" sizes="512x512" href="apple-touch-icon.png" />
-<link rel="apple-touch-icon" sizes="512x512" href="apple-touch-icon.png" />
-<link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" sizes="512x512" href="apple-touch-icon.png" />
+  <link rel="manifest" href="manifest.json" />
   <link rel="stylesheet" href="style.css" />
+  <style>
+    @keyframes pmsgRainbowShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+
+    @keyframes pmsgCardPulse {
+      0%, 100% {
+        box-shadow: 0 0 14px rgba(56, 189, 248, 0.45), 0 0 24px rgba(236, 72, 153, 0.28);
+      }
+      50% {
+        box-shadow: 0 0 22px rgba(250, 204, 21, 0.65), 0 0 34px rgba(168, 85, 247, 0.45);
+      }
+    }
+
+    body.pmsg-bling-theme {
+      background: linear-gradient(135deg, #1a0b2e, #0b1d3a, #2a0d29, #0d2b2a) !important;
+      background-size: 300% 300% !important;
+      animation: pmsgRainbowShift 6s ease infinite !important;
+    }
+
+    body.pmsg-bling-theme .navbar,
+    body.pmsg-bling-theme .section-alt,
+    body.pmsg-bling-theme .footer {
+      background: rgba(15, 23, 42, 0.72) !important;
+      backdrop-filter: blur(8px);
+    }
+
+    body.pmsg-bling-theme .card {
+      border-color: #f472b6 !important;
+      animation: pmsgCardPulse 2.2s ease-in-out infinite !important;
+    }
+
+    body.pmsg-bling-theme h1,
+    body.pmsg-bling-theme .logo {
+      background: linear-gradient(90deg, #38bdf8, #f472b6, #facc15, #34d399, #38bdf8);
+      background-size: 250% 250%;
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      animation: pmsgRainbowShift 3s linear infinite;
+    }
+
+    .pmsg-category-tabs {
+      position: relative;
+      z-index: 5;
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .pmsg-tab {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid #334155;
+      background: #0f172a;
+      color: #e2e8f0;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s, border-color 0.15s;
+    }
+
+    .pmsg-tab.active {
+      border-color: #38bdf8;
+      background: #38bdf8;
+      color: #061224;
+      font-weight: 800;
+    }
+
+    .pmsg-sub-section {
+      margin-bottom: 32px;
+    }
+
+    .pmsg-sub-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid #1e293b;
+    }
+
+    .pmsg-sub-header h2 {
+      font-size: 1.2rem;
+      margin: 0;
+    }
+
+    .pmsg-sub-header span {
+      font-size: 0.8rem;
+      color: #94a3b8;
+    }
+  </style>
 </head>
 <body>
   <!-- 상단 내비게이션 -->
@@ -38,7 +132,7 @@
       </div>
     </section>
 
-    <!-- 게임 목록 -->
+    <!-- 게임 & 퀴즈 목록 -->
     <section id="projects" class="section">
       <div class="container">
         <!-- 게임·퀴즈 검색창 -->
@@ -47,7 +141,7 @@
             <input
               type="search"
               id="pmsgSearchInput"
-              placeholder="게임이나 퀴즈 검색 (예: 튕기기, 과학, 스네이크, 퀴즈)"
+              placeholder="게임이나 퀴즈 검색 (예: 튕기기, 과학, 스네이크, 테트리스, 퀴즈)"
               autocomplete="off"
               style="
                 width: 100%;
@@ -83,72 +177,23 @@
           </div>
         </div>
 
-        <style>
-          @keyframes pmsgRainbowShift {
-            0% { background-position: 0% 50%; }
-            50% { background-position: 100% 50%; }
-            100% { background-position: 0% 50%; }
-          }
-
-          @keyframes pmsgCardPulse {
-            0%, 100% {
-              box-shadow: 0 0 14px rgba(56, 189, 248, 0.45), 0 0 24px rgba(236, 72, 153, 0.28);
-            }
-            50% {
-              box-shadow: 0 0 22px rgba(250, 204, 21, 0.65), 0 0 34px rgba(168, 85, 247, 0.45);
-            }
-          }
-
-          body.pmsg-bling-theme {
-            background: linear-gradient(135deg, #1a0b2e, #0b1d3a, #2a0d29, #0d2b2a) !important;
-            background-size: 300% 300% !important;
-            animation: pmsgRainbowShift 6s ease infinite !important;
-          }
-
-          body.pmsg-bling-theme .navbar,
-          body.pmsg-bling-theme .section-alt,
-          body.pmsg-bling-theme .footer {
-            background: rgba(15, 23, 42, 0.72) !important;
-            backdrop-filter: blur(8px);
-          }
-
-          body.pmsg-bling-theme .card {
-            border-color: #f472b6 !important;
-            animation: pmsgCardPulse 2.2s ease-in-out infinite !important;
-          }
-
-          body.pmsg-bling-theme h1,
-          body.pmsg-bling-theme .logo {
-            background: linear-gradient(90deg, #38bdf8, #f472b6, #facc15, #34d399, #38bdf8);
-            background-size: 250% 250%;
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            animation: pmsgRainbowShift 3s linear infinite;
-          }
-        </style>
-       <div class="section-header">
+        <div class="section-header">
           <h2>게임 &amp; 퀴즈 목록</h2>
           <p>PMSG에 올라오는 게임과 퀴즈를 한눈에 모아 볼 수 있습니다.</p>
         </div>
 
         <!-- 카테고리 필터 탭 -->
-        <div id="pmsgCategoryTabs" style="display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 18px;">
-          <button type="button" class="pmsg-tab active" data-category="all" style="padding: 8px 14px; border-radius: 999px; border: 1px solid #38bdf8; background: #38bdf8; color: #061224; font-weight: 800; cursor: pointer;">
-            전체 보기
-          </button>
-          <button type="button" class="pmsg-tab" data-category="game" style="padding: 8px 14px; border-radius: 999px; border: 1px solid #334155; background: #0f172a; color: #e2e8f0; font-weight: 700; cursor: pointer;">
-            🎮 게임
-          </button>
-          <button type="button" class="pmsg-tab" data-category="quiz" style="padding: 8px 14px; border-radius: 999px; border: 1px solid #334155; background: #0f172a; color: #e2e8f0; font-weight: 700; cursor: pointer;">
-            🧠 퀴즈
-          </button>
+        <div id="pmsgCategoryTabs" class="pmsg-category-tabs">
+          <button type="button" class="pmsg-tab active" data-category="all">전체 보기</button>
+          <button type="button" class="pmsg-tab" data-category="game">🎮 게임</button>
+          <button type="button" class="pmsg-tab" data-category="quiz">🧠 퀴즈</button>
         </div>
 
         <!-- 🎮 게임 섹션 -->
-        <section id="sectionGames" data-section="game" style="margin-bottom: 32px;">
-          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #1e293b;">
-            <h2 style="font-size: 1.2rem; color: #38bdf8;">🎮 게임</h2>
-            <span style="font-size: 0.8rem; color: #94a3b8;">아케이드 · 시뮬레이션</span>
+        <section id="sectionGames" class="pmsg-sub-section" data-section="game">
+          <div class="pmsg-sub-header">
+            <h2 style="color: #38bdf8;">🎮 게임</h2>
+            <span>아케이드 · 시뮬레이션</span>
           </div>
           <div class="card-grid">
             <!-- 1호 게임: 계속 튕기기 -->
@@ -194,10 +239,10 @@
         </section>
 
         <!-- 🧠 퀴즈 섹션 -->
-        <section id="sectionQuizzes" data-section="quiz" style="margin-bottom: 32px;">
-          <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #1e293b;">
-            <h2 style="font-size: 1.2rem; color: #34d399;">🧠 퀴즈</h2>
-            <span style="font-size: 0.8rem; color: #94a3b8;">상식 · 지식 챌린지</span>
+        <section id="sectionQuizzes" class="pmsg-sub-section" data-section="quiz">
+          <div class="pmsg-sub-header">
+            <h2 style="color: #34d399;">🧠 퀴즈</h2>
+            <span>상식 · 지식 챌린지</span>
           </div>
           <div class="card-grid">
             <!-- 상식 퀴즈 -->
@@ -209,7 +254,9 @@
             </article>
           </div>
         </section>
-        
+      </div>
+    </section>
+
     <!-- 간단한 소개 섹션 -->
     <section id="about" class="section section-alt">
       <div class="container">
@@ -354,230 +401,275 @@
   </footer>
 
   <script src="script.js"></script>
-  
- <!-- 히든 이스터에그 모달 -->
-<div id="easterEggModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82); align-items: center; justify-content: center; z-index: 9999; padding: 1rem;">
-  <div style="background: #1e293b; color: #f8fafc; border: 1px solid #334155; border-radius: 14px; padding: 1.1rem; width: 100%; max-width: 420px; text-align: center;">
-    <h3 style="margin-bottom: 0.6rem;">🎉 히든 이스터에그!</h3>
-    <div id="rickrollContainer" style="position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 10px; overflow: hidden; margin-bottom: 0.9rem;">
-      <div id="easterEggYtPlayer" style="width: 100%; height: 100%;"></div>
-    </div>
-    <div style="display: flex; gap: 0.5rem; justify-content: center;">
-      <button type="button" id="unmuteEggBtn" style="background: #34d399; color: #06281e; border: none; border-radius: 8px; padding: 0.55rem 1rem; font-weight: 800; cursor: pointer;">
-        🔊 소리 켜기
-      </button>
-      <button type="button" id="closeEggBtn" style="background: #3b82f6; color: #fff; border: none; border-radius: 8px; padding: 0.55rem 1.2rem; font-weight: 700; cursor: pointer;">
-        닫기
-      </button>
+
+  <!-- 히든 이스터에그 모달 -->
+  <div id="easterEggModal" style="display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.82); align-items: center; justify-content: center; z-index: 9999; padding: 1rem;">
+    <div style="background: #1e293b; color: #f8fafc; border: 1px solid #334155; border-radius: 14px; padding: 1.1rem; width: 100%; max-width: 420px; text-align: center;">
+      <h3 style="margin-bottom: 0.6rem;">🎉 히든 이스터에그!</h3>
+      <div id="rickrollContainer" style="position: relative; width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: 10px; overflow: hidden; margin-bottom: 0.9rem;">
+        <div id="easterEggYtPlayer" style="width: 100%; height: 100%;"></div>
+      </div>
+      <div style="display: flex; gap: 0.5rem; justify-content: center;">
+        <button type="button" id="unmuteEggBtn" style="background: #34d399; color: #06281e; border: none; border-radius: 8px; padding: 0.55rem 1rem; font-weight: 800; cursor: pointer;">
+          🔊 소리 켜기
+        </button>
+        <button type="button" id="closeEggBtn" style="background: #3b82f6; color: #fff; border: none; border-radius: 8px; padding: 0.55rem 1.2rem; font-weight: 700; cursor: pointer;">
+          닫기
+        </button>
+      </div>
     </div>
   </div>
-</div>
 
-<script src="https://www.youtube.com/iframe_api"></script>
-<script>
-  (function () {
-    const easterEggModal = document.getElementById("easterEggModal");
-    const rickrollContainer = document.getElementById("rickrollContainer");
-    const unmuteEggBtn = document.getElementById("unmuteEggBtn");
-    const closeEggBtn = document.getElementById("closeEggBtn");
+  <script src="https://www.youtube.com/iframe_api"></script>
+  <script>
+    (function () {
+      const easterEggModal = document.getElementById("easterEggModal");
+      const rickrollContainer = document.getElementById("rickrollContainer");
+      const unmuteEggBtn = document.getElementById("unmuteEggBtn");
+      const closeEggBtn = document.getElementById("closeEggBtn");
 
-    let ytPlayer = null;
-    let ytReady = false;
-    let titleTapCount = 0;
-    let autoUnmuteDone = false;
+      let ytPlayer = null;
+      let ytReady = false;
+      let titleTapCount = 0;
+      let autoUnmuteDone = false;
 
-    function resetPlayerSlot() {
-      autoUnmuteDone = false;
-      if (ytPlayer && typeof ytPlayer.destroy === "function") {
-        try { ytPlayer.destroy(); } catch (e) {}
-        ytPlayer = null;
+      function resetPlayerSlot() {
+        autoUnmuteDone = false;
+        if (ytPlayer && typeof ytPlayer.destroy === "function") {
+          try { ytPlayer.destroy(); } catch (e) {}
+          ytPlayer = null;
+        }
+        rickrollContainer.innerHTML = '<div id="easterEggYtPlayer" style="width: 100%; height: 100%;"></div>';
       }
-      rickrollContainer.innerHTML = '<div id="easterEggYtPlayer" style="width: 100%; height: 100%;"></div>';
-    }
 
-    function forceUnmutePlay(playerObj) {
-      if (!playerObj) return;
-      try {
-        playerObj.unMute();
-        playerObj.setVolume(100);
-        playerObj.playVideo();
-      } catch (e) {}
-    }
+      function forceUnmutePlay(playerObj) {
+        if (!playerObj) return;
+        try {
+          playerObj.unMute();
+          playerObj.setVolume(100);
+          playerObj.playVideo();
+        } catch (e) {}
+      }
 
-    function createYtPlayer() {
-      resetPlayerSlot();
-      ytPlayer = new window.YT.Player("easterEggYtPlayer", {
-        width: "100%",
-        height: "100%",
-        videoId: "QDia3e12czc",
-        playerVars: {
-          autoplay: 1,
-          mute: 1,
-          playsinline: 1,
-          rel: 0
-        },
-        events: {
-          onReady: (event) => {
-            try {
-              event.target.mute();
-              event.target.playVideo();
-            } catch (e) {}
+      function createYtPlayer() {
+        resetPlayerSlot();
+        ytPlayer = new window.YT.Player("easterEggYtPlayer", {
+          width: "100%",
+          height: "100%",
+          videoId: "QDia3e12czc",
+          playerVars: {
+            autoplay: 1,
+            mute: 1,
+            playsinline: 1,
+            rel: 0
           },
-          onStateChange: (event) => {
-            // YT.PlayerState.PLAYING === 1 (재생이 실제로 시작된 직후 소리 켜기 시도)
-            if (event.data === 1 && !autoUnmuteDone) {
-              autoUnmuteDone = true;
-              setTimeout(() => {
-                forceUnmutePlay(event.target);
-              }, 200);
+          events: {
+            onReady: (event) => {
+              try {
+                event.target.mute();
+                event.target.playVideo();
+              } catch (e) {}
+            },
+            onStateChange: (event) => {
+              if (event.data === 1 && !autoUnmuteDone) {
+                autoUnmuteDone = true;
+                setTimeout(() => {
+                  forceUnmutePlay(event.target);
+                }, 200);
+              }
             }
           }
-        }
-      });
-    }
-
-    function openRickrollEgg() {
-      easterEggModal.style.display = "flex";
-      if (window.YT && typeof window.YT.Player === "function") {
-        ytReady = true;
-        createYtPlayer();
-      } else {
-        const waitTimer = setInterval(() => {
-          if (window.YT && typeof window.YT.Player === "function") {
-            clearInterval(waitTimer);
-            ytReady = true;
-            createYtPlayer();
-          }
-        }, 100);
-      }
-    }
-
-    function closeRickrollEgg() {
-      easterEggModal.style.display = "none";
-      if (ytPlayer && typeof ytPlayer.stopVideo === "function") {
-        try { ytPlayer.stopVideo(); } catch (e) {}
-      }
-    }
-
-    function findPmsgTitleTarget() {
-      const byId = document.getElementById("siteTitle");
-      if (byId) return byId;
-
-      const candidates = Array.from(document.querySelectorAll("header a, header span, header div, header h1, nav a, nav span, nav div, a, span, div, h1, h2"));
-      const exactMatch = candidates.find((el) => {
-        const txt = (el.textContent || "").trim();
-        return txt === "PMSG" && el.children.length === 0;
-      });
-      return exactMatch || null;
-    }
-
-    const titleTarget = findPmsgTitleTarget();
-    if (titleTarget) {
-      titleTarget.style.cursor = "pointer";
-      titleTarget.addEventListener("click", () => {
-        titleTapCount += 1;
-        if (titleTapCount >= 10) {
-          titleTapCount = 0;
-          openRickrollEgg();
-        }
-      });
-    }
-
-    unmuteEggBtn?.addEventListener("click", () => {
-      if (ytPlayer) {
-        forceUnmutePlay(ytPlayer);
-      } else if (ytReady) {
-        createYtPlayer();
-      }
-    });
-
-    closeEggBtn?.addEventListener("click", closeRickrollEgg);
-  })();
-</script>
-  
-  <script>
-  (function () {
-    const input = document.getElementById("pmsgSearchInput");
-    const clearBtn = document.getElementById("pmsgSearchClear");
-    const statusEl = document.getElementById("pmsgSearchStatus");
-    const emptyEl = document.getElementById("pmsgSearchEmpty");
-    const cards = Array.from(document.querySelectorAll("#projects .card-grid .card"));
-
-    const SECRET_KEYWORD = "김이강이이";
-    let blingLocked = false;
-
-    function updateCards(rawQuery) {
-      const q = rawQuery.trim().toLowerCase();
-
-      if (rawQuery.trim() === SECRET_KEYWORD) {
-        blingLocked = true;
-        document.body.classList.add("pmsg-bling-theme");
+        });
       }
 
-      let visibleCount = 0;
-      cards.forEach((card) => {
-        const text = (card.textContent || "").toLowerCase();
-        const match = !q || text.includes(q);
-        card.style.display = match ? "" : "none";
-        if (match) visibleCount += 1;
-      });
-
-      if (emptyEl) {
-        emptyEl.style.display = visibleCount === 0 ? "block" : "none";
-      }
-
-      if (statusEl) {
-        if (blingLocked) {
-          statusEl.style.color = "#facc15";
-          statusEl.textContent = q
-            ? `✨ 제작자 히든 테마 발동 중! (${visibleCount}개 표시)`
-            : "✨ 제작자 히든 테마 발동 중! (전체 표시)";
-        } else if (!q) {
-          statusEl.style.color = "#94a3b8";
-          statusEl.textContent = "";
+      function openRickrollEgg() {
+        easterEggModal.style.display = "flex";
+        if (window.YT && typeof window.YT.Player === "function") {
+          ytReady = true;
+          createYtPlayer();
         } else {
-          statusEl.style.color = "#38bdf8";
-          statusEl.textContent = `검색 결과 ${visibleCount}개`;
+          const waitTimer = setInterval(() => {
+            if (window.YT && typeof window.YT.Player === "function") {
+              clearInterval(waitTimer);
+              ytReady = true;
+              createYtPlayer();
+            }
+          }, 100);
         }
       }
-    }
 
-    input?.addEventListener("input", (e) => {
-      updateCards(e.target.value);
-    });
+      function closeRickrollEgg() {
+        easterEggModal.style.display = "none";
+        if (ytPlayer && typeof ytPlayer.stopVideo === "function") {
+          try { ytPlayer.stopVideo(); } catch (e) {}
+        }
+      }
 
-    clearBtn?.addEventListener("click", () => {
-      if (!input) return;
-      input.value = "";
-      updateCards("");
-      input.focus();
-    });
-  })();
-</script>
-<!-- 패치노트 이동 버튼 -->
-<a
-  href="patch-notes.html"
-  style="
-    position: fixed;
-    right: 16px;
-    bottom: 16px;
-    z-index: 9990;
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-    padding: 10px 14px;
-    border-radius: 999px;
-    background: #1e293b;
-    color: #f8fafc;
-    border: 1px solid #334155;
-    font-family: -apple-system, BlinkMacSystemFont, 'Pretendard', 'Noto Sans KR', sans-serif;
-    font-size: 0.85rem;
-    font-weight: 800;
-    text-decoration: none;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
-  "
->
-  📌 패치노트
-</a>
+      function findPmsgTitleTarget() {
+        const byId = document.getElementById("siteTitle");
+        if (byId) return byId;
+
+        const candidates = Array.from(document.querySelectorAll("header a, header span, header div, header h1, nav a, nav span, nav div, a, span, div, h1, h2"));
+        const exactMatch = candidates.find((el) => {
+          const txt = (el.textContent || "").trim();
+          return txt === "PMSG" && el.children.length === 0;
+        });
+        return exactMatch || null;
+      }
+
+      const titleTarget = findPmsgTitleTarget();
+      if (titleTarget) {
+        titleTarget.style.cursor = "pointer";
+        titleTarget.addEventListener("click", () => {
+          titleTapCount += 1;
+          if (titleTapCount >= 10) {
+            titleTapCount = 0;
+            openRickrollEgg();
+          }
+        });
+      }
+
+      unmuteEggBtn?.addEventListener("click", () => {
+        if (ytPlayer) {
+          forceUnmutePlay(ytPlayer);
+        } else if (ytReady) {
+          createYtPlayer();
+        }
+      });
+
+      closeEggBtn?.addEventListener("click", closeRickrollEgg);
+    })();
+  </script>
+
+  <!-- 카테고리 탭 + 검색창 필터링 스크립트 -->
+  <script>
+    (function () {
+      const tabs = Array.from(document.querySelectorAll(".pmsg-tab"));
+      const gameSection = document.getElementById("sectionGames");
+      const quizSection = document.getElementById("sectionQuizzes");
+      const input = document.getElementById("pmsgSearchInput");
+      const clearBtn = document.getElementById("pmsgSearchClear");
+      const statusEl = document.getElementById("pmsgSearchStatus");
+      const emptyEl = document.getElementById("pmsgSearchEmpty");
+
+      const SECRET_KEYWORD = "김이강이이";
+      let currentCategory = "all";
+      let blingLocked = false;
+
+      function syncTabButtons() {
+        tabs.forEach((btn) => {
+          const active = (btn.getAttribute("data-category") || "all") === currentCategory;
+          btn.classList.toggle("active", active);
+        });
+      }
+
+      function updateView() {
+        const raw = input ? input.value : "";
+        const trimmed = raw.trim();
+        const q = trimmed.toLowerCase();
+
+        if (trimmed === SECRET_KEYWORD) {
+          blingLocked = true;
+          document.body.classList.add("pmsg-bling-theme");
+        }
+
+        const sections = [
+          { el: gameSection, cat: "game" },
+          { el: quizSection, cat: "quiz" }
+        ];
+
+        let totalVisible = 0;
+
+        sections.forEach(({ el, cat }) => {
+          if (!el) return;
+          const catMatch = currentCategory === "all" || currentCategory === cat;
+          const cards = Array.from(el.querySelectorAll(".card"));
+          let sectionVisible = 0;
+
+          cards.forEach((card) => {
+            const text = (card.textContent || "").toLowerCase();
+            const searchMatch = !q || text.includes(q);
+            const showCard = q ? searchMatch : (catMatch && searchMatch);
+            card.style.display = showCard ? "" : "none";
+            if (showCard) {
+              sectionVisible += 1;
+              totalVisible += 1;
+            }
+          });
+
+          if (q) {
+            el.style.display = sectionVisible > 0 ? "" : "none";
+          } else {
+            el.style.display = catMatch ? "" : "none";
+          }
+        });
+
+        if (emptyEl) {
+          emptyEl.style.display = totalVisible === 0 ? "block" : "none";
+        }
+
+        if (statusEl) {
+          if (blingLocked) {
+            statusEl.style.color = "#facc15";
+            statusEl.textContent = q
+              ? `✨ 제작자 히든 테마 발동 중! (${totalVisible}개 표시)`
+              : "✨ 제작자 히든 테마 발동 중! (전체 표시)";
+          } else if (!q) {
+            statusEl.style.color = "#94a3b8";
+            statusEl.textContent = "";
+          } else {
+            statusEl.style.color = "#38bdf8";
+            statusEl.textContent = `검색 결과 ${totalVisible}개`;
+          }
+        }
+      }
+
+      document.addEventListener("click", (e) => {
+        const tabBtn = e.target && e.target.closest ? e.target.closest(".pmsg-tab") : null;
+        if (!tabBtn) return;
+        currentCategory = tabBtn.getAttribute("data-category") || "all";
+        syncTabButtons();
+        updateView();
+      });
+
+      input?.addEventListener("input", updateView);
+
+      clearBtn?.addEventListener("click", () => {
+        if (!input) return;
+        input.value = "";
+        updateView();
+        input.focus();
+      });
+
+      syncTabButtons();
+      updateView();
+    })();
+  </script>
+
+  <!-- 패치노트 이동 버튼 -->
+  <a
+    href="patch-notes.html"
+    style="
+      position: fixed;
+      right: 16px;
+      bottom: 16px;
+      z-index: 9990;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 14px;
+      border-radius: 999px;
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid #334155;
+      font-family: -apple-system, BlinkMacSystemFont, 'Pretendard', 'Noto Sans KR', sans-serif;
+      font-size: 0.85rem;
+      font-weight: 800;
+      text-decoration: none;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+    "
+  >
+    📌 패치노트
+  </a>
 </body>
 </html>
