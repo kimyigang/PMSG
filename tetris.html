@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>PMSG | 클래식 테트리스 (Classic Tetris)</title>
+  <title>PMSG | 무한 테트리스</title>
   <style>
     * {
       box-sizing: border-box;
@@ -12,155 +12,159 @@
       user-select: none;
       -webkit-user-select: none;
     }
+
     html, body {
-      min-height: 100%;
+      min-height: 100dvh;
       background: #070b14;
       color: #f8fafc;
       font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", sans-serif;
       touch-action: manipulation;
     }
 
-    .app-shell {
+    .wrap {
       min-height: 100dvh;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       padding: 12px;
-      gap: 12px;
+      gap: 10px;
     }
 
-    .top-bar {
+    .top-nav {
       width: 100%;
-      max-width: 540px;
+      max-width: 440px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
     }
-    .back-link {
+
+    .top-nav a {
       color: #94a3b8;
       text-decoration: none;
       font-size: 0.85rem;
       font-weight: 700;
       padding: 6px 10px;
       border-radius: 10px;
-      background: rgba(15, 23, 42, 0.85);
+      background: #0f172a;
       border: 1px solid #1e293b;
     }
-    .back-link:hover { color: #f8fafc; }
 
-    .mode-pill {
-      font-size: 0.78rem;
+    .top-nav a:hover { color: #f8fafc; }
+
+    .badge {
+      font-size: 0.76rem;
       font-weight: 800;
       color: #34d399;
-      background: rgba(52, 211, 153, 0.12);
+      background: rgba(52, 211, 153, 0.14);
       border: 1px solid rgba(52, 211, 153, 0.35);
       padding: 5px 10px;
       border-radius: 999px;
     }
 
-    .game-stage {
+    .arena {
       display: flex;
       align-items: flex-start;
       justify-content: center;
-      gap: 12px;
+      gap: 10px;
     }
 
-    .board-frame {
-      position: relative;
+    .board-box {
       background: #0b1220;
       border: 2px solid #334155;
       border-radius: 14px;
       padding: 8px;
-      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.6);
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65);
     }
-    #tetrisCanvas {
+
+    #boardCanvas {
       display: block;
-      background: #060911;
+      background: #050811;
       border-radius: 8px;
     }
 
-    .side-panel {
-      width: 126px;
+    .sidebar {
+      width: 118px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 8px;
     }
-    .info-card {
+
+    .card {
       background: #0f172a;
       border: 1px solid #1e293b;
       border-radius: 12px;
-      padding: 10px;
+      padding: 9px;
       text-align: center;
     }
-    .info-label {
-      font-size: 0.72rem;
+
+    .card-title {
+      font-size: 0.7rem;
+      font-weight: 800;
       color: #94a3b8;
-      font-weight: 700;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.05em;
       margin-bottom: 6px;
     }
-    .info-value {
+
+    .card-num {
       font-size: 1.05rem;
       font-weight: 900;
       color: #38bdf8;
     }
-    .info-value.gold { color: #facc15; }
-    .info-value.mint { color: #34d399; }
+
+    .card-num.gold { color: #facc15; }
+    .card-num.green { color: #34d399; }
 
     #nextCanvas {
       display: block;
       margin: 0 auto;
-      background: #060911;
+      background: #050811;
       border-radius: 8px;
       border: 1px solid #1e293b;
     }
 
-    /* 모바일 & 터치 컨트롤 */
-    .touch-controls {
+    .pad {
       width: 100%;
       max-width: 420px;
       display: grid;
       grid-template-columns: repeat(4, 1fr);
       gap: 8px;
-      margin-top: 2px;
     }
-    .ctrl-btn {
+
+    .pad button {
       padding: 13px 6px;
       border-radius: 12px;
       border: 1px solid #334155;
       background: #0f172a;
       color: #f8fafc;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       font-weight: 800;
       cursor: pointer;
-      touch-action: manipulation;
     }
-    .ctrl-btn:active {
+
+    .pad button:active {
       transform: scale(0.95);
       background: #1e293b;
       border-color: #38bdf8;
     }
-    .ctrl-btn.drop-btn {
+
+    .pad button.hard {
       background: rgba(56, 189, 248, 0.16);
       border-color: rgba(56, 189, 248, 0.5);
       color: #7dd3fc;
     }
 
-    .key-hint {
-      font-size: 0.76rem;
+    .help-text {
+      font-size: 0.75rem;
       color: #64748b;
       text-align: center;
-      line-height: 1.4;
     }
 
-    /* 모달 오버레이 */
-    .overlay {
+    .modal-bg {
       position: fixed;
       inset: 0;
-      z-index: 40;
-      background: rgba(7, 11, 20, 0.86);
+      z-index: 50;
+      background: rgba(5, 8, 17, 0.86);
       backdrop-filter: blur(6px);
       display: flex;
       align-items: center;
@@ -168,19 +172,20 @@
       padding: 16px;
       overflow-y: auto;
     }
-    .panel {
+
+    .modal-card {
       width: 100%;
-      max-width: 420px;
+      max-width: 410px;
       background: #0f172a;
       border: 1px solid #334155;
       border-radius: 18px;
       padding: 22px;
       text-align: center;
-      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.65);
       max-height: 92dvh;
       overflow-y: auto;
     }
-    .tag {
+
+    .modal-tag {
       display: inline-block;
       padding: 4px 10px;
       border-radius: 999px;
@@ -188,47 +193,40 @@
       color: #38bdf8;
       font-size: 0.74rem;
       font-weight: 800;
-      margin-bottom: 10px;
+      margin-bottom: 8px;
     }
-    .panel h1 { font-size: 1.45rem; margin-bottom: 8px; }
-    .panel p { color: #94a3b8; font-size: 0.88rem; line-height: 1.5; margin-bottom: 14px; }
-    .panel input {
+
+    .modal-card h1 { font-size: 1.45rem; margin-bottom: 8px; }
+    .modal-card p { font-size: 0.88rem; color: #94a3b8; line-height: 1.5; margin-bottom: 14px; }
+
+    .modal-card input {
       width: 100%;
-      padding: 11px 14px;
+      padding: 11px 12px;
       border-radius: 10px;
       border: 1px solid #334155;
       background: #1e293b;
       color: #f8fafc;
       font-size: 0.95rem;
-      margin-bottom: 12px;
       text-align: center;
+      margin-bottom: 12px;
       outline: none;
     }
-    .panel input:focus { border-color: #38bdf8; }
-    .btn-primary {
+
+    .modal-card input:focus { border-color: #38bdf8; }
+
+    .btn-main {
       width: 100%;
       padding: 12px;
       border: none;
       border-radius: 12px;
       background: linear-gradient(135deg, #38bdf8, #3b82f6);
-      color: #061224;
+      color: #041020;
       font-weight: 900;
       font-size: 1rem;
       cursor: pointer;
     }
-    .btn-secondary {
-      width: 100%;
-      padding: 10px;
-      margin-top: 8px;
-      border-radius: 12px;
-      border: 1px solid #334155;
-      background: #1e293b;
-      color: #e2e8f0;
-      font-weight: 700;
-      font-size: 0.9rem;
-      cursor: pointer;
-    }
-    .home-link {
+
+    .modal-home {
       display: inline-block;
       margin-top: 12px;
       color: #94a3b8;
@@ -236,21 +234,23 @@
       font-size: 0.85rem;
     }
 
-    .stats-grid {
+    .summary-grid {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       gap: 8px;
       margin-bottom: 14px;
     }
-    .stat-box {
+
+    .summary-item {
       background: #1e293b;
       border-radius: 10px;
       padding: 9px 6px;
     }
-    .stat-box span { display: block; font-size: 0.72rem; color: #94a3b8; }
-    .stat-box strong { font-size: 1.02rem; color: #facc15; }
 
-    .rank-box {
+    .summary-item span { display: block; font-size: 0.72rem; color: #94a3b8; }
+    .summary-item strong { font-size: 1rem; color: #facc15; }
+
+    .rank-panel {
       background: #1e293b;
       border: 1px solid #334155;
       border-radius: 12px;
@@ -258,32 +258,36 @@
       margin-top: 14px;
       text-align: left;
     }
-    .rank-header {
+
+    .rank-top {
       display: flex;
       justify-content: space-between;
       align-items: center;
       margin-bottom: 8px;
     }
-    .rank-header h3 { font-size: 0.9rem; color: #facc15; }
-    .rank-status { font-size: 0.74rem; color: #38bdf8; }
-    .rank-list {
+
+    .rank-top h3 { font-size: 0.88rem; color: #facc15; }
+    .rank-note { font-size: 0.74rem; color: #38bdf8; }
+
+    .rank-rows {
       display: flex;
       flex-direction: column;
       gap: 5px;
-      max-height: 195px;
+      max-height: 190px;
       overflow-y: auto;
       font-size: 0.82rem;
     }
-    .rank-row {
+
+    .rank-line {
       display: flex;
       justify-content: space-between;
-      align-items: center;
       padding: 6px 8px;
       border-radius: 8px;
       background: rgba(15, 23, 42, 0.75);
       color: #e2e8f0;
     }
-    .rank-row.me {
+
+    .rank-line.me {
       border: 1px solid #34d399;
       color: #34d399;
       font-weight: 800;
@@ -291,146 +295,143 @@
   </style>
 </head>
 <body>
-  <div class="app-shell">
-    <div class="top-bar">
-      <a href="index.html" class="back-link">← PMSG 홈</a>
-      <span class="mode-pill">∞ 무한 모드</span>
+  <div class="wrap">
+    <div class="top-nav">
+      <a href="index.html">← PMSG 홈</a>
+      <span class="badge">∞ 무한 테트리스</span>
     </div>
 
-    <div class="game-stage">
-      <div class="board-frame">
-        <canvas id="tetrisCanvas" width="240" height="480"></canvas>
+    <div class="arena">
+      <div class="board-box">
+        <canvas id="boardCanvas" width="240" height="480"></canvas>
       </div>
 
-      <aside class="side-panel">
-        <div class="info-card">
-          <div class="info-label">NEXT</div>
-          <canvas id="nextCanvas" width="96" height="96"></canvas>
+      <aside class="sidebar">
+        <div class="card">
+          <div class="card-title">NEXT</div>
+          <canvas id="nextCanvas" width="92" height="92"></canvas>
         </div>
 
-        <div class="info-card">
-          <div class="info-label">점수</div>
-          <div id="scoreVal" class="info-value gold">0</div>
+        <div class="card">
+          <div class="card-title">점수</div>
+          <div id="hudScore" class="card-num gold">0</div>
         </div>
 
-        <div class="info-card">
-          <div class="info-label">줄 삭제</div>
-          <div id="linesVal" class="info-value mint">0</div>
+        <div class="card">
+          <div class="card-title">지운 줄</div>
+          <div id="hudLines" class="card-num green">0</div>
         </div>
 
-        <div class="info-card">
-          <div class="info-label">레벨</div>
-          <div id="levelVal" class="info-value">1</div>
+        <div class="card">
+          <div class="card-title">레벨</div>
+          <div id="hudLevel" class="card-num">1</div>
         </div>
       </aside>
     </div>
 
-    <!-- 모바일 & 마우스 조작 버튼 -->
-    <div class="touch-controls">
-      <button type="button" id="leftBtn" class="ctrl-btn">◀ 좌</button>
-      <button type="button" id="rightBtn" class="ctrl-btn">우 ▶</button>
-      <button type="button" id="rotateBtn" class="ctrl-btn">↻ 회전</button>
-      <button type="button" id="dropBtn" class="ctrl-btn drop-btn">⏬ 내리기</button>
+    <div class="pad">
+      <button type="button" id="btnLeft">◀ 이동</button>
+      <button type="button" id="btnRight">이동 ▶</button>
+      <button type="button" id="btnRotate">↻ 회전</button>
+      <button type="button" id="btnDrop" class="hard">⏬ 내리기</button>
     </div>
 
-    <div class="key-hint">
-      PC: ← → 이동 · ↑/Z 회전 · ↓ 빠른 낙하 · Space 즉시 내리기
+    <div class="help-text">
+      PC: ← → 이동 · ↑ / Z 회전 · ↓ 빠르게 내리기 · Space 바로 착지
     </div>
   </div>
 
-  <!-- 시작 오버레이 -->
-  <div id="startOverlay" class="overlay">
-    <div class="panel">
-      <span class="tag">CLASSIC ARCADE · ENDLESS</span>
-      <h1>예전 테트리스</h1>
+  <!-- 시작 모달 -->
+  <div id="startModal" class="modal-bg">
+    <div class="modal-card">
+      <span class="modal-tag">CLASSIC ENDLESS TETRIS</span>
+      <h1>무한 테트리스</h1>
       <p>
-        내려오는 블록의 위치와 회전을 맞춰 줄을 채우세요.<br />
-        <strong>무한 모드</strong>로 계속 도전할 수 있고, 최고 점수가 랭킹에 기록됩니다!
+        블록이 스르륵 내려오는 동안 위치와 회전을 맞춰 줄을 없애세요.<br />
+        무한 모드로 계속 이어지며 최고 점수가 랭킹에 기록됩니다.
       </p>
-      <input type="text" id="nickInput" maxlength="12" placeholder="닉네임 입력 (1~12자)" />
-      <button type="button" id="startBtn" class="btn-primary">게임 시작하기</button>
+      <input type="text" id="nickInput" maxlength="12" placeholder="닉네임 (1~12자)" />
+      <button type="button" id="btnStart" class="btn-main">시작하기</button>
 
-      <div class="rank-box">
-        <div class="rank-header">
-          <h3>🏆 테트리스 공용 TOP 10</h3>
-          <span class="rank-status">최고 점수 기준</span>
+      <div class="rank-panel">
+        <div class="rank-top">
+          <h3>🏆 공용 TOP 10</h3>
+          <span class="rank-note">최고 점수</span>
         </div>
-        <div id="startRankList" class="rank-list">
-          <div style="color:#94a3b8; text-align:center; padding:8px;">랭킹 불러오는 중...</div>
+        <div id="startRankRows" class="rank-rows">
+          <div style="color:#94a3b8; text-align:center; padding:8px;">불러오는 중...</div>
         </div>
       </div>
 
-      <a href="index.html" class="home-link">메인 화면으로 돌아가기</a>
+      <a href="index.html" class="modal-home">홈으로 돌아가기</a>
     </div>
   </div>
 
-  <!-- 게임 오버 오버레이 -->
-  <div id="overOverlay" class="overlay" style="display: none;">
-    <div class="panel">
-      <span class="tag" style="background: rgba(248,113,113,0.18); color: #f87171;">GAME OVER</span>
-      <h1>블록이 꼭대기에 닿았습니다!</h1>
-      <p>한계 속도 제한이 걸린 무한 모드에서 다시 기록을 경신해 보세요.</p>
+  <!-- 게임 오버 모달 -->
+  <div id="overModal" class="modal-bg" style="display: none;">
+    <div class="modal-card">
+      <span class="modal-tag" style="background: rgba(248,113,113,0.18); color: #f87171;">GAME OVER</span>
+      <h1>게임 종료!</h1>
+      <p>블록이 꼭대기까지 쌓였습니다. 다시 도전해 보세요!</p>
 
-      <div class="stats-grid">
-        <div class="stat-box"><span>최종 점수</span><strong id="finalScore">0</strong></div>
-        <div class="stat-box"><span>삭제한 줄</span><strong id="finalLines">0</strong></div>
-        <div class="stat-box"><span>도달 레벨</span><strong id="finalLevel">1</strong></div>
+      <div class="summary-grid">
+        <div class="summary-item"><span>점수</span><strong id="endScore">0</strong></div>
+        <div class="summary-item"><span>지운 줄</span><strong id="endLines">0</strong></div>
+        <div class="summary-item"><span>레벨</span><strong id="endLevel">1</strong></div>
       </div>
 
-      <div class="rank-box" style="margin-top: 0; margin-bottom: 14px;">
-        <div class="rank-header">
-          <h3>🏆 테트리스 공용 TOP 10</h3>
-          <span id="rankSaveStatus" class="rank-status">기록 반영 중...</span>
+      <div class="rank-panel" style="margin-top: 0; margin-bottom: 14px;">
+        <div class="rank-top">
+          <h3>🏆 공용 TOP 10</h3>
+          <span id="saveStatus" class="rank-note">반영 중...</span>
         </div>
-        <div id="overRankList" class="rank-list">
-          <div style="color:#94a3b8; text-align:center; padding:8px;">랭킹 불러오는 중...</div>
+        <div id="overRankRows" class="rank-rows">
+          <div style="color:#94a3b8; text-align:center; padding:8px;">불러오는 중...</div>
         </div>
       </div>
 
-      <button type="button" id="restartBtn" class="btn-primary">다시 플레이하기</button>
-      <a href="index.html" class="home-link">메인 화면으로 돌아가기</a>
+      <button type="button" id="btnRestart" class="btn-main">다시 하기</button>
+      <a href="index.html" class="modal-home">홈으로 돌아가기</a>
     </div>
   </div>
 
   <script>
-    (function () {
-      const DB_BASE = "https://pmsg-leaderboard-default-rtdb.firebaseio.com";
-
+    (() => {
+      const DB_URL = "https://pmsg-leaderboard-default-rtdb.firebaseio.com";
       const COLS = 10;
       const ROWS = 20;
 
-      const boardCanvas = document.getElementById("tetrisCanvas");
-      const boardCtx = boardCanvas.getContext("2d");
+      const boardCanvas = document.getElementById("boardCanvas");
+      const bCtx = boardCanvas.getContext("2d");
       const nextCanvas = document.getElementById("nextCanvas");
-      const nextCtx = nextCanvas.getContext("2d");
+      const nCtx = nextCanvas.getContext("2d");
 
-      const scoreVal = document.getElementById("scoreVal");
-      const linesVal = document.getElementById("linesVal");
-      const levelVal = document.getElementById("levelVal");
+      const hudScore = document.getElementById("hudScore");
+      const hudLines = document.getElementById("hudLines");
+      const hudLevel = document.getElementById("hudLevel");
 
-      const startOverlay = document.getElementById("startOverlay");
-      const overOverlay = document.getElementById("overOverlay");
+      const startModal = document.getElementById("startModal");
+      const overModal = document.getElementById("overModal");
       const nickInput = document.getElementById("nickInput");
-      const startBtn = document.getElementById("startBtn");
-      const restartBtn = document.getElementById("restartBtn");
+      const btnStart = document.getElementById("btnStart");
+      const btnRestart = document.getElementById("btnRestart");
 
-      const finalScoreEl = document.getElementById("finalScore");
-      const finalLinesEl = document.getElementById("finalLines");
-      const finalLevelEl = document.getElementById("finalLevel");
-      const rankSaveStatus = document.getElementById("rankSaveStatus");
-      const startRankList = document.getElementById("startRankList");
-      const overRankList = document.getElementById("overRankList");
+      const endScore = document.getElementById("endScore");
+      const endLines = document.getElementById("endLines");
+      const endLevel = document.getElementById("endLevel");
+      const saveStatus = document.getElementById("saveStatus");
+      const startRankRows = document.getElementById("startRankRows");
+      const overRankRows = document.getElementById("overRankRows");
 
-      const leftBtn = document.getElementById("leftBtn");
-      const rightBtn = document.getElementById("rightBtn");
-      const rotateBtn = document.getElementById("rotateBtn");
-      const dropBtn = document.getElementById("dropBtn");
+      const btnLeft = document.getElementById("btnLeft");
+      const btnRight = document.getElementById("btnRight");
+      const btnRotate = document.getElementById("btnRotate");
+      const btnDrop = document.getElementById("btnDrop");
 
-      // 클래식 7종 테트로미노 색상 및 회전 상태
-      const PIECES = [
+      const TETROMINOES = [
         {
-          color: "#38bdf8", // I (시안)
-          shapes: [
+          color: "#38bdf8",
+          rotations: [
             [[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]],
             [[0,0,1,0],[0,0,1,0],[0,0,1,0],[0,0,1,0]],
             [[0,0,0,0],[0,0,0,0],[1,1,1,1],[0,0,0,0]],
@@ -438,8 +439,8 @@
           ]
         },
         {
-          color: "#facc15", // O (노랑)
-          shapes: [
+          color: "#facc15",
+          rotations: [
             [[1,1],[1,1]],
             [[1,1],[1,1]],
             [[1,1],[1,1]],
@@ -447,8 +448,8 @@
           ]
         },
         {
-          color: "#c084fc", // T (보라)
-          shapes: [
+          color: "#c084fc",
+          rotations: [
             [[0,1,0],[1,1,1],[0,0,0]],
             [[0,1,0],[0,1,1],[0,1,0]],
             [[0,0,0],[1,1,1],[0,1,0]],
@@ -456,8 +457,8 @@
           ]
         },
         {
-          color: "#4ade80", // S (초록)
-          shapes: [
+          color: "#4ade80",
+          rotations: [
             [[0,1,1],[1,1,0],[0,0,0]],
             [[0,1,0],[0,1,1],[0,0,1]],
             [[0,0,0],[0,1,1],[1,1,0]],
@@ -465,8 +466,8 @@
           ]
         },
         {
-          color: "#f87171", // Z (빨강)
-          shapes: [
+          color: "#f87171",
+          rotations: [
             [[1,1,0],[0,1,1],[0,0,0]],
             [[0,0,1],[0,1,1],[0,1,0]],
             [[0,0,0],[1,1,0],[0,1,1]],
@@ -474,8 +475,8 @@
           ]
         },
         {
-          color: "#60a5fa", // J (파랑)
-          shapes: [
+          color: "#60a5fa",
+          rotations: [
             [[1,0,0],[1,1,1],[0,0,0]],
             [[0,1,1],[0,1,0],[0,1,0]],
             [[0,0,0],[1,1,1],[0,0,1]],
@@ -483,8 +484,8 @@
           ]
         },
         {
-          color: "#fb923c", // L (주황)
-          shapes: [
+          color: "#fb923c",
+          rotations: [
             [[0,0,1],[1,1,1],[0,0,0]],
             [[0,1,0],[0,1,0],[0,1,1]],
             [[0,0,0],[1,1,1],[1,0,0]],
@@ -493,465 +494,430 @@
         }
       ];
 
-      let cellSize = 24;
-      function fitBoardSize() {
-        const maxH = Math.max(320, Math.min(540, window.innerHeight - 230));
-        const maxW = Math.max(180, Math.min(280, window.innerWidth - 170));
-        cellSize = Math.floor(Math.min(maxH / ROWS, maxW / COLS));
-        boardCanvas.width = cellSize * COLS;
-        boardCanvas.height = cellSize * ROWS;
+      let cellPx = 24;
+      function resizeCanvas() {
+        const hLimit = Math.max(300, Math.min(520, window.innerHeight - 235));
+        const wLimit = Math.max(170, Math.min(270, window.innerWidth - 155));
+        cellPx = Math.floor(Math.min(hLimit / ROWS, wLimit / COLS));
+        boardCanvas.width = cellPx * COLS;
+        boardCanvas.height = cellPx * ROWS;
       }
-      window.addEventListener("resize", fitBoardSize);
-      fitBoardSize();
+      window.addEventListener("resize", resizeCanvas);
+      resizeCanvas();
 
       const savedNick = localStorage.getItem("pmsg_tetris_nick");
       if (savedNick) nickInput.value = savedNick;
 
-      function sanitizeNick(raw) {
-        return (raw || "")
-          .trim()
-          .replace(/[.#$\[\]\/]/g, "")
-          .slice(0, 12);
+      function cleanNick(val) {
+        return (val || "").trim().replace(/[.#$\[\]\/]/g, "").slice(0, 12);
       }
 
-      function escapeHtml(str) {
-        return String(str)
+      function esc(text) {
+        return String(text)
           .replace(/&/g, "&amp;")
           .replace(/</g, "&lt;")
           .replace(/>/g, "&gt;")
           .replace(/"/g, "&quot;");
       }
 
-      async function loadLeaderboard(targetEl, highlightNick = "") {
+      async function fetchRanking(container, meNick = "") {
         try {
-          const res = await fetch(`${DB_BASE}/tetris_ranking.json`);
-          const data = await res.json();
-          if (!data || typeof data !== "object") {
-            targetEl.innerHTML = '<div style="color:#94a3b8; text-align:center; padding:8px;">아직 등록된 기록이 없습니다.</div>';
+          const res = await fetch(`${DB_URL}/tetris_ranking.json`);
+          const raw = await res.json();
+          if (!raw || typeof raw !== "object") {
+            container.innerHTML = '<div style="color:#94a3b8; text-align:center; padding:8px;">아직 랭킹이 없어요.</div>';
             return;
           }
 
-          const rows = Object.values(data)
+          const top = Object.values(raw)
             .filter(item => item && typeof item.name === "string" && typeof item.score === "number")
             .sort((a, b) => b.score - a.score || (b.lines || 0) - (a.lines || 0))
             .slice(0, 10);
 
-          if (!rows.length) {
-            targetEl.innerHTML = '<div style="color:#94a3b8; text-align:center; padding:8px;">아직 등록된 기록이 없습니다.</div>';
+          if (!top.length) {
+            container.innerHTML = '<div style="color:#94a3b8; text-align:center; padding:8px;">아직 랭킹이 없어요.</div>';
             return;
           }
 
-          targetEl.innerHTML = rows
-            .map((r, idx) => {
-              const rankBadge = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `${idx + 1}위`;
-              const isMe = highlightNick && r.name === highlightNick;
+          container.innerHTML = top
+            .map((entry, idx) => {
+              const mark = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `${idx + 1}위`;
+              const mine = meNick && entry.name === meNick;
               return `
-                <div class="rank-row ${isMe ? "me" : ""}">
-                  <span>${rankBadge} ${escapeHtml(r.name)}</span>
-                  <span>${r.score.toLocaleString()}점 (${r.lines || 0}줄)</span>
+                <div class="rank-line ${mine ? "me" : ""}">
+                  <span>${mark} ${esc(entry.name)}</span>
+                  <span>${entry.score.toLocaleString()}점 (${entry.lines || 0}줄)</span>
                 </div>
               `;
             })
             .join("");
-        } catch (err) {
-          targetEl.innerHTML = '<div style="color:#f87171; text-align:center; padding:8px;">랭킹을 불러오지 못했습니다.</div>';
+        } catch {
+          container.innerHTML = '<div style="color:#f87171; text-align:center; padding:8px;">랭킹 불러오기 실패</div>';
         }
       }
 
-      async function saveBestScore(nick, score, lines, level) {
-        const clean = sanitizeNick(nick);
-        if (!clean) {
-          rankSaveStatus.textContent = "닉네임 미입력 (미등록)";
-          await loadLeaderboard(overRankList);
+      async function submitScore(rawNick, finalPts, finalLn, finalLv) {
+        const nick = cleanNick(rawNick);
+        if (!nick) {
+          saveStatus.textContent = "닉네임 없음 (미등록)";
+          await fetchRanking(overRankRows);
           return;
         }
 
-        const key = encodeURIComponent(clean);
-        const url = `${DB_BASE}/tetris_ranking/${key}.json`;
-
+        const path = `${DB_URL}/tetris_ranking/${encodeURIComponent(nick)}.json`;
         try {
-          const prevRes = await fetch(url);
+          const prevRes = await fetch(path);
           const prev = await prevRes.json();
 
-          if (prev && typeof prev.score === "number" && score < prev.score) {
-            rankSaveStatus.textContent = `기존 최고 기록(${prev.score.toLocaleString()}점) 유지`;
-            await loadLeaderboard(overRankList, clean);
+          if (prev && typeof prev.score === "number" && finalPts < prev.score) {
+            saveStatus.textContent = `최고 기록(${prev.score.toLocaleString()}점) 유지`;
+            await fetchRanking(overRankRows, nick);
             return;
           }
 
-          const putRes = await fetch(url, {
+          const putRes = await fetch(path, {
             method: "PUT",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
-              name: clean,
-              score: Math.floor(score),
-              lines: Math.floor(lines),
-              level: Math.floor(level),
+              name: nick,
+              score: Math.floor(finalPts),
+              lines: Math.floor(finalLn),
+              level: Math.floor(finalLv),
               updatedAt: Date.now()
             })
           });
 
-          if (!putRes.ok) throw new Error("PUT failed");
-          rankSaveStatus.textContent = prev ? "🎉 최고 기록 갱신!" : "✅ 랭킹 등록 완료!";
-          await loadLeaderboard(overRankList, clean);
-        } catch (err) {
-          rankSaveStatus.textContent = "저장 실패 (규칙/연결 확인)";
-          await loadLeaderboard(overRankList, clean);
+          if (!putRes.ok) throw new Error("put fail");
+          saveStatus.textContent = prev ? "🎉 최고 기록 갱신!" : "✅ 랭킹 등록 완료!";
+          await fetchRanking(overRankRows, nick);
+        } catch {
+          saveStatus.textContent = "저장 실패";
+          await fetchRanking(overRankRows, nick);
         }
       }
 
-      loadLeaderboard(startRankList, savedNick || "");
+      fetchRanking(startRankRows, savedNick || "");
 
-      // 게임 상태
-      let grid = [];
-      let currentPiece = null;
-      let nextPiece = null;
+      let board = [];
       let bag = [];
-      let score = 0;
-      let lines = 0;
+      let active = null;
+      let nextBlock = null;
+      let points = 0;
+      let clearedLines = 0;
       let level = 1;
-      let isPlaying = false;
-      let dropAccumulator = 0;
-      let lastFrameTime = 0;
+      let playing = false;
+      let softDrop = false;
+      let settleTimer = 0;
+      let lastTs = 0;
 
-      function createEmptyGrid() {
+      function makeBoard() {
         return Array.from({ length: ROWS }, () => Array(COLS).fill(null));
       }
 
-      function refillBag() {
-        const indices = [0, 1, 2, 3, 4, 5, 6];
-        for (let i = indices.length - 1; i > 0; i--) {
+      function fillBag() {
+        const list = [0, 1, 2, 3, 4, 5, 6];
+        for (let i = list.length - 1; i > 0; i--) {
           const j = Math.floor(Math.random() * (i + 1));
-          [indices[i], indices[j]] = [indices[j], indices[i]];
+          [list[i], list[j]] = [list[j], list[i]];
         }
-        bag.push(...indices);
+        bag.push(...list);
       }
 
-      function drawPieceFromBag() {
-        if (bag.length === 0) refillBag();
-        const typeIdx = bag.pop();
-        const template = PIECES[typeIdx];
-        const shape = template.shapes[0];
+      function nextTetromino() {
+        if (!bag.length) fillBag();
+        const id = bag.pop();
+        const item = TETROMINOES[id];
+        const firstMat = item.rotations[0];
         return {
-          typeIdx,
-          color: template.color,
-          shapes: template.shapes,
-          rot: 0,
-          x: Math.floor((COLS - shape[0].length) / 2),
-          y: 0
+          color: item.color,
+          rotations: item.rotations,
+          rotIdx: 0,
+          col: Math.floor((COLS - firstMat[0].length) / 2),
+          row: 0,
+          subRow: 0 // 0 ~ 1 사이로 부드럽게 내려오는 칸 비율
         };
       }
 
-      function getDropIntervalMs() {
-        // 무한 모드: 레벨이 올라가도 최소 130ms까지만 빨라져서 계속 플레이 가능
-        return Math.max(130, 820 - (level - 1) * 55);
-      }
-
-      function collides(piece, nextX, nextY, nextRot) {
-        const matrix = piece.shapes[nextRot];
-        for (let r = 0; r < matrix.length; r++) {
-          for (let c = 0; c < matrix[r].length; c++) {
-            if (!matrix[r][c]) continue;
-            const gx = nextX + c;
-            const gy = nextY + r;
-            if (gx < 0 || gx >= COLS || gy >= ROWS) return true;
-            if (gy >= 0 && grid[gy][gx]) return true;
+      function isBlocked(piece, testCol, testRow, testRot) {
+        const mat = piece.rotations[testRot];
+        for (let r = 0; r < mat.length; r++) {
+          for (let c = 0; c < mat[r].length; c++) {
+            if (!mat[r][c]) continue;
+            const nc = testCol + c;
+            const nr = testRow + r;
+            if (nc < 0 || nc >= COLS || nr >= ROWS) return true;
+            if (nr >= 0 && board[nr][nc]) return true;
           }
         }
         return false;
       }
 
-      function movePiece(dx, dy) {
-        if (!isPlaying || !currentPiece) return false;
-        if (!collides(currentPiece, currentPiece.x + dx, currentPiece.y + dy, currentPiece.rot)) {
-          currentPiece.x += dx;
-          currentPiece.y += dy;
+      function canStepDown() {
+        return active && !isBlocked(active, active.col, active.row + 1, active.rotIdx);
+      }
+
+      function shiftPiece(dc, dr) {
+        if (!playing || !active) return false;
+        if (!isBlocked(active, active.col + dc, active.row + dr, active.rotIdx)) {
+          active.col += dc;
+          active.row += dr;
+          if (dr > 0) active.subRow = 0;
+          settleTimer = 0;
           return true;
         }
         return false;
       }
 
-      function rotatePiece(dir = 1) {
-        if (!isPlaying || !currentPiece) return;
-        const totalRot = currentPiece.shapes.length;
-        const candidateRot = (currentPiece.rot + dir + totalRot) % totalRot;
+      function spinPiece() {
+        if (!playing || !active) return;
+        const total = active.rotations.length;
+        const targetRot = (active.rotIdx + 1) % total;
+        const offsets = [0, -1, 1, -2, 2];
 
-        // 벽차기(Wall Kick) 보정으로 가장자리에서도 회전 편하게 처리
-        const kicks = [0, -1, 1, -2, 2];
-        for (const offsetX of kicks) {
-          if (!collides(currentPiece, currentPiece.x + offsetX, currentPiece.y, candidateRot)) {
-            currentPiece.x += offsetX;
-            currentPiece.rot = candidateRot;
+        for (const ox of offsets) {
+          if (!isBlocked(active, active.col + ox, active.row, targetRot)) {
+            active.col += ox;
+            active.rotIdx = targetRot;
+            settleTimer = 0;
             return;
           }
         }
       }
 
-      function lockAndSpawnNext() {
-        const matrix = currentPiece.shapes[currentPiece.rot];
-        for (let r = 0; r < matrix.length; r++) {
-          for (let c = 0; c < matrix[r].length; c++) {
-            if (!matrix[r][c]) continue;
-            const gx = currentPiece.x + c;
-            const gy = currentPiece.y + r;
-            if (gy >= 0 && gy < ROWS && gx >= 0 && gx < COLS) {
-              grid[gy][gx] = currentPiece.color;
+      function commitPiece() {
+        const mat = active.rotations[active.rotIdx];
+        for (let r = 0; r < mat.length; r++) {
+          for (let c = 0; c < mat[r].length; c++) {
+            if (!mat[r][c]) continue;
+            const bc = active.col + c;
+            const br = active.row + r;
+            if (br >= 0 && br < ROWS && bc >= 0 && bc < COLS) {
+              board[br][bc] = active.color;
             }
           }
         }
 
-        // 완성된 줄 확인 및 삭제
-        let cleared = 0;
+        let linesNow = 0;
         for (let r = ROWS - 1; r >= 0; r--) {
-          if (grid[r].every(cell => cell !== null)) {
-            grid.splice(r, 1);
-            grid.unshift(Array(COLS).fill(null));
-            cleared += 1;
+          if (board[r].every(cell => cell !== null)) {
+            board.splice(r, 1);
+            board.unshift(Array(COLS).fill(null));
+            linesNow += 1;
             r += 1;
           }
         }
 
-        if (cleared > 0) {
-          const linePoints = [0, 100, 300, 500, 800];
-          score += (linePoints[cleared] || cleared * 200) * level;
-          lines += cleared;
-          level = Math.floor(lines / 10) + 1;
+        if (linesNow > 0) {
+          const table = [0, 100, 300, 500, 800];
+          points += (table[linesNow] || linesNow * 200) * level;
+          clearedLines += linesNow;
+          level = Math.floor(clearedLines / 10) + 1;
         }
 
-        currentPiece = nextPiece;
-        nextPiece = drawPieceFromBag();
+        settleTimer = 0;
+        active = nextBlock;
+        nextBlock = nextTetromino();
 
-        if (collides(currentPiece, currentPiece.x, currentPiece.y, currentPiece.rot)) {
-          triggerGameOver();
+        if (isBlocked(active, active.col, active.row, active.rotIdx)) {
+          finishGame();
         }
 
-        updateHud();
+        refreshHud();
       }
 
-      function stepGravity() {
-        if (!movePiece(0, 1)) {
-          lockAndSpawnNext();
+      function slamDown() {
+        if (!playing || !active) return;
+        let count = 0;
+        while (shiftPiece(0, 1)) {
+          count += 1;
+        }
+        points += count * 2;
+        commitPiece();
+      }
+
+      function getFallSpeed() {
+        const normalSpeed = Math.min(7.2, 1.3 + (level - 1) * 0.34);
+        return softDrop ? Math.max(normalSpeed * 4.5, 13.5) : normalSpeed;
+      }
+
+      function stepSimulation(dt) {
+        if (!active) return;
+
+        if (canStepDown()) {
+          settleTimer = 0;
+          active.subRow += getFallSpeed() * dt;
+
+          while (active.subRow >= 1 && playing) {
+            active.subRow -= 1;
+            if (canStepDown()) {
+              active.row += 1;
+              if (softDrop) {
+                points += 1;
+                refreshHud();
+              }
+            } else {
+              active.subRow = 0;
+              break;
+            }
+          }
+        } else {
+          active.subRow = 0;
+          settleTimer += dt;
+          if (settleTimer >= 0.35 || softDrop) {
+            commitPiece();
+          }
         }
       }
 
-      function hardDrop() {
-        if (!isPlaying || !currentPiece) return;
-        let droppedRows = 0;
-        while (movePiece(0, 1)) {
-          droppedRows += 1;
-        }
-        score += droppedRows * 2;
-        lockAndSpawnNext();
+      function paintTile(ctx, x, y, size, color) {
+        ctx.fillStyle = color;
+        ctx.fillRect(x + 1, y + 1, size - 2, size - 2);
+        ctx.fillStyle = "rgba(255,255,255,0.25)";
+        ctx.fillRect(x + 2, y + 2, size - 4, Math.max(2, size * 0.2));
       }
 
-      function getGhostY() {
-        if (!currentPiece) return 0;
-        let gy = currentPiece.y;
-        while (!collides(currentPiece, currentPiece.x, gy + 1, currentPiece.rot)) {
-          gy += 1;
-        }
-        return gy;
-      }
+      function drawGame() {
+        bCtx.clearRect(0, 0, boardCanvas.width, boardCanvas.height);
 
-      function drawCell(context, px, py, size, color, alpha = 1) {
-        context.save();
-        context.globalAlpha = alpha;
-        context.fillStyle = color;
-        context.fillRect(px + 1, py + 1, size - 2, size - 2);
-
-        context.fillStyle = "rgba(255, 255, 255, 0.24)";
-        context.fillRect(px + 2, py + 2, size - 4, Math.max(2, size * 0.2));
-        context.restore();
-      }
-
-      function renderBoard() {
-        boardCtx.clearRect(0, 0, boardCanvas.width, boardCanvas.height);
-
-        // 은은한 그리드 선
-        boardCtx.strokeStyle = "rgba(30, 41, 59, 0.45)";
-        boardCtx.lineWidth = 1;
+        bCtx.strokeStyle = "rgba(30, 41, 59, 0.45)";
+        bCtx.lineWidth = 1;
         for (let c = 1; c < COLS; c++) {
-          boardCtx.beginPath();
-          boardCtx.moveTo(c * cellSize, 0);
-          boardCtx.lineTo(c * cellSize, boardCanvas.height);
-          boardCtx.stroke();
+          bCtx.beginPath();
+          bCtx.moveTo(c * cellPx, 0);
+          bCtx.lineTo(c * cellPx, boardCanvas.height);
+          bCtx.stroke();
         }
         for (let r = 1; r < ROWS; r++) {
-          boardCtx.beginPath();
-          boardCtx.moveTo(0, r * cellSize);
-          boardCtx.lineTo(boardCanvas.width, r * cellSize);
-          boardCtx.stroke();
+          bCtx.beginPath();
+          bCtx.moveTo(0, r * cellPx);
+          bCtx.lineTo(boardCanvas.width, r * cellPx);
+          bCtx.stroke();
         }
 
-        // 쌓인 블록 그리기
         for (let r = 0; r < ROWS; r++) {
           for (let c = 0; c < COLS; c++) {
-            if (grid[r][c]) {
-              drawCell(boardCtx, c * cellSize, r * cellSize, cellSize, grid[r][c], 1);
+            if (board[r][c]) {
+              paintTile(bCtx, c * cellPx, r * cellPx, cellPx, board[r][c]);
             }
           }
         }
 
-        if (currentPiece) {
-          const matrix = currentPiece.shapes[currentPiece.rot];
-          const ghostY = getGhostY();
+        if (active) {
+          const mat = active.rotations[active.rotIdx];
+          const smoothY = active.row + active.subRow;
 
-          // 착지 예상 위치(고스트 블록)
-          for (let r = 0; r < matrix.length; r++) {
-            for (let c = 0; c < matrix[r].length; c++) {
-              if (!matrix[r][c]) continue;
-              const gy = ghostY + r;
-              const gx = currentPiece.x + c;
-              if (gy >= 0) {
-                boardCtx.strokeStyle = currentPiece.color;
-                boardCtx.globalAlpha = 0.35;
-                boardCtx.strokeRect(gx * cellSize + 2, gy * cellSize + 2, cellSize - 4, cellSize - 4);
-                boardCtx.globalAlpha = 1;
-              }
-            }
-          }
-
-          // 현재 내려오는 블록
-          for (let r = 0; r < matrix.length; r++) {
-            for (let c = 0; c < matrix[r].length; c++) {
-              if (!matrix[r][c]) continue;
-              const py = (currentPiece.y + r) * cellSize;
-              const px = (currentPiece.x + c) * cellSize;
-              if (currentPiece.y + r >= 0) {
-                drawCell(boardCtx, px, py, cellSize, currentPiece.color, 1);
+          for (let r = 0; r < mat.length; r++) {
+            for (let c = 0; c < mat[r].length; c++) {
+              if (!mat[r][c]) continue;
+              const py = (smoothY + r) * cellPx;
+              const px = (active.col + c) * cellPx;
+              if (smoothY + r > -1) {
+                paintTile(bCtx, px, py, cellPx, active.color);
               }
             }
           }
         }
-      }
 
-      function renderNextPreview() {
-        nextCtx.clearRect(0, 0, nextCanvas.width, nextCanvas.height);
-        if (!nextPiece) return;
-
-        const matrix = nextPiece.shapes[0];
-        const previewCell = 18;
-        const shapeW = matrix[0].length * previewCell;
-        const shapeH = matrix.length * previewCell;
-        const offsetX = Math.floor((nextCanvas.width - shapeW) / 2);
-        const offsetY = Math.floor((nextCanvas.height - shapeH) / 2);
-
-        for (let r = 0; r < matrix.length; r++) {
-          for (let c = 0; c < matrix[r].length; c++) {
-            if (!matrix[r][c]) continue;
-            drawCell(
-              nextCtx,
-              offsetX + c * previewCell,
-              offsetY + r * previewCell,
-              previewCell,
-              nextPiece.color,
-              1
-            );
+        nCtx.clearRect(0, 0, nextCanvas.width, nextCanvas.height);
+        if (nextBlock) {
+          const nMat = nextBlock.rotations[0];
+          const pSize = 18;
+          const ox = Math.floor((nextCanvas.width - nMat[0].length * pSize) / 2);
+          const oy = Math.floor((nextCanvas.height - nMat.length * pSize) / 2);
+          for (let r = 0; r < nMat.length; r++) {
+            for (let c = 0; c < nMat[r].length; c++) {
+              if (nMat[r][c]) {
+                paintTile(nCtx, ox + c * pSize, oy + r * pSize, pSize, nextBlock.color);
+              }
+            }
           }
         }
       }
 
-      function updateHud() {
-        scoreVal.textContent = score.toLocaleString();
-        linesVal.textContent = lines;
-        levelVal.textContent = level;
+      function refreshHud() {
+        hudScore.textContent = points.toLocaleString();
+        hudLines.textContent = clearedLines;
+        hudLevel.textContent = level;
       }
 
-      function startNewGame() {
-        const clean = sanitizeNick(nickInput.value);
-        if (clean) {
-          localStorage.setItem("pmsg_tetris_nick", clean);
-        }
+      function startGame() {
+        const cleaned = cleanNick(nickInput.value);
+        if (cleaned) localStorage.setItem("pmsg_tetris_nick", cleaned);
 
-        grid = createEmptyGrid();
+        board = makeBoard();
         bag = [];
-        refillBag();
-        score = 0;
-        lines = 0;
+        fillBag();
+        points = 0;
+        clearedLines = 0;
         level = 1;
-        dropAccumulator = 0;
-        currentPiece = drawPieceFromBag();
-        nextPiece = drawPieceFromBag();
-        isPlaying = true;
+        softDrop = false;
+        settleTimer = 0;
+        active = nextTetromino();
+        nextBlock = nextTetromino();
+        playing = true;
 
-        updateHud();
-        renderNextPreview();
-        startOverlay.style.display = "none";
-        overOverlay.style.display = "none";
-        lastFrameTime = performance.now();
+        refreshHud();
+        startModal.style.display = "none";
+        overModal.style.display = "none";
+        lastTs = performance.now();
       }
 
-      function triggerGameOver() {
-        isPlaying = false;
-        finalScoreEl.textContent = score.toLocaleString();
-        finalLinesEl.textContent = lines;
-        finalLevelEl.textContent = level;
-        rankSaveStatus.textContent = "랭킹 반영 중...";
-        overOverlay.style.display = "flex";
-
-        saveBestScore(nickInput.value, score, lines, level);
+      function finishGame() {
+        playing = false;
+        softDrop = false;
+        endScore.textContent = points.toLocaleString();
+        endLines.textContent = clearedLines;
+        endLevel.textContent = level;
+        saveStatus.textContent = "반영 중...";
+        overModal.style.display = "flex";
+        submitScore(nickInput.value, points, clearedLines, level);
       }
 
-      function loop(now) {
-        const dt = Math.min(80, now - lastFrameTime);
-        lastFrameTime = now;
+      function frame(ts) {
+        const dt = Math.min(0.08, (ts - lastTs) / 1000);
+        lastTs = ts;
 
-        if (isPlaying) {
-          dropAccumulator += dt;
-          const interval = getDropIntervalMs();
-          while (dropAccumulator >= interval && isPlaying) {
-            dropAccumulator -= interval;
-            stepGravity();
-          }
-          renderBoard();
-          renderNextPreview();
+        if (playing) {
+          stepSimulation(dt);
         }
-
-        requestAnimationFrame(loop);
+        drawGame();
+        requestAnimationFrame(frame);
       }
 
-      // 키보드 조작
       window.addEventListener("keydown", (e) => {
-        if (!isPlaying) return;
+        if (!playing) return;
         if (e.key === "ArrowLeft") {
           e.preventDefault();
-          movePiece(-1, 0);
-          renderBoard();
+          shiftPiece(-1, 0);
         } else if (e.key === "ArrowRight") {
           e.preventDefault();
-          movePiece(1, 0);
-          renderBoard();
+          shiftPiece(1, 0);
         } else if (e.key === "ArrowUp" || e.key === "z" || e.key === "Z") {
           e.preventDefault();
-          rotatePiece(1);
-          renderBoard();
+          spinPiece();
         } else if (e.key === "ArrowDown") {
           e.preventDefault();
-          if (movePiece(0, 1)) {
-            score += 1;
-            updateHud();
-          }
-          renderBoard();
+          softDrop = true;
         } else if (e.code === "Space") {
           e.preventDefault();
-          hardDrop();
-          renderBoard();
-          renderNextPreview();
+          slamDown();
         }
       });
 
-      // 버튼 조작 (모바일/마우스)
-      leftBtn.addEventListener("click", () => { movePiece(-1, 0); renderBoard(); });
-      rightBtn.addEventListener("click", () => { movePiece(1, 0); renderBoard(); });
-      rotateBtn.addEventListener("click", () => { rotatePiece(1); renderBoard(); });
-      dropBtn.addEventListener("click", () => { hardDrop(); renderBoard(); renderNextPreview(); });
+      window.addEventListener("keyup", (e) => {
+        if (e.key === "ArrowDown") softDrop = false;
+      });
 
-      startBtn.addEventListener("click", startNewGame);
-      restartBtn.addEventListener("click", startNewGame);
+      btnLeft.addEventListener("click", () => shiftPiece(-1, 0));
+      btnRight.addEventListener("click", () => shiftPiece(1, 0));
+      btnRotate.addEventListener("click", () => spinPiece());
+      btnDrop.addEventListener("click", () => slamDown());
 
-      renderBoard();
-      renderNextPreview();
-      requestAnimationFrame(loop);
+      btnStart.addEventListener("click", startGame);
+      btnRestart.addEventListener("click", startGame);
+
+      drawGame();
+      requestAnimationFrame(frame);
     })();
   </script>
 </body>
