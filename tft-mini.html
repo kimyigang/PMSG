@@ -13,7 +13,7 @@
     }
 
     .topbar {
-      width: 100%; max-width: 1080px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      width: 100%; max-width: 1160px; display: flex; align-items: center; justify-content: space-between; gap: 8px;
       background: #111625; border: 1px solid #26304a; border-radius: 10px; padding: 7px 12px; margin-bottom: 8px;
       flex-wrap: wrap;
     }
@@ -36,7 +36,7 @@
     .stat-streak { color: #fb923c; }
 
     .meta-strip {
-      width: 100%; max-width: 1080px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
+      width: 100%; max-width: 1160px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px;
       background: #111625; border: 1px solid #26304a; border-radius: 10px; padding: 6px 10px; margin-bottom: 8px;
     }
     .meta-label { font-size: 0.72rem; font-weight: 800; color: #94a3b8; margin-right: 4px; }
@@ -53,9 +53,9 @@
     }
 
     .main-wrap {
-      width: 100%; max-width: 1080px; display: grid; grid-template-columns: 205px 1fr 225px; gap: 8px; margin-bottom: 8px;
+      width: 100%; max-width: 1160px; display: grid; grid-template-columns: 195px 1fr 210px; gap: 8px; margin-bottom: 8px;
     }
-    @media (max-width: 920px) { .main-wrap { grid-template-columns: 1fr; } }
+    @media (max-width: 980px) { .main-wrap { grid-template-columns: 1fr; } }
 
     .panel {
       background: #111625; border: 1px solid #26304a; border-radius: 10px;
@@ -85,24 +85,23 @@
       border: 1px solid #2f3d5e; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 6px;
     }
     .side-tag { font-size: 0.72rem; font-weight: 800; color: #94a3b8; display: flex; justify-content: space-between; gap: 6px; flex-wrap: wrap; }
-    .hex-grid { display: flex; flex-direction: column; gap: 6px; align-items: center; }
-    .hex-row { display: flex; gap: 8px; justify-content: center; }
-    .hex-row.offset { transform: translateX(18px); }
-    @media (max-width: 520px) { .hex-row.offset { transform: translateX(10px); } }
 
+    /* 7열 x 4행 = 28칸 전장 */
+    .grid-28 {
+      display: grid;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 5px;
+    }
     .hex-cell {
-      width: 74px; height: 78px; background: rgba(11, 15, 26, 0.78); border: 1.5px solid #2e3b59; border-radius: 10px;
+      height: 68px; background: rgba(11, 15, 26, 0.8); border: 1.5px solid #2e3b59; border-radius: 9px;
       display: flex; flex-direction: column; align-items: center; justify-content: center;
-      cursor: pointer; transition: transform 0.1s, border-color 0.15s, background 0.15s;
+      cursor: pointer; transition: transform 0.1s, border-color 0.15s, background 0.15s; padding: 2px;
     }
     .hex-cell.enemy-cell { background: rgba(69, 10, 10, 0.28); border-color: #5c1d28; cursor: default; }
-    .hex-cell.zone-front { background: rgba(30, 58, 138, 0.22); }
-    .hex-cell.zone-back { background: rgba(88, 28, 135, 0.2); }
-    .hex-cell.allowed-drop { border-style: dashed; border-color: #38bdf8; box-shadow: 0 0 10px rgba(56, 189, 248, 0.3); }
-    .hex-cell.blocked-drop { opacity: 0.45; }
-    .hex-cell.selected { border-color: #fbbf24; box-shadow: 0 0 12px rgba(251, 191, 36, 0.45); transform: scale(1.04); }
+    .hex-cell.allowed-drop { border-style: dashed; border-color: #38bdf8; box-shadow: 0 0 8px rgba(56, 189, 248, 0.3); }
+    .hex-cell.selected { border-color: #fbbf24; box-shadow: 0 0 12px rgba(251, 191, 36, 0.45); transform: scale(1.03); }
     .hex-cell.dead { opacity: 0.25; filter: grayscale(1); }
-    @media (max-width: 520px) { .hex-cell { width: 60px; height: 70px; } }
+    @media (max-width: 600px) { .hex-cell { height: 58px; } }
 
     .cost-1 { border-color: #64748b !important; }
     .cost-2 { border-color: #22c55e !important; }
@@ -111,14 +110,14 @@
     .cost-5 { border-color: #f59e0b !important; }
     .cost-7 { border-color: #ef4444 !important; }
 
-    .unit-star { font-size: 0.64rem; font-weight: 900; color: #fde047; line-height: 1; }
-    .unit-emoji { font-size: 1.45rem; line-height: 1.12; }
-    .unit-name { font-size: 0.68rem; font-weight: 800; white-space: nowrap; }
-    .bars { width: 88%; display: flex; flex-direction: column; gap: 2px; margin-top: 2px; }
-    .bar-bg { width: 100%; height: 5px; background: #020617; border-radius: 99px; overflow: hidden; }
+    .unit-star { font-size: 0.58rem; font-weight: 900; color: #fde047; line-height: 1; }
+    .unit-emoji { font-size: 1.2rem; line-height: 1.08; }
+    .unit-name { font-size: 0.62rem; font-weight: 800; white-space: nowrap; }
+    .bars { width: 92%; display: flex; flex-direction: column; gap: 1.5px; margin-top: 2px; }
+    .bar-bg { width: 100%; height: 4px; background: #020617; border-radius: 99px; overflow: hidden; }
     .bar-hp { height: 100%; background: #22c55e; transition: width 0.15s; }
     .bar-hp.enemy { background: #ef4444; }
-    .bar-bg.mp { height: 3.5px; }
+    .bar-bg.mp { height: 3px; }
     .bar-mp { height: 100%; background: #38bdf8; transition: width 0.15s; }
 
     .divider { height: 1px; background: linear-gradient(90deg, transparent, #3b4d75, transparent); margin: 3px 0; }
@@ -129,7 +128,7 @@
     }
     @media (max-width: 720px) { .bench-row { grid-template-columns: repeat(5, 1fr); } }
     .bench-slot {
-      height: 64px; background: #0b0f1a; border: 1px dashed #334155; border-radius: 7px;
+      height: 62px; background: #0b0f1a; border: 1px dashed #334155; border-radius: 7px;
       display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer;
     }
     .bench-slot.selected { border: 2px solid #fbbf24; background: #182238; }
@@ -149,12 +148,12 @@
     .rank-row strong { color: #fbbf24; }
 
     .log-box {
-      width: 100%; max-width: 1080px; background: #0b0f1a; border: 1px solid #26304a;
+      width: 100%; max-width: 1160px; background: #0b0f1a; border: 1px solid #26304a;
       border-radius: 8px; padding: 6px 10px; font-size: 0.75rem; color: #cbd5e1; height: 54px; overflow-y: auto; margin-bottom: 8px;
     }
 
     .shop-bar {
-      width: 100%; max-width: 1080px; background: #111625; border: 1px solid #2f3d5e;
+      width: 100%; max-width: 1160px; background: #111625; border: 1px solid #2f3d5e;
       border-radius: 12px; padding: 8px; display: grid; grid-template-columns: 205px 1fr; gap: 8px;
     }
     .shop-bar.locked { border-color: #f59e0b; box-shadow: 0 0 0 1px rgba(245, 158, 11, 0.35); }
@@ -176,7 +175,6 @@
     .interest-orbs { display: flex; flex-wrap: wrap; gap: 3px; }
     .i-orb {
       width: 12px; height: 8px; border-radius: 99px; background: #1e293b; border: 1px solid #334155;
-      transition: background 0.15s, box-shadow 0.15s;
     }
     .i-orb.on { background: #fbbf24; border-color: #fef08a; box-shadow: 0 0 6px rgba(251, 191, 36, 0.75); }
 
@@ -210,7 +208,7 @@
     .s-bot { display: flex; justify-content: space-between; font-size: 0.72rem; font-weight: 900; color: #fbbf24; }
 
     .footer-bar {
-      width: 100%; max-width: 1080px; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;
+      width: 100%; max-width: 1160px; display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;
       background: #111625; border: 1px solid #26304a; border-radius: 10px; padding: 8px; align-items: center;
     }
     .footer-bar input {
@@ -237,9 +235,9 @@
     @media (max-width: 640px) { .aug-grid { grid-template-columns: 1fr; } }
     .aug-card {
       background: #0b0f1a; border: 1.5px solid #334155; border-radius: 12px; padding: 12px;
-      cursor: pointer; display: flex; flex-direction: column; gap: 6px; transition: transform 0.12s, border-color 0.15s;
+      cursor: pointer; display: flex; flex-direction: column; gap: 6px;
     }
-    .aug-card:hover { transform: translateY(-3px); border-color: #fbbf24; }
+    .aug-card:hover { border-color: #fbbf24; }
     .aug-emoji { font-size: 1.8rem; }
     .aug-name { font-size: 0.92rem; font-weight: 900; color: #f8fafc; }
     .aug-desc { font-size: 0.76rem; color: #94a3b8; line-height: 1.4; }
@@ -272,9 +270,7 @@
     </div>
   </div>
 
-  <div class="meta-strip" id="metaStrip">
-    <span class="meta-label">META 덱:</span>
-  </div>
+  <div class="meta-strip" id="metaStrip"><span class="meta-label">META 덱:</span></div>
 
   <div class="main-wrap">
     <aside class="panel">
@@ -283,14 +279,14 @@
     </aside>
 
     <section class="board-wrap">
-      <div class="side-tag"><span>🔴 상대 진영</span><span id="enemyName">AI 웨이브</span></div>
-      <div class="hex-grid" id="enemyBoard"></div>
+      <div class="side-tag"><span>🔴 상대 진영 (28칸)</span><span id="enemyName">AI 웨이브</span></div>
+      <div class="grid-28" id="enemyBoard"></div>
       <div class="divider"></div>
       <div class="side-tag">
-        <span>🔵 내 진영 (인구수 <strong id="popText" style="color:#38bdf8;">0/3</strong>)</span>
-        <span style="font-size:0.68rem;color:#64748b;">상단: 앞줄(수호·결투) · 하단: 뒷줄(사수·주문·신비) · 암살: 자유</span>
+        <span>🔵 내 진영 28칸 (인구수 <strong id="popText" style="color:#38bdf8;">0/3</strong>)</span>
+        <span style="font-size:0.68rem;color:#64748b;">전 직업군 28칸 자유 배치 · 직업군별 체력 차등</span>
       </div>
-      <div class="hex-grid" id="myBoard"></div>
+      <div class="grid-28" id="myBoard"></div>
       <div class="side-tag" style="margin-top:3px;"><span>📦 대기석 (10칸)</span><span id="benchCount">0 / 10</span></div>
       <div class="bench-row" id="benchRow"></div>
     </section>
@@ -304,7 +300,7 @@
     </aside>
   </div>
 
-  <div class="log-box" id="logBox">🎮 PMSG 롤체 미니 준비 완료! 상점을 클릭해 구매하고, 20초 뒤 자동 전투가 시작됩니다.</div>
+  <div class="log-box" id="logBox">🎮 28칸 전장 · 전 직업군 자유 배치 · 직업군별 체력 차등 적용 완료!</div>
 
   <div class="shop-bar" id="shopBar">
     <div class="shop-controls">
@@ -373,22 +369,29 @@
       const PREP_SECONDS = 20;
       const BENCH_SIZE = 10;
 
-     const POOL_SIZE_BY_COST = { 1: 30, 2: 25, 3: 18, 4: 10, 5: 9, 7: 9 };
+      const BOARD_COLS = 7;
+      const BOARD_ROWS = 4;
+      const BOARD_CELLS = BOARD_COLS * BOARD_ROWS; // 28
+
+      const POOL_SIZE_BY_COST = { 1: 30, 2: 25, 3: 18, 4: 10, 5: 9, 7: 9 };
+
+      const JOB_HP_CONFIG = {
+        "수호자":   { mult: 1.45, bonus: 220 },
+        "결투가":   { mult: 1.18, bonus: 90 },
+        "암살자":   { mult: 0.92, bonus: 0 },
+        "신비술사": { mult: 0.90, bonus: 20 },
+        "사수":     { mult: 0.82, bonus: -30 },
+        "주문술사": { mult: 0.78, bonus: -40 }
+      };
 
       const AUGMENTS = [
         { id: "golden_ticket", emoji: "🎟️", name: "황금 티켓", desc: "상점 새로고침 시 35% 확률로 골드가 소모되지 않습니다." },
         { id: "interest_storm", emoji: "⛈️", name: "이자 폭풍", desc: "최대 이자가 +13G로 확장되고 즉시 10G를 얻습니다." },
-        { id: "vanguard_line", emoji: "🛡️", name: "전선 사령관", desc: "앞줄(0~3) 아군의 체력 +15%, 전투 시작 보호막 +25%." },
+        { id: "vanguard_line", emoji: "🛡️", name: "전선 사령관", desc: "앞줄(0~6) 아군의 체력 +15%, 전투 시작 보호막 +25%." },
         { id: "arcane_overload", emoji: "🔮", name: "비전 과부하", desc: "스킬 피해량 +30%, 첫 시전 마나 요구량 25 감소." },
         { id: "hunters_thirst", emoji: "🦇", name: "사냥꾼의 갈증", desc: "공격력 +15%, 모든 피해 흡혈 +18%." },
         { id: "shared_vault", emoji: "📦", name: "공용 창고", desc: "모든 챔피언의 공용 풀에 5장씩 즉시 추가합니다." }
       ];
-
-      const JOB_POSITION_RULE = {
-        "수호자": "front", "결투가": "front",
-        "사수": "back", "주문술사": "back", "신비술사": "back",
-        "암살자": "any"
-      };
 
       const CHAMPIONS = [
         { id: "garen",    name: "가렌",       emoji: "🛡️", cost: 1, traits: ["전사"],   job: "수호자",   hp: 780,  atk: 55, maxMp: 80, skillName: "심판",       skillDesc: "광역 피해 + 보호막" },
@@ -405,8 +408,8 @@
       ];
 
       const META_COMPS = [
-        { tier: "S", name: "전사·수호자 리롤", units: ["가렌", "다리우스", "야스오", "크산테"], note: "앞줄 방어막 + 1·2코 3성 작업" },
-        { tier: "S", name: "마법사·주문술사", units: ["럭스", "아리", "징크스", "아우렐리온"], note: "뒷줄 스킬 회전 + 광역 폭발 딜" },
+        { tier: "S", name: "전사·수호자 리롤", units: ["가렌", "다리우스", "야스오", "크산테"], note: "28칸 어디든 자유 배치 · 수호자 체력 우위" },
+        { tier: "S", name: "마법사·주문술사", units: ["럭스", "아리", "징크스", "아우렐리온"], note: "스킬 회전 + 광역 폭발 딜" },
         { tier: "A", name: "정찰대·암살자", units: ["애쉬", "제드", "야스오", "징크스"], note: "빠른 마나 수급 + 처치 연계" }
       ];
 
@@ -417,12 +420,12 @@
         "선봉대": { kind: "계열", tiers: [1, 2], desc: "방어 태세 강화" }
       };
       const JOB_INFO = {
-        "수호자":   { kind: "직업", tiers: [2, 3], desc: "보호막 + 피해 감소" },
-        "결투가":   { kind: "직업", tiers: [2, 4], desc: "공격 마나 +25%" },
-        "사수":     { kind: "직업", tiers: [2, 4], desc: "AD·스킬 화력 +20%" },
-        "암살자":   { kind: "직업", tiers: [2, 4], desc: "처치 흡혈 + 폭딜" },
-        "신비술사": { kind: "직업", tiers: [2, 4], desc: "받는 피해 감소" },
-        "주문술사": { kind: "직업", tiers: [2, 4], desc: "스킬 계수 +35%" }
+        "수호자":   { kind: "직업", tiers: [2, 3], desc: "체력 배율 1.45x + 보호막" },
+        "결투가":   { kind: "직업", tiers: [2, 4], desc: "체력 배율 1.18x + 마나" },
+        "사수":     { kind: "직업", tiers: [2, 4], desc: "체력 배율 0.82x + 화력" },
+        "암살자":   { kind: "직업", tiers: [2, 4], desc: "체력 배율 0.92x + 흡혈" },
+        "신비술사": { kind: "직업", tiers: [2, 4], desc: "체력 배율 0.90x + 방어" },
+        "주문술사": { kind: "직업", tiers: [2, 4], desc: "체력 배율 0.78x + 스킬" }
       };
       const ALL_TRAITS = { ...ORIGIN_INFO, ...JOB_INFO };
       const XP_NEED = { 3: 6, 4: 10, 5: 20, 6: 36, 7: 56, 8: 80 };
@@ -435,9 +438,9 @@
       let rankings = [];
 
       let champPool = {};
-      let board = Array(8).fill(null);
+      let board = Array(BOARD_CELLS).fill(null);
       let bench = Array(BENCH_SIZE).fill(null);
-      let enemyBoard = Array(8).fill(null);
+      let enemyBoard = Array(BOARD_CELLS).fill(null);
       let shop = [];
       let selected = null;
 
@@ -445,16 +448,23 @@
       const hasAug = (id) => augments.some((a) => a.id === id);
       const maxInterest = () => (hasAug("interest_storm") ? 13 : BASE_MAX_INTEREST);
 
+      function canPlaceOnBoard(idx) {
+        return Number.isInteger(idx) && idx >= 0 && idx < BOARD_CELLS;
+      }
+
+      function calcJobHp(baseHp, job, star = 1) {
+        const starMult = star === 3 ? 3.24 : star === 2 ? 1.8 : 1;
+        const cfg = JOB_HP_CONFIG[job] || { mult: 1.0, bonus: 0 };
+        return Math.max(100, Math.round(baseHp * starMult * cfg.mult + cfg.bonus));
+      }
+
       function log(html) {
         const box = $("logBox");
         box.innerHTML = html + "<br/>" + box.innerHTML;
       }
 
       function normalizeNick(raw) {
-        return (raw || $("roomCode").value || "플레이어")
-          .trim()
-          .replace(/\s+/g, " ")
-          .slice(0, 14) || "플레이어";
+        return (raw || $("roomCode").value || "플레이어").trim().replace(/\s+/g, " ").slice(0, 14) || "플레이어";
       }
 
       function calcScore() {
@@ -466,15 +476,11 @@
           const raw = localStorage.getItem(LOCAL_RANK_KEY);
           const parsed = raw ? JSON.parse(raw) : [];
           return Array.isArray(parsed) ? parsed : [];
-        } catch (_) {
-          return [];
-        }
+        } catch (_) { return []; }
       }
 
       function saveLocalRankings(list) {
-        try {
-          localStorage.setItem(LOCAL_RANK_KEY, JSON.stringify(list.slice(0, 30)));
-        } catch (_) {}
+        try { localStorage.setItem(LOCAL_RANK_KEY, JSON.stringify(list.slice(0, 30))); } catch (_) {}
       }
 
       function mergeRankings(list) {
@@ -487,11 +493,7 @@
           if (!prev || r.score > prev.score) {
             byNick.set(key, {
               id: r.id || encodeURIComponent(key),
-              name: nick,
-              stage: r.stage || "1-1",
-              score: r.score,
-              augCount: r.augCount || 0,
-              createdAt: r.createdAt || Date.now()
+              name: nick, stage: r.stage || "1-1", score: r.score, augCount: r.augCount || 0, createdAt: r.createdAt || Date.now()
             });
           }
         });
@@ -502,16 +504,13 @@
 
       function renderRankings() {
         $("rankMini").innerHTML = rankings.length
-          ? rankings.slice(0, 3).map((r, i) => `
-              <div class="rank-row"><span>#${i + 1} ${r.name}</span><strong>${r.score}</strong></div>
-            `).join("")
+          ? rankings.slice(0, 3).map((r, i) => `<div class="rank-row"><span>#${i + 1} ${r.name}</span><strong>${r.score}</strong></div>`).join("")
           : `<div style="font-size:0.7rem;color:#64748b;">아직 기록이 없습니다.</div>`;
 
         $("rankList").innerHTML = rankings.length
           ? rankings.map((r, i) => `
               <div class="rank-item">
-                <strong>#${i + 1}</strong>
-                <span>${r.name}</span>
+                <strong>#${i + 1}</strong><span>${r.name}</span>
                 <span style="color:#94a3b8;">${r.stage} · 증강 ${r.augCount || 0}</span>
                 <strong style="color:#fbbf24;">${r.score} PTS</strong>
               </div>
@@ -531,41 +530,22 @@
       async function submitScore(nickname) {
         const name = normalizeNick(nickname);
         const safeKey = encodeURIComponent(name.toLowerCase().replace(/[.#$[\]/]/g, "_"));
-        const entry = {
-          id: safeKey,
-          name,
-          stage: `${stage}-${round}`,
-          score: calcScore(),
-          augCount: augments.length,
-          createdAt: Date.now()
-        };
+        const entry = { id: safeKey, name, stage: `${stage}-${round}`, score: calcScore(), augCount: augments.length, createdAt: Date.now() };
         mergeRankings([entry]);
         try {
           const res = await fetch(`${LEADERBOARD_BASE}/${safeKey}.json`, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify(entry)
+            method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(entry)
           });
-          if (!res.ok) {
-            log(`⚠️ <strong>${name}</strong> 로컬 저장 완료 (클라우드 HTTP ${res.status})`);
-            return;
-          }
+          if (!res.ok) { log(`⚠️ <strong>${name}</strong> 로컬 저장 완료 (클라우드 HTTP ${res.status})`); return; }
           log(`🏆 <strong>${name}</strong> 랭킹 등록 완료! (${entry.score} PTS)`);
-        } catch (_) {
-          log(`⚠️ <strong>${name}</strong> 로컬 저장 완료 (오프라인/차단)`);
-        }
+        } catch (_) { log(`⚠️ <strong>${name}</strong> 로컬 저장 완료`); }
       }
 
       function openEndModal(isGameOver) {
-        clearInterval(prepTimer);
-        clearInterval(combatTimer);
-        fighting = false;
-        gameOverPending = true;
+        clearInterval(prepTimer); clearInterval(combatTimer);
+        fighting = false; gameOverPending = true;
         $("endTitle").textContent = isGameOver ? "💀 게임 오버 — 기록 등록" : "🏁 라운드 중간 종료";
-        $("endSummary").innerHTML = `
-          도달 스테이지: <strong>${stage}-${round}</strong> · 남은 체력: <strong>${hp}</strong> · 증강: <strong>${augments.length}개</strong><br/>
-          예상 점수: <strong style="color:#fbbf24;">${calcScore()} PTS</strong>
-        `;
+        $("endSummary").innerHTML = `도달: <strong>${stage}-${round}</strong> · 체력: <strong>${hp}</strong> · 증강: <strong>${augments.length}개</strong><br/>예상 점수: <strong style="color:#fbbf24;">${calcScore()} PTS</strong>`;
         $("nickInput").value = normalizeNick($("roomCode").value);
         $("endModal").classList.add("show");
       }
@@ -581,26 +561,13 @@
         champPool[unit.id] = (champPool[unit.id] || 0) + count;
       }
 
-      function canPlaceAt(unit, boardIdx) {
-        if (!unit) return true;
-        const rule = JOB_POSITION_RULE[unit.job] || "any";
-        if (rule === "front") return boardIdx < 4;
-        if (rule === "back") return boardIdx >= 4;
-        return true;
-      }
-
       function createUnit(base, star = 1) {
-        const m = star === 3 ? 3.2 : star === 2 ? 1.8 : 1;
+        const atkMult = star === 3 ? 3.2 : star === 2 ? 1.8 : 1;
+        const maxHp = calcJobHp(base.hp, base.job, star);
         return {
           uid: Math.random().toString(36).slice(2, 9),
-          ...base,
-          star,
-          maxHp: Math.round(base.hp * m),
-          curHp: Math.round(base.hp * m),
-          curAtk: Math.round(base.atk * m),
-          curMp: 0,
-          shield: 0,
-          stun: 0
+          ...base, star, maxHp, curHp: maxHp,
+          curAtk: Math.round(base.atk * atkMult), curMp: 0, shield: 0, stun: 0
         };
       }
 
@@ -635,13 +602,9 @@
               const picks = groups[key].slice(0, 3);
               const base = CHAMPIONS.find((c) => c.id === picks[0].u.id);
               const newUnit = createUnit(base, picks[0].u.star + 1);
-              picks.forEach((p, idx) => {
-                const targetArr = p.z === "board" ? board : bench;
-                targetArr[p.i] = idx === 0 ? newUnit : null;
-              });
+              picks.forEach((p, idx) => { (p.z === "board" ? board : bench)[p.i] = idx === 0 ? newUnit : null; });
               log(`🌟 <strong>${newUnit.name} ★${newUnit.star}성 합성!</strong>`);
-              combined = true;
-              break;
+              combined = true; break;
             }
           }
         }
@@ -649,23 +612,14 @@
 
       function openAugmentModalIfNeeded() {
         if (round !== 1 || ![1, 2, 3].includes(stage) || augStagesDone.has(stage)) return false;
-        augPicking = true;
-        clearInterval(prepTimer);
+        augPicking = true; clearInterval(prepTimer);
         const ownedIds = new Set(augments.map((a) => a.id));
-        const pool = AUGMENTS.filter((a) => !ownedIds.has(a.id));
-        offeredAugments = pool.sort(() => Math.random() - 0.5).slice(0, 3);
-
+        offeredAugments = AUGMENTS.filter((a) => !ownedIds.has(a.id)).sort(() => Math.random() - 0.5).slice(0, 3);
         $("augTitle").textContent = `✨ 스테이지 ${stage} 증강 선택 (${augments.length + 1}/3)`;
         $("augGrid").innerHTML = offeredAugments.map((a, idx) => `
-          <div class="aug-card" data-idx="${idx}">
-            <div class="aug-emoji">${a.emoji}</div>
-            <div class="aug-name">${a.name}</div>
-            <div class="aug-desc">${a.desc}</div>
-          </div>
+          <div class="aug-card" data-idx="${idx}"><div class="aug-emoji">${a.emoji}</div><div class="aug-name">${a.name}</div><div class="aug-desc">${a.desc}</div></div>
         `).join("");
-        $("augGrid").querySelectorAll(".aug-card").forEach((el) => {
-          el.onclick = () => pickAugment(Number(el.dataset.idx));
-        });
+        $("augGrid").querySelectorAll(".aug-card").forEach((el) => { el.onclick = () => pickAugment(Number(el.dataset.idx)); });
         $("augModal").classList.add("show");
         return true;
       }
@@ -673,29 +627,23 @@
       function pickAugment(idx) {
         const chosen = offeredAugments[idx];
         if (!chosen) return;
-        augments.push(chosen);
-        augStagesDone.add(stage);
-        augPicking = false;
+        augments.push(chosen); augStagesDone.add(stage); augPicking = false;
         $("augModal").classList.remove("show");
-
         if (chosen.id === "interest_storm") gold += 10;
-        if (chosen.id === "shared_vault") {
-          CHAMPIONS.forEach((c) => { champPool[c.id] = (champPool[c.id] || 0) + 5; });
-        }
+        if (chosen.id === "shared_vault") CHAMPIONS.forEach((c) => { champPool[c.id] = (champPool[c.id] || 0) + 5; });
         log(`✨ 증강 선택: <strong>${chosen.emoji} ${chosen.name}</strong>`);
         renderMetaStrip(); renderHud(); renderShop(); startPrepTimer();
       }
 
       function renderMetaStrip() {
-        const strip = $("metaStrip");
         const chips = META_COMPS.map((m, i) => `
           <button type="button" class="meta-chip ${i === selectedMetaIdx ? "active" : ""}" data-idx="${i}">
             <span class="meta-tier">${m.tier}</span><span>${m.name}</span>
           </button>
         `).join("");
         const augBadges = augments.map((a) => `<span class="aug-badge">${a.emoji} ${a.name}</span>`).join("");
-        strip.innerHTML = `<span class="meta-label">META 덱:</span>${chips}${augBadges}`;
-        strip.querySelectorAll(".meta-chip").forEach((btn) => {
+        $("metaStrip").innerHTML = `<span class="meta-label">META 덱:</span>${chips}${augBadges}`;
+        $("metaStrip").querySelectorAll(".meta-chip").forEach((btn) => {
           btn.onclick = () => { selectedMetaIdx = Number(btn.dataset.idx); renderMetaStrip(); renderGuide(); };
         });
       }
@@ -711,9 +659,7 @@
         const counts = getTraitCounts(getBoardUnits());
         const list = Object.entries(ALL_TRAITS)
           .map(([name, info]) => ({ name, count: counts[name] || 0, ...info }))
-          .filter((x) => x.count > 0)
-          .sort((a, b) => b.count - a.count);
-
+          .filter((x) => x.count > 0).sort((a, b) => b.count - a.count);
         $("traitTotal").textContent = list.length;
         $("traitList").innerHTML = list.length
           ? list.map((t) => {
@@ -739,37 +685,25 @@
 
       function renderBoards(myShow = board, enShow = enemyBoard) {
         const eb = $("enemyBoard"); eb.innerHTML = "";
-        for (let r = 0; r < 2; r++) {
-          const row = document.createElement("div");
-          row.className = "hex-row" + (r === 1 ? " offset" : "");
-          for (let c = 0; c < 4; c++) {
-            const idx = r * 4 + c, u = enShow[idx];
-            const cell = document.createElement("div");
-            cell.className = "hex-cell enemy-cell" + (u ? ` cost-${u.cost}` : "") + (u && u.curHp <= 0 ? " dead" : "");
-            if (u) cell.innerHTML = renderUnitInner(u, true);
-            row.appendChild(cell);
-          }
-          eb.appendChild(row);
+        for (let idx = 0; idx < BOARD_CELLS; idx++) {
+          const u = enShow[idx];
+          const cell = document.createElement("div");
+          cell.className = "hex-cell enemy-cell" + (u ? ` cost-${u.cost}` : "") + (u && u.curHp <= 0 ? " dead" : "");
+          if (u) cell.innerHTML = renderUnitInner(u, true);
+          eb.appendChild(cell);
         }
 
         const selUnit = selected ? (selected.zone === "board" ? board[selected.idx] : bench[selected.idx]) : null;
         const mb = $("myBoard"); mb.innerHTML = "";
-        for (let r = 0; r < 2; r++) {
-          const row = document.createElement("div");
-          row.className = "hex-row" + (r === 0 ? " offset" : "");
-          for (let c = 0; c < 4; c++) {
-            const idx = r * 4 + c, u = myShow[idx];
-            const cell = document.createElement("div");
-            const isSel = selected && selected.zone === "board" && selected.idx === idx;
-            let dropCls = "";
-            if (selUnit && !fighting) dropCls = canPlaceAt(selUnit, idx) ? " allowed-drop" : " blocked-drop";
-            cell.className = `hex-cell ${idx < 4 ? "zone-front" : "zone-back"}` +
-              (u ? ` cost-${u.cost}` : "") + (isSel ? " selected" : "") + dropCls + (u && u.curHp <= 0 ? " dead" : "");
-            if (u) cell.innerHTML = renderUnitInner(u, false);
-            cell.onclick = () => onSlotClick("board", idx);
-            row.appendChild(cell);
-          }
-          mb.appendChild(row);
+        for (let idx = 0; idx < BOARD_CELLS; idx++) {
+          const u = myShow[idx];
+          const cell = document.createElement("div");
+          const isSel = selected && selected.zone === "board" && selected.idx === idx;
+          const dropCls = selUnit && !fighting && canPlaceOnBoard(idx) ? " allowed-drop" : "";
+          cell.className = "hex-cell" + (u ? ` cost-${u.cost}` : "") + (isSel ? " selected" : "") + dropCls + (u && u.curHp <= 0 ? " dead" : "");
+          if (u) cell.innerHTML = renderUnitInner(u, false);
+          cell.onclick = () => onSlotClick("board", idx);
+          mb.appendChild(cell);
         }
 
         const br = $("benchRow"); br.innerHTML = "";
@@ -796,21 +730,10 @@
         const srcArr = selected.zone === "board" ? board : bench;
         const srcUnit = srcArr[selected.idx], dstUnit = arr[idx];
 
-        if (zone === "board" && srcUnit && !canPlaceAt(srcUnit, idx)) {
-          const req = JOB_POSITION_RULE[srcUnit.job] === "front" ? "앞줄(상단)" : "뒷줄(하단)";
-          log(`🚫 <strong>${srcUnit.name}(${srcUnit.job})</strong>은 ${req}에만 배치할 수 있어요!`);
-          selected = null; renderBoards(); return;
-        }
-        if (selected.zone === "board" && dstUnit && !canPlaceAt(dstUnit, selected.idx)) {
-          const req = JOB_POSITION_RULE[dstUnit.job] === "front" ? "앞줄(상단)" : "뒷줄(하단)";
-          log(`🚫 교체 불가: <strong>${dstUnit.name}(${dstUnit.job})</strong>은 ${req} 전용입니다.`);
-          selected = null; renderBoards(); return;
-        }
         if (selected.zone === "bench" && zone === "board" && !dstUnit && getBoardUnits().length >= level) {
           log(`⚠️ Lv.${level} 배치 한도(${level}명) 초과!`);
           selected = null; renderBoards(); return;
         }
-
         srcArr[selected.idx] = dstUnit; arr[idx] = srcUnit; selected = null;
         renderHud(); renderTraits(); renderBoards();
       }
@@ -823,22 +746,19 @@
         returnUnitToPool(u);
         const val = u.cost * (u.star === 3 ? 9 : u.star === 2 ? 3 : 1);
         gold += val; arr[selected.idx] = null; selected = null;
-        log(`💰 ${u.name} 판매 (+${val}G, 풀 반환)`);
+        log(`💰 ${u.name} 판매 (+${val}G)`);
         renderHud(); renderTraits(); renderBoards(); renderShop();
       }
 
       function toggleShopLock() {
         shopLocked = !shopLocked;
-        log(shopLocked ? "🔒 상점이 잠겼습니다." : "🔓 상점 잠금이 해제됐습니다.");
+        log(shopLocked ? "🔒 상점 잠금" : "🔓 상점 잠금 해제");
         renderHud();
       }
 
       function rollShop(force = false) {
         if (shopLocked && !force) { renderShop(); return; }
-        shop.forEach((item) => {
-          if (item && !item.bought && champPool[item.id] !== undefined) champPool[item.id] += 1;
-        });
-
+        shop.forEach((item) => { if (item && !item.bought && champPool[item.id] !== undefined) champPool[item.id] += 1; });
         const oddsByLevel = {
           3: { 1: 0.60, 2: 0.25, 3: 0.10, 4: 0.04, 5: 0.01, 7: 0.00 },
           4: { 1: 0.44, 2: 0.28, 3: 0.16, 4: 0.09, 5: 0.03, 7: 0.00 },
@@ -882,9 +802,7 @@
             </div>
           `;
         }).join("");
-        $("shopCards").querySelectorAll(".s-card[data-idx]").forEach((card) => {
-          card.onclick = () => buyChampion(Number(card.dataset.idx));
-        });
+        $("shopCards").querySelectorAll(".s-card[data-idx]").forEach((card) => { card.onclick = () => buyChampion(Number(card.dataset.idx)); });
       }
 
       function buyChampion(idx) {
@@ -894,16 +812,14 @@
         const emptyBench = bench.findIndex((x) => !x);
         const sameCnt = [...board, ...bench].filter((u) => u && u.id === item.id && u.star === 1).length;
         if (emptyBench === -1 && sameCnt < 2) { log("대기석(10칸)이 가득 찼어요!"); return; }
-
         gold -= item.cost; item.bought = true;
         const newU = createUnit(item, 1);
         if (emptyBench !== -1) bench[emptyBench] = newU;
         else {
-          const emptyBoard = board.findIndex((x, i) => !x && canPlaceAt(newU, i));
+          const emptyBoard = board.findIndex((x) => !x);
           if (emptyBoard !== -1 && getBoardUnits().length < level) board[emptyBoard] = newU;
         }
-        checkCombine();
-        renderHud(); renderTraits(); renderBoards(); renderShop();
+        checkCombine(); renderHud(); renderTraits(); renderBoards(); renderShop();
       }
 
       function buyXp() {
@@ -914,8 +830,8 @@
       }
 
       function spawnAiWave() {
-        enemyBoard = Array(8).fill(null);
-        const cnt = Math.min(6, Math.max(1, Math.floor((stage - 1) * 2 + round * 0.8)));
+        enemyBoard = Array(BOARD_CELLS).fill(null);
+        const cnt = Math.min(8, Math.max(1, Math.floor((stage - 1) * 2 + round * 0.9)));
         for (let i = 0; i < cnt; i++) {
           const maxCost = stage >= 4 ? 7 : stage >= 3 ? 5 : stage >= 2 ? 3 : 2;
           const pool = CHAMPIONS.filter((c) => c.cost <= maxCost);
@@ -937,9 +853,7 @@
         const interest = Math.min(cap, Math.floor(gold / 10));
         $("interestText").textContent = `이자 +${interest}G`;
         $("interestCapLabel").textContent = `최대 +${cap}G`;
-        $("interestOrbs").innerHTML = Array.from({ length: cap }, (_, idx) =>
-          `<span class="i-orb ${idx < interest ? "on" : ""}"></span>`
-        ).join("");
+        $("interestOrbs").innerHTML = Array.from({ length: cap }, (_, idx) => `<span class="i-orb ${idx < interest ? "on" : ""}"></span>`).join("");
 
         const lockBtn = $("lockBtn");
         lockBtn.classList.toggle("active", shopLocked);
@@ -947,35 +861,27 @@
         $("shopBar").classList.toggle("locked", shopLocked);
 
         const phase = $("phaseText");
-        if (fighting) {
-          phase.textContent = "전투 중"; phase.className = "stage-phase combat";
-          $("timerHint").textContent = "라운드 진행 중...";
-        } else {
-          phase.textContent = `준비 ${prepLeft}s`;
-          phase.className = "stage-phase" + (prepLeft <= 5 ? " urgent" : "");
-          $("timerHint").textContent = `${prepLeft}초 뒤 자동 전투 시작`;
-        }
+        if (fighting) { phase.textContent = "전투 중"; phase.className = "stage-phase combat"; $("timerHint").textContent = "라운드 진행 중..."; }
+        else { phase.textContent = `준비 ${prepLeft}s`; phase.className = "stage-phase" + (prepLeft <= 5 ? " urgent" : ""); $("timerHint").textContent = `${prepLeft}초 뒤 자동 전투 시작`; }
       }
 
       function startPrepTimer() {
         clearInterval(prepTimer);
         if (augPicking || gameOverPending) return;
-        prepLeft = PREP_SECONDS;
-        renderHud();
+        prepLeft = PREP_SECONDS; renderHud();
         prepTimer = setInterval(() => {
           if (fighting || augPicking || gameOverPending) return;
-          prepLeft -= 1;
-          renderHud();
+          prepLeft -= 1; renderHud();
           if (prepLeft <= 0) { clearInterval(prepTimer); startCombat(); }
         }, 1000);
       }
 
       function applyCombatStartBuffs(boardArr) {
-        const units = boardArr.filter(Boolean);
-        const tc = getTraitCounts(units);
+        const tc = getTraitCounts(boardArr.filter(Boolean));
         return boardArr.map((u, slotIdx) => {
           if (!u) return null;
-          const c = { ...u, curHp: u.maxHp, curMp: 0, curAtk: u.curAtk, shield: 0, stun: 0 };
+          const baseJobHp = calcJobHp(u.hp, u.job, u.star);
+          const c = { ...u, maxHp: baseJobHp, curHp: baseJobHp, curMp: 0, curAtk: u.curAtk, shield: 0, stun: 0 };
           if (tc["전사"] >= 2 && u.traits.includes("전사")) {
             c.maxHp = Math.round(c.maxHp * (tc["전사"] >= 3 ? 1.35 : 1.18)); c.curHp = c.maxHp; c.curAtk = Math.round(c.curAtk * 1.15);
           }
@@ -983,17 +889,14 @@
           let sMult = (tc["마법사"] >= 2 && u.traits.includes("마법사") ? 1.35 : 1) * (tc["주문술사"] >= 2 && u.job === "주문술사" ? 1.35 : 1);
           if (hasAug("arcane_overload")) { sMult *= 1.3; c.curMp = 25; }
           c.skillMult = sMult;
-
           const guardDr = tc["수호자"] >= 2 && u.job === "수호자" ? (tc["수호자"] >= 3 ? 0.3 : 0.18) : 0;
           const mysticDr = tc["신비술사"] >= 2 ? (tc["신비술사"] >= 4 ? 0.28 : 0.15) : 0;
           c.dr = Math.min(0.65, guardDr + mysticDr);
           if (tc["수호자"] >= 2 && u.job === "수호자") c.shield += Math.round(c.maxHp * 0.2);
-
-          if (hasAug("vanguard_line") && slotIdx < 4) {
+          if (hasAug("vanguard_line") && slotIdx < BOARD_COLS) {
             c.maxHp = Math.round(c.maxHp * 1.15); c.curHp = c.maxHp; c.shield += Math.round(c.maxHp * 0.25);
           }
           if (hasAug("hunters_thirst")) c.curAtk = Math.round(c.curAtk * 1.15);
-
           c.mpGain = (tc["정찰대"] >= 2 && u.traits.includes("정찰대") ? 18 : 12) + (tc["결투가"] >= 2 && u.job === "결투가" ? 6 : 0);
           c.lifesteal = (tc["암살자"] >= 2 && u.job === "암살자" ? (tc["암살자"] >= 4 ? 0.4 : 0.22) : 0) + (hasAug("hunters_thirst") ? 0.18 : 0);
           return c;
@@ -1033,17 +936,15 @@
         for (let i = 0; i < bench.length && getBoardUnits().length < level; i++) {
           const u = bench[i];
           if (!u) continue;
-          const emptyBoard = board.findIndex((x, bi) => !x && canPlaceAt(u, bi));
+          const emptyBoard = board.findIndex((x) => !x);
           if (emptyBoard !== -1) { board[emptyBoard] = u; bench[i] = null; }
         }
       }
 
       function startCombat() {
         if (fighting || gameOverPending) return;
-        clearInterval(prepTimer);
-        autoDeployIfEmpty();
+        clearInterval(prepTimer); autoDeployIfEmpty();
         if (!getBoardUnits().length) { finishCombat(false, enemyBoard.filter(Boolean).length); return; }
-
         fighting = true; selected = null;
         $("rerollBtn").disabled = true; $("xpBtn").disabled = true;
         renderHud();
@@ -1057,13 +958,10 @@
           const aliveMy = myView.filter((u) => u && u.curHp > 0);
           const aliveEn = enView.filter((u) => u && u.curHp > 0);
           if (!aliveMy.length || !aliveEn.length) {
-            clearInterval(combatTimer);
-            finishCombat(aliveMy.length > 0, aliveEn.length);
-            return;
+            clearInterval(combatTimer); finishCombat(aliveMy.length > 0, aliveEn.length); return;
           }
           const a = aliveMy[Math.floor(Math.random() * aliveMy.length)];
           const b = aliveEn[Math.floor(Math.random() * aliveEn.length)];
-
           if (a.stun > 0) a.stun -= 1;
           else if (a.curMp >= a.maxMp) castSkill(a, aliveEn);
           else {
@@ -1087,27 +985,23 @@
       function finishCombat(won, survivors) {
         fighting = false;
         $("rerollBtn").disabled = false; $("xpBtn").disabled = false;
-
         const interest = Math.min(maxInterest(), Math.floor(gold / 10));
         if (won) {
           streak = streak >= 0 ? streak + 1 : 1;
           const bonus = 5 + interest + (streak >= 3 ? 2 : 1);
           gold += bonus;
-          log(`🎉 <strong>승리!</strong> 기본+이자(${interest}G)+연승 = +${bonus}G`);
+          log(`🎉 <strong>승리!</strong> +${bonus}G`);
         } else {
           streak = streak <= 0 ? streak - 1 : -1;
           const dmg = Math.max(4, survivors * 6 + stage * 2);
           hp = Math.max(0, hp - dmg);
           const bonus = 5 + interest;
           gold += bonus;
-          log(`💥 패배... 체력 -${dmg} (기본+이자 +${bonus}G)`);
+          log(`💥 패배... 체력 -${dmg} (+${bonus}G)`);
         }
-
         if (hp <= 0) { openEndModal(true); return; }
-
         xp += 2;
         if (level < 8 && xp >= XP_NEED[level]) { xp -= XP_NEED[level]; level += 1; }
-
         round += 1;
         if (round > 4) { round = 1; stage += 1; }
         spawnAiWave(); rollShop(false); renderHud(); renderTraits(); renderBoards();
@@ -1119,28 +1013,24 @@
         stage = 1; round = 1; level = 3; xp = 0; gold = 10; hp = 100; streak = 0;
         fighting = false; shopLocked = false; augPicking = false; gameOverPending = false; selected = null;
         augments = []; offeredAugments = []; augStagesDone = new Set();
-        board = Array(8).fill(null); bench = Array(BENCH_SIZE).fill(null);
+        board = Array(BOARD_CELLS).fill(null); bench = Array(BENCH_SIZE).fill(null);
         $("rerollBtn").disabled = false; $("xpBtn").disabled = false;
         initChampPool();
-        renderMetaStrip(); renderGuide(); spawnAiWave(); rollShop(true);
-        renderHud(); renderTraits(); renderBoards();
+        renderMetaStrip(); renderGuide(); spawnAiWave(); rollShop(true); renderHud(); renderTraits(); renderBoards();
         if (!openAugmentModalIfNeeded()) startPrepTimer();
       }
 
       async function saveDeck() {
         const code = ($("roomCode").value || "").trim().replace(/[^a-zA-Z0-9_-]/g, "");
-        if (!code) { log("방 코드를 영문/숫자로 입력하세요."); return; }
+        if (!code) { log("방 코드를 입력하세요."); return; }
         const units = getBoardUnits();
         if (!units.length) { log("올릴 유닛이 없습니다."); return; }
         try {
           await fetch(`${ROOMS_BASE}/${encodeURIComponent(code)}.json`, {
-            method: "PUT", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ units, updatedAt: Date.now() })
+            method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ units, updatedAt: Date.now() })
           });
-          log(`☁️ 방 코드 <strong>[${code}]</strong>에 현재 덱 업로드 완료!`);
-        } catch (_) {
-          log("⚠️ 방 코드 업로드에 실패했습니다.");
-        }
+          log(`☁️ 방 코드 <strong>[${code}]</strong> 업로드 완료!`);
+        } catch (_) { log("⚠️ 업로드 실패"); }
       }
 
       async function loadDeck() {
@@ -1150,22 +1040,22 @@
           const res = await fetch(`${ROOMS_BASE}/${encodeURIComponent(code)}.json`, { cache: "no-store" });
           const data = await res.json();
           if (!data || !Array.isArray(data.units)) { log(`방 코드 [${code}]에 덱이 없습니다.`); return; }
-          enemyBoard = Array(8).fill(null);
-          data.units.slice(0, 8).forEach((u, i) => { enemyBoard[i] = { ...u, curHp: u.maxHp, curMp: 0, stun: 0 }; });
+          enemyBoard = Array(BOARD_CELLS).fill(null);
+          data.units.slice(0, BOARD_CELLS).forEach((u, i) => {
+            const maxHp = calcJobHp(u.hp, u.job, u.star || 1);
+            enemyBoard[i] = { ...u, maxHp, curHp: maxHp, curMp: 0, stun: 0 };
+          });
           $("enemyName").textContent = `친구 덱 (${code})`;
           renderBoards();
-          log(`🔥 방 코드 <strong>[${code}]</strong> 친구 덱을 불러왔어요!`);
-        } catch (_) {
-          log("⚠️ 친구 덱을 불러오지 못했습니다.");
-        }
+          log(`🔥 방 코드 <strong>[${code}]</strong> 대전 준비 완료!`);
+        } catch (_) { log("⚠️ 불러오기 실패"); }
       }
 
       $("xpBtn").onclick = buyXp;
       $("rerollBtn").onclick = () => {
         if (fighting || augPicking || gameOverPending || gold < 2) return;
         const free = hasAug("golden_ticket") && Math.random() < 0.35;
-        if (!free) gold -= 2;
-        else log("🎟️ <strong>황금 티켓 발동!</strong> 무료 새로고침!");
+        if (!free) gold -= 2; else log("🎟️ <strong>황금 티켓 발동!</strong>");
         rollShop(true); renderHud();
       };
       $("lockBtn").onclick = toggleShopLock;
@@ -1176,11 +1066,7 @@
       $("closeRankBtn").onclick = () => $("rankModal").classList.remove("show");
       $("syncRankBtn").onclick = fetchCloudRankings;
       $("endGameBtn").onclick = () => openEndModal(false);
-      $("submitRankBtn").onclick = async () => {
-        await submitScore($("nickInput").value);
-        $("endModal").classList.remove("show");
-        resetGame();
-      };
+      $("submitRankBtn").onclick = async () => { await submitScore($("nickInput").value); $("endModal").classList.remove("show"); resetGame(); };
       $("restartOnlyBtn").onclick = () => { $("endModal").classList.remove("show"); resetGame(); };
 
       document.addEventListener("keydown", (e) => {
