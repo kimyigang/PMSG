@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<title>PMSG | 냥코 라인 디펜스</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    min-height: 100dvh;
+    background: #070b14;
+    color: #f8fafc;
+    font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", sans-serif;
+    touch-action: manipulation;
+  }
+
+  .wrap {
+    max-width: 1020px;
+    margin: 0 auto;
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    background: #0f172a;
+    border: 1px solid #26354d;
+    border-radius: 12px;
+    padding: 8px 12px;
+  }
+  .top-left, .top-right { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .btn-top {
+    text-decoration: none;
+    color: #cbd5e1;
+    background: #1e293b;
+    border: 1px solid #334155;
+    padding: 6px 10px;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .btn-top.rank { border-color: #eab308; color: #fde68a; background: rgba(161, 98, 7, 0.2); }
+  .btn-top.save { border-color: #38bdf8; color: #bae6fd; background: rgba(2, 132, 199, 0.22); }
+  .btn-top.end { border-color: #ef4444; color: #fecaca; background: rgba(127, 29, 29, 0.35); }
+  .stage-badge { font-size: 0.9rem; font-weight: 900; color: #38bdf8; }
+  .gold-badge { font-size: 0.92rem; font-weight: 900; color: #facc15; font-variant-numeric: tabular-nums; }
+  .can-badge { font-size: 0.84rem; font-weight: 900; color: #f472b6; font-variant-numeric: tabular-nums; }
+
+  .home-card {
+    background: #0f172a;
+    border: 1.5px solid #26354d;
+    border-radius: 16px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .home-hero {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .home-hero h1 { font-size: 1.35rem; font-weight: 900; color: #f8fafc; }
+  .home-hero p { font-size: 0.84rem; color: #94a3b8; margin-top: 4px; }
+  .save-status { font-size: 0.76rem; color: #34d399; font-weight: 800; }
+
+  .country-grid {
+    display: grid;
+    grid-template-columns: repeat(6, 1fr);
+    gap: 8px;
+  }
+  @media (max-width: 780px) { .country-grid { grid-template-columns: repeat(3, 1fr); } }
+  .country-btn {
+    background: #111827;
+    border: 1.5px solid #334155;
+    border-radius: 12px;
+    padding: 10px 8px;
+    color: #f8fafc;
+    cursor: pointer;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    font-weight: 800;
+    font-size: 0.8rem;
+  }
+  .country-btn.selected { border-color: #38bdf8; background: rgba(56, 189, 248, 0.14); }
+  .country-btn.cleared::after { content: "CLEARED"; font-size: 0.62rem; color: #34d399; }
+
+  .home-actions {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr;
+    gap: 10px;
+  }
+  @media (max-width: 640px) { .home-actions { grid-template-columns: 1fr; } }
+  .btn-primary {
+    padding: 12px 14px;
+    border: none;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #38bdf8, #3b82f6);
+    color: #041020;
+    font-size: 0.96rem;
+    font-weight: 900;
+    cursor: pointer;
+  }
+  .btn-secondary {
+    padding: 12px 14px;
+    border-radius: 12px;
+    border: 1px solid #475569;
+    background: #1e293b;
+    color: #f8fafc;
+    font-size: 0.9rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+
+  .shop-grid {
+    display: grid;
+    grid-template-columns: repeat(5, 1fr);
+    gap: 8px;
+  }
+  @media (max-width: 780px) { .shop-grid { grid-template-columns: repeat(2, 1fr); } }
+  .shop-unit {
+    background: #0b1220;
+    border: 1.5px solid #334155;
+    border-radius: 12px;
+    padding: 10px;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .shop-unit-top { display: flex; justify-content: space-between; align-items: center; font-weight: 900; font-size: 0.86rem; }
+  .shop-unit-desc { font-size: 0.72rem; color: #94a3b8; line-height: 1.35; }
+  .shop-unit-btn {
+    padding: 7px;
+    border: none;
+    border-radius: 8px;
+    background: #f59e0b;
+    color: #111827;
+    font-weight: 900;
+    font-size: 0.78rem;
+    cursor: pointer;
+  }
+  .shop-unit-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  .battle-box {
+    position: relative;
+    background: #0b1220;
+    border: 2px solid #334155;
+    border-radius: 14px;
+    overflow: hidden;
+    box-shadow: 0 12px 30px rgba(0, 0, 0, 0.55);
+  }
+  #gameCanvas {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 960 / 360;
+  }
+
+  .hud-strip { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  @media (max-width: 640px) { .hud-strip { grid-template-columns: 1fr; } }
+  .action-card {
+    background: #0f172a;
+    border: 1.5px solid #334155;
+    border-radius: 12px;
+    padding: 8px 10px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    cursor: pointer;
+  }
+  .action-card.ready { border-color: #facc15; }
+  .action-card.cannon-ready { border-color: #38bdf8; box-shadow: 0 0 14px rgba(56, 189, 248, 0.35); }
+  .action-info { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+  .action-title { font-size: 0.84rem; font-weight: 900; }
+  .action-sub { font-size: 0.72rem; color: #94a3b8; font-weight: 700; }
+  .action-cost {
+    font-size: 0.84rem;
+    font-weight: 900;
+    color: #facc15;
+    background: rgba(250, 204, 21, 0.12);
+    border: 1px solid rgba(250, 204, 21, 0.35);
+    padding: 4px 8px;
+    border-radius: 8px;
+    white-space: nowrap;
+  }
+  .cannon-bar-wrap { width: 100%; height: 6px; background: #1e293b; border-radius: 99px; overflow: hidden; margin-top: 4px; }
+  .cannon-bar { height: 100%; width: 0%; background: linear-gradient(90deg, #38bdf8, #a855f7); transition: width 0.12s; }
+
+  .deck { display: grid; grid-template-columns: repeat(5, 1fr); gap: 7px; }
+  @media (max-width: 600px) { .deck { gap: 5px; } }
+  .unit-btn {
+    position: relative;
+    overflow: hidden;
+    background: #0f172a;
+    border: 2px solid #334155;
+    border-radius: 12px;
+    padding: 8px 4px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    cursor: pointer;
+    color: #f8fafc;
+  }
+  .unit-btn.can-buy { border-color: #34d399; }
+  .unit-btn.cant-buy { opacity: 0.55; }
+  .unit-emoji { font-size: 1.5rem; line-height: 1.1; }
+  .unit-name { font-size: 0.76rem; font-weight: 900; }
+  .unit-cost { font-size: 0.72rem; font-weight: 800; color: #facc15; }
+  .cd-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(2, 6, 23, 0.72);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.85rem;
+    font-weight: 900;
+    color: #93c5fd;
+    pointer-events: none;
+  }
+
+  .save-bar {
+    background: #0f172a;
+    border: 1px solid #26354d;
+    border-radius: 12px;
+    padding: 8px 10px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+  }
+  .save-bar input {
+    flex: 1;
+    min-width: 160px;
+    padding: 7px 10px;
+    border-radius: 8px;
+    border: 1px solid #334155;
+    background: #070b14;
+    color: #f8fafc;
+    font-size: 0.84rem;
+  }
+  .save-bar input::placeholder,
+  .modal-input::placeholder { color: #64748b; opacity: 1; }
+  .btn-sm {
+    padding: 7px 11px;
+    border: none;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    font-weight: 800;
+    cursor: pointer;
+  }
+  .btn-cloud-save { background: #0284c7; color: #fff; }
+  .btn-cloud-load { background: #7c3aed; color: #fff; }
+  .btn-reset { background: #7f1d1d; color: #fecaca; }
+
+  .modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(4, 7, 15, 0.84);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    padding: 14px;
+    z-index: 50;
+  }
+  .modal.show { display: flex; }
+  .modal-box {
+    width: 100%;
+    max-width: 480px;
+    background: #111625;
+    border: 1.5px solid #fbbf24;
+    border-radius: 14px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .modal-title { text-align: center; font-size: 1.06rem; font-weight: 900; color: #fde68a; }
+  .modal-input {
+    width: 100%;
+    padding: 9px 11px;
+    border-radius: 8px;
+    border: 1px solid #475569;
+    background: #090d16;
+    color: #fff;
+    font-size: 0.88rem;
+  }
+  .modal-actions { display: flex; gap: 8px; justify-content: flex-end; }
+  .rank-list {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    max-height: 280px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+  .rank-item {
+    display: grid;
+    grid-template-columns: 44px 1fr auto auto;
+    gap: 8px;
+    align-items: center;
+    background: #0b0f1a;
+    border: 1px solid #26304a;
+    border-radius: 8px;
+    padding: 8px 10px;
+    font-size: 0.8rem;
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="topbar">
+    <div class="top-left">
+      <a href="index.html" class="btn-top">← PMSG 홈</a>
+      <button type="button" class="btn-top" id="goHomeBtn">🏠 게임 홈</button>
+      <button type="button" class="btn-top rank" id="openRankBtn">🏆 랭킹</button>
+      <button type="button" class="btn-top save" id="quickSaveBtn">💾 저장</button>
+      <button type="button" class="btn-top end" id="endBattleBtn" style="display:none;">🏁 퇴각/등록</button>
+    </div>
+    <div class="top-right">
+      <span class="stage-badge" id="countryLabel">🇰🇷 한국</span>
+      <span class="can-badge">🥫 <span id="cansText">300</span></span>
+      <span class="gold-badge" id="walletBadge" style="display:none;">💰 0 / 0G (Lv.1)</span>
+    </div>
+  </div>
+
+  <section class="home-card" id="homeScreen">
+    <div class="home-hero">
+      <div>
+        <h1>🐱 PMSG 냥코 라인 디펜스</h1>
+        <p>왼쪽 <strong>적군 성</strong>을 부수고 오른쪽 <strong>아군 성</strong>을 지키세요. 냥포는 지정된 선까지만 발사됩니다.</p>
+      </div>
+      <div class="save-status" id="saveStatusText">자동 저장 활성</div>
+    </div>
+
+    <div class="country-grid" id="countryGrid"></div>
+
+    <div class="home-actions">
+      <button type="button" class="btn-primary" id="startBattleBtn">⚔️ 전투개시</button>
+      <button type="button" class="btn-secondary" id="toggleShopBtn">🛒 캐릭터 상점</button>
+      <button type="button" class="btn-secondary" id="openEndRankBtn">🏆 랭킹 등록</button>
+    </div>
+
+    <div id="charShopSection" style="display:none; flex-direction:column; gap:8px;">
+      <div style="font-size:0.86rem; font-weight:900; color:#fde68a;">🛒 캐릭터 상점 (통조림으로 레벨업 · Lv.1 해금)</div>
+      <div class="shop-grid" id="charShopGrid"></div>
+    </div>
+  </section>
+
+  <section id="battleScreen" style="display:none; flex-direction:column; gap:8px;">
+    <div class="battle-box">
+      <canvas id="gameCanvas" width="960" height="360"></canvas>
+    </div>
+
+    <div class="hud-strip">
+      <div class="action-card" id="walletUpgradeCard">
+        <div class="action-info">
+          <div class="action-title" id="walletTitle">💼 지갑 레벨업 (Lv.1)</div>
+          <div class="action-sub" id="walletSub">최대 골드 · 생산 속도 증가</div>
+        </div>
+        <div class="action-cost" id="walletCost">75G</div>
+      </div>
+
+      <div class="action-card" id="cannonCard">
+        <div class="action-info">
+          <div class="action-title">⚡ 냥포 (지정 선까지 발사)</div>
+          <div class="cannon-bar-wrap"><div class="cannon-bar" id="cannonBar"></div></div>
+        </div>
+        <div class="action-cost" id="cannonStatus">충전 중</div>
+      </div>
+    </div>
+
+    <div class="deck" id="deckBar"></div>
+  </section>
+
+  <div class="save-bar">
+    <input type="text" id="saveKeyInput" maxlength="16" placeholder="닉네임을 입력하세요" />
+    <button type="button" class="btn-sm btn-cloud-save" id="cloudSaveBtn">☁️ 클라우드 저장</button>
+    <button type="button" class="btn-sm btn-cloud-load" id="cloudLoadBtn">📥 클라우드 불러오기</button>
+    <button type="button" class="btn-sm btn-reset" id="resetSaveBtn">🗑️ 저장 초기화</button>
+  </div>
+</div>
+
+<div class="modal" id="rankModal">
+  <div class="modal-box">
+    <div class="modal-title">🏆 냥코 디펜스 랭킹</div>
+    <div id="rankStatus" style="font-size:0.75rem; text-align:center; color:#93c5fd;">대기 중</div>
+    <div class="rank-list" id="rankList"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn-sm btn-cloud-save" id="syncRankBtn">새로고침</button>
+      <button type="button" class="btn-sm btn-reset" id="closeRankBtn">닫기</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="endModal">
+  <div class="modal-box">
+    <div class="modal-title" id="endTitle">🏁 전투 결과</div>
+    <div id="endSummary" style="font-size:0.86rem; color:#cbd5e1; line-height:1.6;"></div>
+    <input type="text" class="modal-input" id="nickInput" maxlength="14" placeholder="닉네임을 입력하세요" />
+    <div class="modal-actions">
+      <button type="button" class="btn-sm btn-cloud-save" id="submitRankBtn">랭킹 등록</button>
+      <button type="button" class="btn-sm btn-reset" id="closeEndBtn">홈으로</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(() => {
+  const DB_URL = "https://pmsg-leaderboard-default-rtdb.firebaseio.com";
+  const SAVE_STORAGE_KEY = "pmsg_cat_defense_save_v1";
+  const RANK_STORAGE_KEY = "pmsg_cat_defense_rank_v1";
+  const RANK_TIMEOUT_MS = 6000;
+
+  const CANVAS_W = 960;
+  const CANVAS_H = 360;
+  const GROUND_Y = 278;
+  const ENEMY_CASTLE_X = 88;
+  const PLAYER_CASTLE_X = 872;
+  const CANNON_STOP_X = 520;
+
+  const COUNTRIES = [
+    { id: "kr", flag: "🇰🇷", name: "한국", castleHp: 1000, enemyHp: 1.0, enemyAtk: 1.0, reward: 120, score: 200 },
+    { id: "jp", flag: "🇯🇵", name: "일본", castleHp: 1200, enemyHp: 1.25, enemyAtk: 1.2, reward: 160, score: 350 },
+    { id: "cn", flag: "🇨🇳", name: "중국", castleHp: 1400, enemyHp: 1.5, enemyAtk: 1.35, reward: 220, score: 550 },
+    { id: "mn", flag: "🇲🇳", name: "몽골", castleHp: 1600, enemyHp: 1.8, enemyAtk: 1.55, reward: 280, score: 800 },
+    { id: "us", flag: "🇺🇸", name: "미국", castleHp: 1900, enemyHp: 2.2, enemyAtk: 1.8, reward: 360, score: 1150 },
+    { id: "moon", flag: "🌕", name: "달", castleHp: 2400, enemyHp: 2.8, enemyAtk: 2.2, reward: 500, score: 1600 }
+  ];
+
+  const UNIT_DEFS = [
+    { id: "basic",  name: "기본냥", emoji: "🐱", cost: 50,  cd: 2.0, hp: 180, atk: 24,  speed: 62, range: 26,  upgradeCost: 60 },
+    { id: "tank",   name: "고무냥", emoji: "🛡️", cost: 100, cd: 4.5, hp: 520, atk: 14,  speed: 44, range: 28,  upgradeCost: 80 },
+    { id: "archer", name: "궁수냥", emoji: "🏹", cost: 140, cd: 3.4, hp: 150, atk: 54,  speed: 56, range: 140, upgradeCost: 90 },
+    { id: "rush",   name: "돌격냥", emoji: "⚡", cost: 200, cd: 5.5, hp: 310, atk: 78,  speed: 96, range: 30,  upgradeCost: 110 },
+    { id: "titan",  name: "거신냥", emoji: "🦁", cost: 360, cd: 9.0, hp: 980, atk: 145, speed: 38, range: 46,  upgradeCost: 150 }
+  ];
+
+  const ENEMY_DEFS = [
+    { name: "꼬마적", emoji: "👾", hp: 150, atk: 20, speed: 54, range: 26, reward: 22 },
+    { name: "방패적", emoji: "🤖", hp: 460, atk: 16, speed: 40, range: 28, reward: 38 },
+    { name: "사격적", emoji: "🎯", hp: 140, atk: 46, speed: 50, range: 135, reward: 34 },
+    { name: "보스적", emoji: "👹", hp: 1200, atk: 95, speed: 34, range: 44, reward: 120 }
+  ];
+
+  const $ = (id) => document.getElementById(id);
+  const canvas = $("gameCanvas");
+  const ctx = canvas.getContext("2d");
+
+  function normalizeNick(raw) {
+    return (raw || "").trim().replace(/\s+/g, " ").slice(0, 14);
+  }
+  function nickKey(name) {
+    return normalizeNick(name).toLowerCase().replace(/[^a-z0-9가-힣_-]/g, "");
+  }
+  function setRankStatus(text, isError = false) {
+    const el = $("rankStatus");
+    if (!el) return;
+    el.textContent = text;
+    el.style.color = isError ? "#fca5a5" : "#93c5fd";
+  }
+  async function fetchWithTimeout(url, options = {}, timeoutMs = RANK_TIMEOUT_MS) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      return await fetch(url, { ...options, signal: controller.signal });
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  let saveData = {
+    cans: 300,
+    totalScore: 0,
+    selectedCountry: "kr",
+    clearedCountries: [],
+    unitLevels: { basic: 1, tank: 1, archer: 1, rush: 1, titan: 1 },
+    nickname: ""
+  };
+
+  let rankings = [];
+  let inBattle = false;
+  let walletLv = 1;
+  let walletGold = 0;
+  let cannonCharge = 0;
+  let cannonBeamTimer = 0;
+  let enemyHp = 1000, enemyMaxHp = 1000;
+  let playerHp = 1000, playerMaxHp = 1000;
+  let allies = [], enemies = [], floatingTexts = [];
+  let cooldowns = { basic: 0, tank: 0, archer: 0, rush: 0, titan: 0 };
+  let enemySpawnTimer = 1.2;
+  let lastFrameTime = 0;
+  let lastResultText = "";
+
+  function loadLocalSave() {
+    try {
+      const raw = localStorage.getItem(SAVE_STORAGE_KEY);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        saveData = {
+          ...saveData,
+          ...parsed,
+          unitLevels: { ...saveData.unitLevels, ...(parsed.unitLevels || {}) },
+          clearedCountries: Array.isArray(parsed.clearedCountries) ? parsed.clearedCountries : []
+        };
+      }
+    } catch (_) {}
+    try {
+      const rRaw = localStorage.getItem(RANK_STORAGE_KEY);
+      if (rRaw) rankings = JSON.parse(rRaw) || [];
+    } catch (_) {}
+  }
+
+  function persistLocalSave(note = "자동 저장 완료") {
+    try {
+      localStorage.setItem(SAVE_STORAGE_KEY, JSON.stringify(saveData));
+      $("saveStatusText").textContent = note;
+    } catch (_) {}
+  }
+
+  function mergeRankings(list) {
+    const byKey = new Map();
+    [...rankings, ...(Array.isArray(list) ? list : [])].forEach((r) => {
+      if (!r || typeof r.score !== "number" || !Number.isFinite(r.score)) return;
+      const nick = normalizeNick(r.name);
+      const key = nickKey(nick);
+      if (!key) return;
+      const prev = byKey.get(key);
+      const entry = {
+        id: encodeURIComponent(key),
+        name: nick,
+        country: String(r.country || "한국"),
+        score: Math.floor(r.score),
+        createdAt: Number(r.createdAt) || Date.now()
+      };
+      if (!prev || entry.score > prev.score || (entry.score === prev.score && entry.createdAt > prev.createdAt)) {
+        byKey.set(key, entry);
+      }
+    });
+    rankings = Array.from(byKey.values()).sort((a, b) => b.score - a.score || b.createdAt - a.createdAt).slice(0, 20);
+    try { localStorage.setItem(RANK_STORAGE_KEY, JSON.stringify(rankings)); } catch (_) {}
+    renderRankings();
+  }
+
+  function renderRankings() {
+    $("rankList").innerHTML = rankings.length
+      ? rankings.map((r, i) => `
+          <div class="rank-item">
+            <strong>#${i + 1}</strong>
+            <span>${r.name}</span>
+            <span style="color:#94a3b8;">${r.country}</span>
+            <strong style="color:#facc15;">${r.score.toLocaleString()}</strong>
+          </div>
+        `).join("")
+      : `<div style="text-align:center; color:#94a3b8; padding:12px;">등록된 기록이 없습니다.</div>`;
+  }
+
+  async function fetchCloudRankings() {
+    setRankStatus("클라우드 랭킹 불러오는 중...");
+    try {
+      const res = await fetchWithTimeout(`${DB_URL}/cat_defense_ranking.json`, { cache: "no-store" });
+      if (!res.ok) {
+        setRankStatus(`클라우드 응답 오류 (HTTP ${res.status}) · 로컬 표시 중`, true);
+        return false;
+      }
+      const data = await res.json();
+      if (!data || typeof data !== "object") {
+        setRankStatus("등록된 클라우드 랭킹이 없습니다.");
+        renderRankings();
+        return true;
+      }
+      const rows = Array.isArray(data) ? data : Object.values(data);
+      mergeRankings(rows);
+      setRankStatus(`동기화 완료 (${rankings.length}명)`);
+      return true;
+    } catch (err) {
+      const msg = err && err.name === "AbortError"
+        ? "요청 시간 초과 · 로컬 기록 표시 중"
+        : "네트워크/차단 · 로컬 기록 표시 중";
+      setRankStatus(msg, true);
+      return false;
+    }
+  }
+
+  async function submitRanking(rawNick) {
+    const nick = normalizeNick(rawNick);
+    const key = nickKey(nick);
+    if (!key) return false;
+    saveData.nickname = nick;
+    persistLocalSave("닉네임 저장됨");
+    const country = COUNTRIES.find((c) => c.id === saveData.selectedCountry) || COUNTRIES[0];
+    const safeKey = encodeURIComponent(key);
+    const entry = {
+      id: safeKey,
+      name: nick,
+      country: country.name,
+      score: Math.max(saveData.totalScore, country.score),
+      createdAt: Date.now()
+    };
+    mergeRankings([entry]);
+    try {
+      const res = await fetchWithTimeout(`${DB_URL}/cat_defense_ranking/${safeKey}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(entry)
+      });
+      if (res.ok) await fetchCloudRankings();
+    } catch (_) {}
+    return true;
+  }
+
+  async function cloudSave() {
+    const nick = normalizeNick($("saveKeyInput").value || saveData.nickname);
+    const key = nickKey(nick);
+    if (!key) { alert("저장할 닉네임을 입력하세요."); return; }
+    saveData.nickname = nick;
+    persistLocalSave("로컬 저장 완료");
+    try {
+      await fetchWithTimeout(`${DB_URL}/cat_defense_saves/${encodeURIComponent(key)}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ...saveData, updatedAt: Date.now() })
+      });
+      $("saveStatusText").textContent = `클라우드 저장 완료 (${nick})`;
+    } catch (_) {
+      $("saveStatusText").textContent = "클라우드 저장 실패 (로컬 유지)";
+    }
+  }
+
+  async function cloudLoad() {
+    const nick = normalizeNick($("saveKeyInput").value || saveData.nickname);
+    const key = nickKey(nick);
+    if (!key) { alert("불러올 닉네임을 입력하세요."); return; }
+    try {
+      const res = await fetchWithTimeout(`${DB_URL}/cat_defense_saves/${encodeURIComponent(key)}.json`, { cache: "no-store" });
+      const data = await res.json();
+      if (!data) { alert("저장된 데이터가 없습니다."); return; }
+      saveData = {
+        ...saveData,
+        ...data,
+        unitLevels: { ...saveData.unitLevels, ...(data.unitLevels || {}) },
+        clearedCountries: Array.isArray(data.clearedCountries) ? data.clearedCountries : []
+      };
+      persistLocalSave(`클라우드 불러오기 완료 (${nick})`);
+      renderHome();
+    } catch (_) {
+      alert("불러오기에 실패했습니다.");
+    }
+  }
+
+  function resetSave() {
+    if (!confirm("저장된 통조림·레벨·클리어 기록을 초기화할까요?")) return;
+    localStorage.removeItem(SAVE_STORAGE_KEY);
+    saveData = {
+      cans: 300,
+      totalScore: 0,
+      selectedCountry: "kr",
+      clearedCountries: [],
+      unitLevels: { basic: 1, tank: 1, archer: 1, rush: 1, titan: 1 },
+      nickname: ""
+    };
+    persistLocalSave("초기화 완료");
+    renderHome();
+  }
+
+  function walletMaxGold() { return 260 + (walletLv - 1) * 140; }
+  function walletGainPerSec() { return 28 + (walletLv - 1) * 11; }
+  function walletUpgradeCost() { return walletLv >= 8 ? 9999 : 75 + (walletLv - 1) * 65; }
+
+  function renderHome() {
+    const c = COUNTRIES.find((x) => x.id === saveData.selectedCountry) || COUNTRIES[0];
+    $("countryLabel").textContent = `${c.flag} ${c.name}`;
+    $("cansText").textContent = saveData.cans.toLocaleString();
+    $("saveKeyInput").value = saveData.nickname || "";
+
+    $("countryGrid").innerHTML = COUNTRIES.map((item) => {
+      const sel = item.id === saveData.selectedCountry ? "selected" : "";
+      const clr = saveData.clearedCountries.includes(item.id) ? "cleared" : "";
+      return `<button type="button" class="country-btn ${sel} ${clr}" data-id="${item.id}">
+        <span style="font-size:1.3rem;">${item.flag}</span>
+        <span>${item.name}</span>
+      </button>`;
+    }).join("");
+    $("countryGrid").querySelectorAll(".country-btn").forEach((btn) => {
+      btn.onclick = () => {
+        saveData.selectedCountry = btn.dataset.id;
+        persistLocalSave("국가 선택 저장됨");
+        renderHome();
+      };
+    });
+
+    $("charShopGrid").innerHTML = UNIT_DEFS.map((u) => {
+      const lv = saveData.unitLevels[u.id] || 1;
+      const cost = u.upgradeCost * lv;
+      return `<div class="shop-unit">
+        <div class="shop-unit-top"><span>${u.emoji} ${u.name}</span><span style="color:#38bdf8;">Lv.${lv}</span></div>
+        <div class="shop-unit-desc">체력 ${Math.round(u.hp * (1 + (lv - 1) * 0.22))} · 공격 ${Math.round(u.atk * (1 + (lv - 1) * 0.2))}</div>
+        <button type="button" class="shop-unit-btn" data-id="${u.id}" ${saveData.cans < cost ? "disabled" : ""}>강화 (${cost}🥫)</button>
+      </div>`;
+    }).join("");
+    $("charShopGrid").querySelectorAll(".shop-unit-btn").forEach((btn) => {
+      btn.onclick = () => {
+        const u = UNIT_DEFS.find((x) => x.id === btn.dataset.id);
+        const lv = saveData.unitLevels[u.id] || 1;
+        const cost = u.upgradeCost * lv;
+        if (saveData.cans < cost) return;
+        saveData.cans -= cost;
+        saveData.unitLevels[u.id] = lv + 1;
+        persistLocalSave(`${u.name} Lv.${lv + 1} 저장됨`);
+        renderHome();
+      };
+    });
+  }
+
+  function renderDeck() {
+    $("deckBar").innerHTML = UNIT_DEFS.map((u) => {
+      const canBuy = walletGold >= u.cost && cooldowns[u.id] <= 0;
+      const cdText = cooldowns[u.id] > 0 ? `<div class="cd-overlay">${cooldowns[u.id].toFixed(1)}s</div>` : "";
+      return `<button type="button" class="unit-btn ${canBuy ? "can-buy" : "cant-buy"}" data-id="${u.id}">
+        ${cdText}
+        <span class="unit-emoji">${u.emoji}</span>
+        <span class="unit-name">${u.name}</span>
+        <span class="unit-cost">${u.cost}G</span>
+      </button>`;
+    }).join("");
+    $("deckBar").querySelectorAll(".unit-btn").forEach((btn) => {
+      btn.onclick = () => spawnAlly(btn.dataset.id);
+    });
+  }
+
+  function spawnAlly(id) {
+    const def = UNIT_DEFS.find((x) => x.id === id);
+    if (!def || walletGold < def.cost || cooldowns[id] > 0) return;
+    walletGold -= def.cost;
+    cooldowns[id] = def.cd;
+    const lv = saveData.unitLevels[id] || 1;
+    const mult = 1 + (lv - 1) * 0.22;
+    allies.push({
+      ...def,
+      x: PLAYER_CASTLE_X - 28,
+      dir: -1,
+      hp: Math.round(def.hp * mult),
+      maxHp: Math.round(def.hp * mult),
+      atk: Math.round(def.atk * mult),
+      atkCd: 0
+    });
+    renderDeck();
+  }
+
+  function spawnEnemy() {
+    const c = COUNTRIES.find((x) => x.id === saveData.selectedCountry) || COUNTRIES[0];
+    const roll = Math.random();
+    const def = roll > 0.9 ? ENEMY_DEFS[3] : roll > 0.68 ? ENEMY_DEFS[2] : roll > 0.44 ? ENEMY_DEFS[1] : ENEMY_DEFS[0];
+    enemies.push({
+      ...def,
+      x: ENEMY_CASTLE_X + 28,
+      dir: 1,
+      hp: Math.round(def.hp * c.enemyHp),
+      maxHp: Math.round(def.hp * c.enemyHp),
+      atk: Math.round(def.atk * c.enemyAtk),
+      atkCd: 0
+    });
+  }
+
+  function startBattle() {
+    const c = COUNTRIES.find((x) => x.id === saveData.selectedCountry) || COUNTRIES[0];
+    inBattle = true;
+    walletLv = 1;
+    walletGold = 80;
+    cannonCharge = 0;
+    cannonBeamTimer = 0;
+    enemyMaxHp = c.castleHp;
+    enemyHp = c.castleHp;
+    playerMaxHp = 1000;
+    playerHp = 1000;
+    allies = [];
+    enemies = [];
+    floatingTexts = [];
+    cooldowns = { basic: 0, tank: 0, archer: 0, rush: 0, titan: 0 };
+    enemySpawnTimer = 1.0;
+    $("homeScreen").style.display = "none";
+    $("battleScreen").style.display = "flex";
+    $("walletBadge").style.display = "inline";
+    $("endBattleBtn").style.display = "inline-block";
+    renderDeck();
+    lastFrameTime = performance.now();
+    requestAnimationFrame(loop);
+  }
+
+  function showHome() {
+    inBattle = false;
+    $("battleScreen").style.display = "none";
+    $("homeScreen").style.display = "flex";
+    $("walletBadge").style.display = "none";
+    $("endBattleBtn").style.display = "none";
+    renderHome();
+  }
+
+  function fireCannon() {
+    if (!inBattle || cannonCharge < 100) return;
+    cannonCharge = 0;
+    cannonBeamTimer = 0.65;
+    enemies.forEach((e) => {
+      if (e.x >= CANNON_STOP_X) {
+        e.hp -= 240;
+        e.x = Math.min(PLAYER_CASTLE_X - 30, e.x + 85);
+      }
+    });
+    enemies = enemies.filter((e) => e.hp > 0);
+    floatingTexts.push({ x: CANNON_STOP_X + 60, y: GROUND_Y - 75, text: "냥포 -240!", color: "#38bdf8", life: 1.0 });
+  }
+
+  function finishBattle(won) {
+    inBattle = false;
+    const c = COUNTRIES.find((x) => x.id === saveData.selectedCountry) || COUNTRIES[0];
+    if (won) {
+      saveData.cans += c.reward;
+      saveData.totalScore += c.score;
+      if (!saveData.clearedCountries.includes(c.id)) saveData.clearedCountries.push(c.id);
+      lastResultText = `🎉 <strong>${c.name} 정복 성공!</strong> 통조림 +${c.reward} · 누적 점수 ${saveData.totalScore.toLocaleString()}`;
+    } else {
+      const partial = Math.round(c.reward * 0.25);
+      saveData.cans += partial;
+      lastResultText = `💥 <strong>아군 성 함락!</strong> 위로 통조림 +${partial} · 누적 점수 ${saveData.totalScore.toLocaleString()}`;
+    }
+    persistLocalSave("전투 결과 자동 저장됨");
+    $("endTitle").textContent = won ? "🎉 승리 — 랭킹 등록" : "🏁 패배 — 랭킹 등록";
+    $("endSummary").innerHTML = lastResultText;
+    $("nickInput").value = saveData.nickname || "";
+    $("endModal").classList.add("show");
+  }
+
+  function update(dt) {
+    walletGold = Math.min(walletMaxGold(), walletGold + walletGainPerSec() * dt);
+    cannonCharge = Math.min(100, cannonCharge + 6.5 * dt);
+    if (cannonBeamTimer > 0) cannonBeamTimer = Math.max(0, cannonBeamTimer - dt);
+
+    Object.keys(cooldowns).forEach((k) => {
+      if (cooldowns[k] > 0) cooldowns[k] = Math.max(0, cooldowns[k] - dt);
+    });
+
+    enemySpawnTimer -= dt;
+    if (enemySpawnTimer <= 0) {
+      spawnEnemy();
+      enemySpawnTimer = Math.max(1.4, 3.2 - (COUNTRIES.findIndex((x) => x.id === saveData.selectedCountry) * 0.25));
+    }
+
+    allies.forEach((a) => {
+      a.atkCd = Math.max(0, a.atkCd - dt);
+      const target = enemies.find((e) => e.x <= a.x && a.x - e.x <= a.range);
+      if (target) {
+        if (a.atkCd <= 0) { target.hp -= a.atk; a.atkCd = 1.0; }
+      } else if (a.x - ENEMY_CASTLE_X <= a.range) {
+        if (a.atkCd <= 0) { enemyHp -= a.atk; a.atkCd = 1.0; }
+      } else {
+        a.x -= a.speed * dt;
+      }
+    });
+
+    enemies.forEach((e) => {
+      e.atkCd = Math.max(0, e.atkCd - dt);
+      const target = allies.find((a) => a.x >= e.x && e.x - a.x <= e.range);
+      if (target) {
+        if (e.atkCd <= 0) { target.hp -= e.atk; e.atkCd = 1.1; }
+      } else if (PLAYER_CASTLE_X - e.x <= e.range) {
+        if (e.atkCd <= 0) { playerHp -= e.atk; e.atkCd = 1.1; }
+      } else {
+        e.x += e.speed * dt;
+      }
+    });
+
+    enemies.forEach((e) => { if (e.hp <= 0) walletGold = Math.min(walletMaxGold(), walletGold + e.reward); });
+    allies = allies.filter((a) => a.hp > 0);
+    enemies = enemies.filter((e) => e.hp > 0);
+    floatingTexts.forEach((t) => { t.y -= 24 * dt; t.life -= dt; });
+    floatingTexts = floatingTexts.filter((t) => t.life > 0);
+
+    $("walletBadge").textContent = `💰 ${Math.floor(walletGold)} / ${walletMaxGold()}G (Lv.${walletLv})`;
+    $("walletTitle").textContent = `💼 지갑 레벨업 (Lv.${walletLv})`;
+    $("walletCost").textContent = walletLv >= 8 ? "MAX" : `${walletUpgradeCost()}G`;
+    $("cannonBar").style.width = `${cannonCharge}%`;
+    $("cannonStatus").textContent = cannonCharge >= 100 ? "발사 가능!" : `${Math.floor(cannonCharge)}%`;
+    $("cannonCard").classList.toggle("cannon-ready", cannonCharge >= 100);
+    $("walletUpgradeCard").classList.toggle("ready", walletLv < 8 && walletGold >= walletUpgradeCost());
+    renderDeck();
+
+    if (enemyHp <= 0) finishBattle(true);
+    else if (playerHp <= 0) finishBattle(false);
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
+    ctx.fillStyle = "#0f172a";
+    ctx.fillRect(0, 0, CANVAS_W, GROUND_Y);
+    ctx.fillStyle = "#1e293b";
+    ctx.fillRect(0, GROUND_Y, CANVAS_W, CANVAS_H - GROUND_Y);
+
+    ctx.save();
+    ctx.setLineDash([6, 6]);
+    ctx.strokeStyle = "rgba(56, 189, 248, 0.7)";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.moveTo(CANNON_STOP_X, 30);
+    ctx.lineTo(CANNON_STOP_X, GROUND_Y);
+    ctx.stroke();
+    ctx.restore();
+    ctx.fillStyle = "#7dd3fc";
+    ctx.font = "bold 12px sans-serif";
+    ctx.fillText("냥포 한계선", CANNON_STOP_X - 28, 22);
+
+    ctx.fillStyle = "#7f1d1d";
+    ctx.fillRect(28, GROUND_Y - 120, 72, 120);
+    ctx.fillStyle = "#fecaca";
+    ctx.font = "bold 14px sans-serif";
+    ctx.fillText(`적 성 ${Math.max(0, enemyHp)}`, 26, GROUND_Y - 130);
+
+    ctx.fillStyle = "#1d4ed8";
+    ctx.fillRect(CANVAS_W - 100, GROUND_Y - 120, 72, 120);
+    ctx.fillStyle = "#bfdbfe";
+    ctx.fillText(`아군 성 ${Math.max(0, playerHp)}`, CANVAS_W - 108, GROUND_Y - 130);
+
+    if (cannonBeamTimer > 0) {
+      ctx.fillStyle = "rgba(56, 189, 248, 0.45)";
+      ctx.fillRect(CANNON_STOP_X, GROUND_Y - 78, PLAYER_CASTLE_X - CANNON_STOP_X - 20, 44);
+    }
+
+    ctx.font = "34px sans-serif";
+    allies.forEach((a) => { ctx.fillText(a.emoji, a.x - 17, GROUND_Y - 8); });
+    enemies.forEach((e) => { ctx.fillText(e.emoji, e.x - 17, GROUND_Y - 8); });
+
+    floatingTexts.forEach((t) => {
+      ctx.fillStyle = t.color;
+      ctx.font = "bold 16px sans-serif";
+      ctx.fillText(t.text, t.x, t.y);
+    });
+  }
+
+  function loop(now) {
+    if (!inBattle) return;
+    const dt = Math.min(0.08, (now - lastFrameTime) / 1000);
+    lastFrameTime = now;
+    update(dt);
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  $("startBattleBtn").onclick = startBattle;
+  $("goHomeBtn").onclick = showHome;
+  $("toggleShopBtn").onclick = () => {
+    const el = $("charShopSection");
+    el.style.display = el.style.display === "none" ? "flex" : "none";
+  };
+  $("walletUpgradeCard").onclick = () => {
+    const cost = walletUpgradeCost();
+    if (walletLv < 8 && walletGold >= cost) { walletGold -= cost; walletLv += 1; }
+  };
+  $("cannonCard").onclick = fireCannon;
+  $("quickSaveBtn").onclick = () => persistLocalSave("수동 저장 완료");
+  $("cloudSaveBtn").onclick = cloudSave;
+  $("cloudLoadBtn").onclick = cloudLoad;
+  $("resetSaveBtn").onclick = resetSave;
+  $("endBattleBtn").onclick = () => finishBattle(false);
+  $("openRankBtn").onclick = async () => {
+    renderRankings();
+    $("rankModal").classList.add("show");
+    await fetchCloudRankings();
+  };
+  $("openEndRankBtn").onclick = () => {
+    $("endTitle").textContent = "🏆 랭킹 등록";
+    $("endSummary").innerHTML = `현재 누적 점수: <strong style="color:#facc15;">${saveData.totalScore.toLocaleString()}</strong> · 통조림: <strong>${saveData.cans}</strong>`;
+    $("nickInput").value = saveData.nickname || "";
+    $("endModal").classList.add("show");
+  };
+  $("closeRankBtn").onclick = () => $("rankModal").classList.remove("show");
+  $("syncRankBtn").onclick = fetchCloudRankings;
+  $("submitRankBtn").onclick = async () => {
+    const ok = await submitRanking($("nickInput").value);
+    if (!ok) { $("nickInput").focus(); return; }
+    $("endModal").classList.remove("show");
+    showHome();
+  };
+  $("closeEndBtn").onclick = () => { $("endModal").classList.remove("show"); showHome(); };
+
+  document.addEventListener("visibilitychange", () => {
+    if (document.visibilityState === "visible" && $("rankModal").classList.contains("show")) {
+      fetchCloudRankings();
+    }
+  });
+
+  loadLocalSave();
+  renderHome();
+  renderRankings();
+  fetchCloudRankings();
+})();
+</script>
+</body>
+</html>
