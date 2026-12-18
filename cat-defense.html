@@ -97,6 +97,7 @@
   }
   .country-btn.selected { border-color: #38bdf8; background: rgba(56, 189, 248, 0.14); }
   .country-btn.cleared::after { content: "CLEARED"; font-size: 0.62rem; color: #34d399; }
+  .country-btn.home-stage::after { content: "HOME"; font-size: 0.62rem; color: #38bdf8; }
 
   .home-actions {
     display: grid;
@@ -338,7 +339,7 @@
       <button type="button" class="btn-top end" id="endBattleBtn" style="display:none;">🏁 퇴각/등록</button>
     </div>
     <div class="top-right">
-      <span class="stage-badge" id="countryLabel">🇰🇷 한국</span>
+      <span class="stage-badge" id="countryLabel">🛡️ 한국 방어</span>
       <span class="can-badge">🥫 <span id="cansText">300</span></span>
       <span class="gold-badge" id="walletBadge" style="display:none;">💰 0 / 0G (Lv.1)</span>
     </div>
@@ -348,7 +349,7 @@
     <div class="home-hero">
       <div>
         <h1>🐱 PMSG 냥코 라인 디펜스</h1>
-        <p>왼쪽 <strong>적군 성</strong>을 부수고 오른쪽 <strong>아군 성</strong>을 지키세요. 냥포는 지정된 선까지만 발사됩니다.</p>
+        <p>한국은 <strong>거점 방어</strong>, 해외 스테이지는 <strong>정복</strong>으로 진행됩니다. 냥포는 지정된 선까지만 발사됩니다.</p>
       </div>
       <div class="save-status" id="saveStatusText">자동 저장 활성</div>
     </div>
@@ -440,7 +441,7 @@
   const CANNON_STOP_X = 520;
 
   const COUNTRIES = [
-    { id: "kr", flag: "🇰🇷", name: "한국", castleHp: 1000, enemyHp: 1.0, enemyAtk: 1.0, reward: 120, score: 200 },
+    { id: "kr", flag: "🇰🇷", name: "한국", castleHp: 1000, enemyHp: 1.0, enemyAtk: 1.0, reward: 120, score: 200, isHome: true },
     { id: "jp", flag: "🇯🇵", name: "일본", castleHp: 1200, enemyHp: 1.25, enemyAtk: 1.2, reward: 160, score: 350 },
     { id: "cn", flag: "🇨🇳", name: "중국", castleHp: 1400, enemyHp: 1.5, enemyAtk: 1.35, reward: 220, score: 550 },
     { id: "mn", flag: "🇲🇳", name: "몽골", castleHp: 1600, enemyHp: 1.8, enemyAtk: 1.55, reward: 280, score: 800 },
@@ -691,14 +692,14 @@
 
   function renderHome() {
     const c = COUNTRIES.find((x) => x.id === saveData.selectedCountry) || COUNTRIES[0];
-    $("countryLabel").textContent = `${c.flag} ${c.name}`;
+    $("countryLabel").textContent = c.isHome ? `🛡️ ${c.name} 방어` : `${c.flag} ${c.name}`;
     $("cansText").textContent = saveData.cans.toLocaleString();
     $("saveKeyInput").value = saveData.nickname || "";
 
     $("countryGrid").innerHTML = COUNTRIES.map((item) => {
       const sel = item.id === saveData.selectedCountry ? "selected" : "";
-      const clr = saveData.clearedCountries.includes(item.id) ? "cleared" : "";
-      return `<button type="button" class="country-btn ${sel} ${clr}" data-id="${item.id}">
+      const tagClass = item.isHome ? "home-stage" : (saveData.clearedCountries.includes(item.id) ? "cleared" : "");
+      return `<button type="button" class="country-btn ${sel} ${tagClass}" data-id="${item.id}">
         <span style="font-size:1.3rem;">${item.flag}</span>
         <span>${item.name}</span>
       </button>`;
@@ -706,7 +707,7 @@
     $("countryGrid").querySelectorAll(".country-btn").forEach((btn) => {
       btn.addEventListener("click", () => {
         saveData.selectedCountry = btn.dataset.id;
-        persistLocalSave("국가 선택 저장됨");
+        persistLocalSave("스테이지 선택 저장됨");
         renderHome();
       });
     });
@@ -865,8 +866,11 @@
     if (won) {
       saveData.cans += c.reward;
       saveData.totalScore += c.score;
-      if (!saveData.clearedCountries.includes(c.id)) saveData.clearedCountries.push(c.id);
-      lastResultText = `🎉 <strong>${c.name} 정복 성공!</strong> 통조림 +${c.reward} · 누적 점수 ${saveData.totalScore.toLocaleString()}`;
+      if (!c.isHome && !saveData.clearedCountries.includes(c.id)) {
+        saveData.clearedCountries.push(c.id);
+      }
+      const verb = c.isHome ? "방어 성공!" : "정복 성공!";
+      lastResultText = `🎉 <strong>${c.name} ${verb}</strong> 통조림 +${c.reward} · 누적 점수 ${saveData.totalScore.toLocaleString()}`;
     } else {
       const partial = Math.round(c.reward * 0.25);
       saveData.cans += partial;
@@ -895,7 +899,6 @@
       enemySpawnTimer = Math.max(1.7, 3.6 - idx * 0.25);
     }
 
-    // 아군: 왼쪽(적 성)으로 이동하며 사거리 내 가장 가까운 적 또는 적 성 공격
     for (const a of allies) {
       a.atkCd = Math.max(0, a.atkCd - dt);
       let target = null;
@@ -925,7 +928,6 @@
       }
     }
 
-    // 적군: 오른쪽(아군 성)으로 이동하며 사거리 내 가장 가까운 아군 또는 아군 성 공격
     for (const e of enemies) {
       if (e.hp <= 0) continue;
       e.atkCd = Math.max(0, e.atkCd - dt);
