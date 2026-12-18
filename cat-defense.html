@@ -449,18 +449,18 @@
   ];
 
   const UNIT_DEFS = [
-    { id: "basic",  name: "기본냥", emoji: "🐱", cost: 50,  cd: 2.0, hp: 260,  atk: 26,  speed: 62, range: 44,  upgradeCost: 60 },
-    { id: "tank",   name: "고무냥", emoji: "🛡️", cost: 100, cd: 4.5, hp: 780,  atk: 16,  speed: 44, range: 46,  upgradeCost: 80 },
-    { id: "archer", name: "궁수냥", emoji: "🏹", cost: 140, cd: 3.4, hp: 220,  atk: 58,  speed: 56, range: 155, upgradeCost: 90 },
-    { id: "rush",   name: "돌격냥", emoji: "⚡", cost: 200, cd: 5.5, hp: 460,  atk: 84,  speed: 96, range: 50,  upgradeCost: 110 },
-    { id: "titan",  name: "거신냥", emoji: "🦁", cost: 360, cd: 9.0, hp: 1450, atk: 155, speed: 38, range: 62,  upgradeCost: 150 }
+    { id: "basic",  name: "기본냥", emoji: "🐱", cost: 50,  cd: 2.0, hp: 260,  atk: 26,  speed: 62, range: 48,  upgradeCost: 60 },
+    { id: "tank",   name: "고무냥", emoji: "🛡️", cost: 100, cd: 4.5, hp: 780,  atk: 16,  speed: 44, range: 50,  upgradeCost: 80 },
+    { id: "archer", name: "궁수냥", emoji: "🏹", cost: 140, cd: 3.4, hp: 220,  atk: 58,  speed: 56, range: 160, upgradeCost: 90 },
+    { id: "rush",   name: "돌격냥", emoji: "⚡", cost: 200, cd: 5.5, hp: 460,  atk: 84,  speed: 96, range: 54,  upgradeCost: 110 },
+    { id: "titan",  name: "거신냥", emoji: "🦁", cost: 360, cd: 9.0, hp: 1450, atk: 155, speed: 38, range: 66,  upgradeCost: 150 }
   ];
 
   const ENEMY_DEFS = [
-    { name: "꼬마적", emoji: "👾", hp: 150,  atk: 16, speed: 52, range: 42,  reward: 24 },
-    { name: "방패적", emoji: "🤖", hp: 450,  atk: 14, speed: 38, range: 44,  reward: 40 },
-    { name: "사격적", emoji: "🎯", hp: 135,  atk: 36, speed: 48, range: 145, reward: 36 },
-    { name: "보스적", emoji: "👹", hp: 1100, atk: 65, speed: 32, range: 58,  reward: 120 }
+    { name: "꼬마적", emoji: "👾", hp: 150,  atk: 16, speed: 52, range: 48,  reward: 24 },
+    { name: "방패적", emoji: "🤖", hp: 450,  atk: 14, speed: 38, range: 50,  reward: 40 },
+    { name: "사격적", emoji: "🎯", hp: 135,  atk: 36, speed: 48, range: 150, reward: 36 },
+    { name: "보스적", emoji: "👹", hp: 1100, atk: 65, speed: 32, range: 62,  reward: 120 }
   ];
 
   const $ = (id) => document.getElementById(id);
@@ -895,51 +895,66 @@
       enemySpawnTimer = Math.max(1.7, 3.6 - idx * 0.25);
     }
 
-    allies.forEach((a) => {
+    // 아군: 왼쪽(적 성)으로 이동하며 사거리 내 가장 가까운 적 또는 적 성 공격
+    for (const a of allies) {
       a.atkCd = Math.max(0, a.atkCd - dt);
-      const target = enemies
-        .filter((e) => e.x <= a.x + 16 && a.x - e.x <= a.range)
-        .sort((x, y) => y.x - x.x)[0];
-
+      let target = null;
+      let bestDist = Infinity;
+      for (const e of enemies) {
+        if (e.hp <= 0) continue;
+        const dist = a.x - e.x;
+        if (dist >= -20 && dist <= a.range && Math.abs(dist) < bestDist) {
+          bestDist = Math.abs(dist);
+          target = e;
+        }
+      }
       if (target) {
         if (a.atkCd <= 0) {
           target.hp -= a.atk;
           a.atkCd = 1.0;
           floatingTexts.push({ x: target.x, y: GROUND_Y - 64, text: `-${a.atk}`, color: "#fde047", life: 0.45 });
         }
-      } else if (a.x - (ENEMY_CASTLE_X + 16) <= a.range) {
+      } else if (a.x - (ENEMY_CASTLE_X + 20) <= a.range) {
         if (a.atkCd <= 0) {
           enemyHp -= a.atk;
           a.atkCd = 1.0;
           floatingTexts.push({ x: ENEMY_CASTLE_X + 35, y: GROUND_Y - 135, text: `-${a.atk}`, color: "#fca5a5", life: 0.5 });
         }
       } else {
-        a.x = Math.max(ENEMY_CASTLE_X + 16, a.x - a.speed * dt);
+        a.x = Math.max(ENEMY_CASTLE_X + 20, a.x - a.speed * dt);
       }
-    });
+    }
 
-    enemies.forEach((e) => {
+    // 적군: 오른쪽(아군 성)으로 이동하며 사거리 내 가장 가까운 아군 또는 아군 성 공격
+    for (const e of enemies) {
+      if (e.hp <= 0) continue;
       e.atkCd = Math.max(0, e.atkCd - dt);
-      const target = allies
-        .filter((a) => a.x >= e.x - 16 && a.x - e.x <= e.range)
-        .sort((x, y) => x.x - y.x)[0];
-
+      let target = null;
+      let bestDist = Infinity;
+      for (const a of allies) {
+        if (a.hp <= 0) continue;
+        const dist = a.x - e.x;
+        if (dist >= -20 && dist <= e.range && Math.abs(dist) < bestDist) {
+          bestDist = Math.abs(dist);
+          target = a;
+        }
+      }
       if (target) {
         if (e.atkCd <= 0) {
           target.hp -= e.atk;
           e.atkCd = 1.15;
           floatingTexts.push({ x: target.x, y: GROUND_Y - 64, text: `-${e.atk}`, color: "#fb7185", life: 0.45 });
         }
-      } else if ((PLAYER_CASTLE_X - 16) - e.x <= e.range) {
+      } else if ((PLAYER_CASTLE_X - 20) - e.x <= e.range) {
         if (e.atkCd <= 0) {
           playerHp -= e.atk;
           e.atkCd = 1.15;
           floatingTexts.push({ x: PLAYER_CASTLE_X - 45, y: GROUND_Y - 135, text: `-${e.atk}`, color: "#93c5fd", life: 0.5 });
         }
       } else {
-        e.x = Math.min(PLAYER_CASTLE_X - 16, e.x + e.speed * dt);
+        e.x = Math.min(PLAYER_CASTLE_X - 20, e.x + e.speed * dt);
       }
-    });
+    }
 
     enemies.forEach((e) => { if (e.hp <= 0) walletGold = Math.min(walletMaxGold(), walletGold + e.reward); });
     allies = allies.filter((a) => a.hp > 0);
