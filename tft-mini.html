@@ -251,6 +251,11 @@
       width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid #475569;
       background: #090d16; color: #fff; font-size: 0.85rem;
     }
+    .modal-input::placeholder,
+    .footer-bar input::placeholder {
+      color: #64748b;
+      opacity: 1;
+    }
   </style>
 </head>
 <body>
@@ -325,7 +330,7 @@
 
   <div class="footer-bar">
     <button type="button" class="f-btn f-sell" id="sellBtn">🗑️ 판매</button>
-    <input type="text" id="roomCode" maxlength="10" placeholder="방 코드 / 닉네임 (예: pmsg1)" />
+    <input type="text" id="roomCode" maxlength="10" placeholder="닉네임을 입력하세요" />
     <button type="button" class="f-btn f-save" id="saveDeckBtn">내 덱 올리기</button>
     <button type="button" class="f-btn f-load" id="loadDeckBtn">친구 덱 대전</button>
   </div>
@@ -352,7 +357,7 @@
     <div class="modal-box narrow">
       <div class="modal-title" id="endTitle">🏁 라운드 종료</div>
       <div id="endSummary" style="font-size:0.84rem;color:#cbd5e1;line-height:1.6;"></div>
-      <input type="text" class="modal-input" id="nickInput" maxlength="14" placeholder="랭킹에 남길 닉네임" />
+      <input type="text" class="modal-input" id="nickInput" maxlength="14" placeholder="닉네임을 입력하세요" />
       <div class="modal-actions">
         <button type="button" class="f-btn f-save" id="submitRankBtn">기록 등록 &amp; 재시작</button>
         <button type="button" class="f-btn f-sell" id="restartOnlyBtn">기록 없이 재시작</button>
@@ -464,7 +469,7 @@
       }
 
       function normalizeNick(raw) {
-        return (raw || $("roomCode").value || "플레이어").trim().replace(/\s+/g, " ").slice(0, 14) || "플레이어";
+        return (raw || "").trim().replace(/\s+/g, " ").slice(0, 14);
       }
 
       function calcScore() {
@@ -488,6 +493,7 @@
         [...rankings, ...(Array.isArray(list) ? list : [])].forEach((r) => {
           if (!r || typeof r.score !== "number") return;
           const nick = normalizeNick(r.name);
+          if (!nick) return;
           const key = nick.toLowerCase();
           const prev = byNick.get(key);
           if (!prev || r.score > prev.score) {
@@ -529,6 +535,10 @@
 
       async function submitScore(nickname) {
         const name = normalizeNick(nickname);
+        if (!name) {
+          log("⚠️ 닉네임을 입력해야 랭킹에 등록됩니다.");
+          return false;
+        }
         const safeKey = encodeURIComponent(name.toLowerCase().replace(/[.#$[\]/]/g, "_"));
         const entry = { id: safeKey, name, stage: `${stage}-${round}`, score: calcScore(), augCount: augments.length, createdAt: Date.now() };
         mergeRankings([entry]);
@@ -536,9 +546,10 @@
           const res = await fetch(`${LEADERBOARD_BASE}/${safeKey}.json`, {
             method: "PUT", headers: { "Content-Type": "application/json" }, body: JSON.stringify(entry)
           });
-          if (!res.ok) { log(`⚠️ <strong>${name}</strong> 로컬 저장 완료 (클라우드 HTTP ${res.status})`); return; }
+          if (!res.ok) { log(`⚠️ <strong>${name}</strong> 로컬 저장 완료 (클라우드 HTTP ${res.status})`); return true; }
           log(`🏆 <strong>${name}</strong> 랭킹 등록 완료! (${entry.score} PTS)`);
         } catch (_) { log(`⚠️ <strong>${name}</strong> 로컬 저장 완료`); }
+        return true;
       }
 
       function openEndModal(isGameOver) {
@@ -546,7 +557,7 @@
         fighting = false; gameOverPending = true;
         $("endTitle").textContent = isGameOver ? "💀 게임 오버 — 기록 등록" : "🏁 라운드 중간 종료";
         $("endSummary").innerHTML = `도달: <strong>${stage}-${round}</strong> · 체력: <strong>${hp}</strong> · 증강: <strong>${augments.length}개</strong><br/>예상 점수: <strong style="color:#fbbf24;">${calcScore()} PTS</strong>`;
-        $("nickInput").value = normalizeNick($("roomCode").value);
+        $("nickInput").value = "";
         $("endModal").classList.add("show");
       }
 
@@ -1066,7 +1077,12 @@
       $("closeRankBtn").onclick = () => $("rankModal").classList.remove("show");
       $("syncRankBtn").onclick = fetchCloudRankings;
       $("endGameBtn").onclick = () => openEndModal(false);
-      $("submitRankBtn").onclick = async () => { await submitScore($("nickInput").value); $("endModal").classList.remove("show"); resetGame(); };
+      $("submitRankBtn").onclick = async () => {
+        const ok = await submitScore($("nickInput").value);
+        if (!ok) { $("nickInput").focus(); return; }
+        $("endModal").classList.remove("show");
+        resetGame();
+      };
       $("restartOnlyBtn").onclick = () => { $("endModal").classList.remove("show"); resetGame(); };
 
       document.addEventListener("keydown", (e) => {
