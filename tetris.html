@@ -3,939 +3,500 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>PMSG | 무한 테트리스</title>
+  <title>PMSG 테트리스</title>
   <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      user-select: none;
-      -webkit-user-select: none;
-    }
-
-    html, body {
-      min-height: 100dvh;
-      background: #070b14;
-      color: #f8fafc;
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+    body {
       font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", sans-serif;
-      touch-action: manipulation;
-    }
-
-    .wrap {
-      min-height: 100dvh;
+      background: #090d16;
+      color: #e2e8f0;
+      min-height: 100vh;
       display: flex;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       padding: 12px;
-      gap: 10px;
+      gap: 12px;
     }
-
-    .top-nav {
+    .topbar {
       width: 100%;
-      max-width: 440px;
+      max-width: 620px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      background: #111827;
+      border: 1px solid #283548;
+      border-radius: 12px;
+      padding: 10px 14px;
     }
-
-    .top-nav a {
-      color: #94a3b8;
-      text-decoration: none;
-      font-size: 0.85rem;
-      font-weight: 700;
-      padding: 6px 10px;
-      border-radius: 10px;
-      background: #0f172a;
-      border: 1px solid #1e293b;
-    }
-
-    .top-nav a:hover { color: #f8fafc; }
-
-    .badge {
-      font-size: 0.76rem;
-      font-weight: 800;
-      color: #34d399;
-      background: rgba(52, 211, 153, 0.14);
-      border: 1px solid rgba(52, 211, 153, 0.35);
-      padding: 5px 10px;
-      border-radius: 999px;
-    }
-
-    .arena {
-      display: flex;
-      align-items: flex-start;
-      justify-content: center;
-      gap: 10px;
-    }
-
-    .board-box {
-      background: #0b1220;
-      border: 2px solid #38bdf8;
-      border-radius: 14px;
-      padding: 8px;
-      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.65);
-    }
-
-    #boardCanvas {
-      display: block;
-      background: #050811;
+    .title { font-weight: 900; font-size: 1rem; color: #f8fafc; }
+    .btn {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #475569;
       border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.82rem;
+      font-weight: 800;
+      cursor: pointer;
     }
-
-    .sidebar {
-      width: 120px;
+    .btn.primary { background: #2563eb; border-color: #60a5fa; color: #fff; }
+    .game-wrap {
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .board-frame {
+      background: #0d1322;
+      border: 2px solid #334155;
+      border-radius: 12px;
+      padding: 8px;
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.5);
+    }
+    canvas#board {
+      display: block;
+      background: #070b14;
+      border-radius: 6px;
+    }
+    .side {
+      width: 170px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 10px;
     }
-
     .card {
-      background: #0f172a;
-      border: 1px solid #1e293b;
+      background: #111827;
+      border: 1.5px solid #2b3a52;
       border-radius: 12px;
-      padding: 9px;
-      text-align: center;
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      align-items: center;
     }
-
     .card-title {
-      font-size: 0.7rem;
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.78rem;
       font-weight: 800;
       color: #94a3b8;
-      letter-spacing: 0.05em;
-      margin-bottom: 6px;
     }
-
-    .card-num {
-      font-size: 1.02rem;
-      font-weight: 900;
-      color: #38bdf8;
+    .hold-slot {
+      width: 112px;
+      height: 112px;
+      border: 2px solid #475569;
+      border-radius: 10px;
+      background: #070b14;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
-
-    .card-num.gold { color: #facc15; }
-    .card-num.green { color: #34d399; }
-
-    #nextCanvas {
-      display: block;
-      margin: 0 auto;
-      background: #050811;
-      border-radius: 8px;
-      border: 1px solid #1e293b;
-    }
-
-    .pad {
+    .hold-slot.used { opacity: 0.55; border-style: dashed; }
+    canvas#holdCanvas, canvas#nextCanvas { display: block; }
+    .stat-box {
       width: 100%;
-      max-width: 420px;
-      display: grid;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      font-weight: 800;
+      padding: 3px 0;
+    }
+    .stat-box strong { color: #fbbf24; }
+    .help {
+      font-size: 0.74rem;
+      color: #94a3b8;
+      line-height: 1.5;
+      text-align: left;
+      width: 100%;
+    }
+    .touch-pad {
+      display: none;
       grid-template-columns: repeat(4, 1fr);
       gap: 8px;
+      width: 100%;
+      max-width: 420px;
     }
-
-    .pad button {
-      padding: 13px 6px;
-      border-radius: 12px;
-      border: 1px solid #334155;
-      background: #0f172a;
+    @media (max-width: 720px) {
+      .touch-pad { display: grid; }
+      .side { width: 100%; max-width: 340px; flex-direction: row; flex-wrap: wrap; }
+      .card { flex: 1 1 150px; }
+    }
+    .pad-btn {
+      background: #172033;
+      border: 1.5px solid #334155;
       color: #f8fafc;
-      font-size: 0.92rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .pad button:active {
-      transform: scale(0.95);
-      background: #1e293b;
-      border-color: #38bdf8;
-    }
-
-    .pad button.hard {
-      background: rgba(56, 189, 248, 0.16);
-      border-color: rgba(56, 189, 248, 0.5);
-      color: #7dd3fc;
-    }
-
-    .help-text {
-      font-size: 0.75rem;
-      color: #64748b;
-      text-align: center;
-    }
-
-    .modal-bg {
-      position: fixed;
-      inset: 0;
-      z-index: 50;
-      background: rgba(5, 8, 17, 0.86);
-      backdrop-filter: blur(6px);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      overflow-y: auto;
-    }
-
-    .modal-card {
-      width: 100%;
-      max-width: 410px;
-      background: #0f172a;
-      border: 1px solid #334155;
-      border-radius: 18px;
-      padding: 22px;
-      text-align: center;
-      max-height: 92dvh;
-      overflow-y: auto;
-    }
-
-    .modal-tag {
-      display: inline-block;
-      padding: 4px 10px;
-      border-radius: 999px;
-      background: rgba(56, 189, 248, 0.15);
-      color: #38bdf8;
-      font-size: 0.74rem;
-      font-weight: 800;
-      margin-bottom: 8px;
-    }
-
-    .modal-card h1 { font-size: 1.45rem; margin-bottom: 8px; }
-    .modal-card p { font-size: 0.88rem; color: #94a3b8; line-height: 1.5; margin-bottom: 14px; }
-
-    .modal-card input {
-      width: 100%;
-      padding: 11px 12px;
       border-radius: 10px;
-      border: 1px solid #334155;
-      background: #1e293b;
-      color: #f8fafc;
-      font-size: 0.95rem;
-      text-align: center;
-      margin-bottom: 12px;
-      outline: none;
-    }
-
-    .modal-card input:focus { border-color: #38bdf8; }
-
-    .btn-main {
-      width: 100%;
-      padding: 12px;
-      border: none;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #38bdf8, #3b82f6);
-      color: #041020;
+      padding: 12px 6px;
       font-weight: 900;
-      font-size: 1rem;
+      font-size: 0.9rem;
       cursor: pointer;
-    }
-
-    .modal-home {
-      display: inline-block;
-      margin-top: 12px;
-      color: #94a3b8;
-      text-decoration: none;
-      font-size: 0.85rem;
-    }
-
-    .summary-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-      margin-bottom: 14px;
-    }
-
-    .summary-item {
-      background: #1e293b;
-      border-radius: 10px;
-      padding: 9px 6px;
-    }
-
-    .summary-item span { display: block; font-size: 0.72rem; color: #94a3b8; }
-    .summary-item strong { font-size: 1rem; color: #facc15; }
-
-    .rank-panel {
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 12px;
-      padding: 12px;
-      margin-top: 14px;
-      text-align: left;
-    }
-
-    .rank-top {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-    }
-
-    .rank-top h3 { font-size: 0.88rem; color: #facc15; }
-    .rank-note { font-size: 0.74rem; color: #38bdf8; }
-
-    .rank-rows {
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-      max-height: 190px;
-      overflow-y: auto;
-      font-size: 0.82rem;
-    }
-
-    .rank-line {
-      display: flex;
-      justify-content: space-between;
-      padding: 6px 8px;
-      border-radius: 8px;
-      background: rgba(15, 23, 42, 0.75);
-      color: #e2e8f0;
-    }
-
-    .rank-line.me {
-      border: 1px solid #34d399;
-      color: #34d399;
-      font-weight: 800;
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <div class="top-nav">
-      <a href="index.html">← PMSG 홈</a>
-      <span class="badge">∞ 무한 테트리스</span>
-    </div>
-
-    <div class="arena">
-      <div class="board-box">
-        <canvas id="boardCanvas" width="240" height="480"></canvas>
-      </div>
-
-      <aside class="sidebar">
-        <div class="card">
-          <div class="card-title">NEXT</div>
-          <canvas id="nextCanvas" width="92" height="92"></canvas>
-        </div>
-
-        <div class="card">
-          <div class="card-title">낙하 간격</div>
-          <div id="hudSpeed" class="card-num">7.0s</div>
-        </div>
-
-        <div class="card">
-          <div class="card-title">점수</div>
-          <div id="hudScore" class="card-num gold">0</div>
-        </div>
-
-        <div class="card">
-          <div class="card-title">지운 줄</div>
-          <div id="hudLines" class="card-num green">0</div>
-        </div>
-      </aside>
-    </div>
-
-    <div class="pad">
-      <button type="button" id="btnLeft">◀ 이동</button>
-      <button type="button" id="btnRight">이동 ▶</button>
-      <button type="button" id="btnRotate">↻ 회전</button>
-      <button type="button" id="btnDrop" class="hard">⏬ 내리기</button>
-    </div>
-
-    <div class="help-text">
-      PC: ← → 이동 · ↑ / Z 회전 · ↓ 빠르게 내리기 · Space 바로 착지
+  <div class="topbar">
+    <div class="title">🧱 테트리스 (1칸 보관 · 진한 격자)</div>
+    <div style="display:flex;gap:8px;">
+      <button type="button" class="btn" id="pauseBtn">일시정지</button>
+      <button type="button" class="btn primary" id="restartBtn">다시 시작</button>
     </div>
   </div>
 
-  <div id="startModal" class="modal-bg">
-    <div class="modal-card">
-      <span class="modal-tag">CLASSIC ENDLESS TETRIS</span>
-      <h1>무한 테트리스</h1>
-      <p>
-        누르지 않아도 블록이 스스로 스르륵 내려옵니다.<br />
-        처음엔 <strong>7초</strong> 간격으로 시작해 <strong>5초 → 3초</strong> 순으로 점점 빨라집니다!
-      </p>
-      <input type="text" id="nickInput" maxlength="12" placeholder="닉네임 (1~12자)" />
-      <button type="button" id="btnStart" class="btn-main">시작하기</button>
+  <div class="game-wrap">
+    <div class="board-frame">
+      <canvas id="board" width="300" height="600"></canvas>
+    </div>
 
-      <div class="rank-panel">
-        <div class="rank-top">
-          <h3>🏆 공용 TOP 10</h3>
-          <span class="rank-note">최고 점수</span>
-        </div>
-        <div id="startRankRows" class="rank-rows">
-          <div style="color:#94a3b8; text-align:center; padding:8px;">불러오는 중...</div>
+    <div class="side">
+      <div class="card">
+        <div class="card-title"><span>보관하기 (1칸)</span><span id="holdHint">C / Shift</span></div>
+        <div class="hold-slot" id="holdSlot">
+          <canvas id="holdCanvas" width="96" height="96"></canvas>
         </div>
       </div>
 
-      <a href="index.html" class="modal-home">홈으로 돌아가기</a>
+      <div class="card">
+        <div class="card-title"><span>다음 블록</span></div>
+        <canvas id="nextCanvas" width="112" height="96"></canvas>
+      </div>
+
+      <div class="card">
+        <div class="stat-box"><span>점수</span><strong id="scoreText">0</strong></div>
+        <div class="stat-box"><span>줄</span><strong id="linesText">0</strong></div>
+        <div class="stat-box"><span>레벨</span><strong id="levelText">1</strong></div>
+        <div class="help">
+          ← → 이동 · ↑ 회전<br/>
+          ↓ 소프트 드롭 · Space 하드 드롭<br/>
+          C / Shift 보관(1회/턴)
+        </div>
+      </div>
     </div>
   </div>
 
-  <div id="overModal" class="modal-bg" style="display: none;">
-    <div class="modal-card">
-      <span class="modal-tag" style="background: rgba(248,113,113,0.18); color: #f87171;">GAME OVER</span>
-      <h1>게임 종료!</h1>
-      <p>블록이 꼭대기까지 쌓였습니다. 다시 도전해 보세요!</p>
-
-      <div class="summary-grid">
-        <div class="summary-item"><span>점수</span><strong id="endScore">0</strong></div>
-        <div class="summary-item"><span>지운 줄</span><strong id="endLines">0</strong></div>
-        <div class="summary-item"><span>최종 간격</span><strong id="endInterval">7.0s</strong></div>
-      </div>
-
-      <div class="rank-panel" style="margin-top: 0; margin-bottom: 14px;">
-        <div class="rank-top">
-          <h3>🏆 공용 TOP 10</h3>
-          <span id="saveStatus" class="rank-note">반영 중...</span>
-        </div>
-        <div id="overRankRows" class="rank-rows">
-          <div style="color:#94a3b8; text-align:center; padding:8px;">불러오는 중...</div>
-        </div>
-      </div>
-
-      <button type="button" id="btnRestart" class="btn-main">다시 하기</button>
-      <a href="index.html" class="modal-home">홈으로 돌아가기</a>
-    </div>
+  <div class="touch-pad">
+    <button type="button" class="pad-btn" id="padLeft">←</button>
+    <button type="button" class="pad-btn" id="padRotate">↻</button>
+    <button type="button" class="pad-btn" id="padHold">보관</button>
+    <button type="button" class="pad-btn" id="padRight">→</button>
+    <button type="button" class="pad-btn" id="padDown" style="grid-column:span 2;">↓ 내리기</button>
+    <button type="button" class="pad-btn" id="padDrop" style="grid-column:span 2;">⤓ 즉시 드롭</button>
   </div>
 
   <script>
     (() => {
-      const DB_URL = "https://pmsg-leaderboard-default-rtdb.firebaseio.com";
       const COLS = 10;
       const ROWS = 20;
+      const CELL = 30;
 
-      const boardCanvas = document.getElementById("boardCanvas");
-      const bCtx = boardCanvas.getContext("2d");
+      const SHAPES = {
+        I: { color: "#22d3ee", matrix: [[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]] },
+        O: { color: "#facc15", matrix: [[1,1],[1,1]] },
+        T: { color: "#c084fc", matrix: [[0,1,0],[1,1,1],[0,0,0]] },
+        S: { color: "#4ade80", matrix: [[0,1,1],[1,1,0],[0,0,0]] },
+        Z: { color: "#f87171", matrix: [[1,1,0],[0,1,1],[0,0,0]] },
+        J: { color: "#60a5fa", matrix: [[1,0,0],[1,1,1],[0,0,0]] },
+        L: { color: "#fb923c", matrix: [[0,0,1],[1,1,1],[0,0,0]] }
+      };
+      const KEYS = Object.keys(SHAPES);
+
+      const boardCanvas = document.getElementById("board");
+      const ctx = boardCanvas.getContext("2d");
+      const holdCanvas = document.getElementById("holdCanvas");
+      const hctx = holdCanvas.getContext("2d");
       const nextCanvas = document.getElementById("nextCanvas");
-      const nCtx = nextCanvas.getContext("2d");
+      const nctx = nextCanvas.getContext("2d");
 
-      const hudSpeed = document.getElementById("hudSpeed");
-      const hudScore = document.getElementById("hudScore");
-      const hudLines = document.getElementById("hudLines");
+      let grid, current, nextType, holdType, holdUsed;
+      let score, lines, level, paused, gameOver;
+      let dropAcc = 0, lastTime = 0;
 
-      const startModal = document.getElementById("startModal");
-      const overModal = document.getElementById("overModal");
-      const nickInput = document.getElementById("nickInput");
-      const btnStart = document.getElementById("btnStart");
-      const btnRestart = document.getElementById("btnRestart");
-
-      const endScore = document.getElementById("endScore");
-      const endLines = document.getElementById("endLines");
-      const endInterval = document.getElementById("endInterval");
-      const saveStatus = document.getElementById("saveStatus");
-      const startRankRows = document.getElementById("startRankRows");
-      const overRankRows = document.getElementById("overRankRows");
-
-      const btnLeft = document.getElementById("btnLeft");
-      const btnRight = document.getElementById("btnRight");
-      const btnRotate = document.getElementById("btnRotate");
-      const btnDrop = document.getElementById("btnDrop");
-
-      const TETROMINOES = [
-        {
-          color: "#38bdf8",
-          rotations: [
-            [[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]],
-            [[0,0,1,0],[0,0,1,0],[0,0,1,0],[0,0,1,0]],
-            [[0,0,0,0],[0,0,0,0],[1,1,1,1],[0,0,0,0]],
-            [[0,1,0,0],[0,1,0,0],[0,1,0,0],[0,1,0,0]]
-          ]
-        },
-        {
-          color: "#facc15",
-          rotations: [
-            [[1,1],[1,1]],
-            [[1,1],[1,1]],
-            [[1,1],[1,1]],
-            [[1,1],[1,1]]
-          ]
-        },
-        {
-          color: "#c084fc",
-          rotations: [
-            [[0,1,0],[1,1,1],[0,0,0]],
-            [[0,1,0],[0,1,1],[0,1,0]],
-            [[0,0,0],[1,1,1],[0,1,0]],
-            [[0,1,0],[1,1,0],[0,1,0]]
-          ]
-        },
-        {
-          color: "#4ade80",
-          rotations: [
-            [[0,1,1],[1,1,0],[0,0,0]],
-            [[0,1,0],[0,1,1],[0,0,1]],
-            [[0,0,0],[0,1,1],[1,1,0]],
-            [[1,0,0],[1,1,0],[0,1,0]]
-          ]
-        },
-        {
-          color: "#f87171",
-          rotations: [
-            [[1,1,0],[0,1,1],[0,0,0]],
-            [[0,0,1],[0,1,1],[0,1,0]],
-            [[0,0,0],[1,1,0],[0,1,1]],
-            [[0,1,0],[1,1,0],[1,0,0]]
-          ]
-        },
-        {
-          color: "#60a5fa",
-          rotations: [
-            [[1,0,0],[1,1,1],[0,0,0]],
-            [[0,1,1],[0,1,0],[0,1,0]],
-            [[0,0,0],[1,1,1],[0,0,1]],
-            [[0,1,0],[0,1,0],[1,1,0]]
-          ]
-        },
-        {
-          color: "#fb923c",
-          rotations: [
-            [[0,0,1],[1,1,1],[0,0,0]],
-            [[0,1,0],[0,1,0],[0,1,1]],
-            [[0,0,0],[1,1,1],[1,0,0]],
-            [[1,1,0],[0,1,0],[0,1,0]]
-          ]
-        }
-      ];
-
-      let cellPx = 24;
-      function resizeCanvas() {
-        const hLimit = Math.max(300, Math.min(520, window.innerHeight - 235));
-        const wLimit = Math.max(170, Math.min(270, window.innerWidth - 155));
-        cellPx = Math.max(16, Math.floor(Math.min(hLimit / ROWS, wLimit / COLS)));
-        boardCanvas.width = cellPx * COLS;
-        boardCanvas.height = cellPx * ROWS;
-      }
-      window.addEventListener("resize", resizeCanvas);
-      resizeCanvas();
-
-      const savedNick = localStorage.getItem("pmsg_tetris_nick");
-      if (savedNick) nickInput.value = savedNick;
-
-      function cleanNick(val) {
-        return (val || "").trim().replace(/[.#$\[\]\/]/g, "").slice(0, 12);
-      }
-
-      function esc(text) {
-        return String(text)
-          .replace(/&/g, "&amp;")
-          .replace(/</g, "&lt;")
-          .replace(/>/g, "&gt;")
-          .replace(/"/g, "&quot;");
-      }
-
-      async function fetchRanking(container, meNick = "") {
-        try {
-          const res = await fetch(`${DB_URL}/tetris_ranking.json`);
-          const raw = await res.json();
-          if (!raw || typeof raw !== "object") {
-            container.innerHTML = '<div style="color:#94a3b8; text-align:center; padding:8px;">아직 랭킹이 없어요.</div>';
-            return;
-          }
-
-          const top = Object.values(raw)
-            .filter(item => item && typeof item.name === "string" && typeof item.score === "number")
-            .sort((a, b) => b.score - a.score || (b.lines || 0) - (a.lines || 0))
-            .slice(0, 10);
-
-          if (!top.length) {
-            container.innerHTML = '<div style="color:#94a3b8; text-align:center; padding:8px;">아직 랭킹이 없어요.</div>';
-            return;
-          }
-
-          container.innerHTML = top
-            .map((entry, idx) => {
-              const mark = idx === 0 ? "🥇" : idx === 1 ? "🥈" : idx === 2 ? "🥉" : `${idx + 1}위`;
-              const mine = meNick && entry.name === meNick;
-              return `
-                <div class="rank-line ${mine ? "me" : ""}">
-                  <span>${mark} ${esc(entry.name)}</span>
-                  <span>${entry.score.toLocaleString()}점 (${entry.lines || 0}줄)</span>
-                </div>
-              `;
-            })
-            .join("");
-        } catch {
-          container.innerHTML = '<div style="color:#f87171; text-align:center; padding:8px;">랭킹 불러오기 실패</div>';
-        }
-      }
-
-      async function submitScore(rawNick, finalPts, finalLn, finalLv) {
-        const nick = cleanNick(rawNick);
-        if (!nick) {
-          saveStatus.textContent = "닉네임 없음 (미등록)";
-          await fetchRanking(overRankRows);
-          return;
-        }
-
-        const path = `${DB_URL}/tetris_ranking/${encodeURIComponent(nick)}.json`;
-        try {
-          const prevRes = await fetch(path);
-          const prev = await prevRes.json();
-
-          if (prev && typeof prev.score === "number" && finalPts < prev.score) {
-            saveStatus.textContent = `최고 기록(${prev.score.toLocaleString()}점) 유지`;
-            await fetchRanking(overRankRows, nick);
-            return;
-          }
-
-          const putRes = await fetch(path, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              name: nick,
-              score: Math.floor(finalPts),
-              lines: Math.floor(finalLn),
-              level: Math.floor(finalLv),
-              updatedAt: Date.now()
-            })
-          });
-
-          if (!putRes.ok) throw new Error("put fail");
-          saveStatus.textContent = prev ? "🎉 최고 기록 갱신!" : "✅ 랭킹 등록 완료!";
-          await fetchRanking(overRankRows, nick);
-        } catch {
-          saveStatus.textContent = "저장 실패";
-          await fetchRanking(overRankRows, nick);
-        }
-      }
-
-      fetchRanking(startRankRows, savedNick || "").catch(() => {});
-
-      let board = Array.from({ length: ROWS }, () => Array(COLS).fill(null));
-      let bag = [];
-      let active = null;
-      let nextBlock = null;
-      let points = 0;
-      let clearedLines = 0;
-      let elapsedSec = 0;
-      let playing = false;
-      let softDrop = false;
-      let settleTimer = 0;
-      let prevTick = null;
-
-      // 처음 7.0초 -> 5초 -> 3초 -> 최소 0.8초
-      function getStepIntervalSec() {
-        const lineFactor = clearedLines * 0.45;
-        const timeFactor = elapsedSec * 0.04;
-        const raw = 7.0 - lineFactor - timeFactor;
-        const clamped = Math.max(0.8, Math.min(7.0, raw));
-        return softDrop ? Math.min(clamped * 0.14, 0.12) : clamped;
-      }
-
-      function getLevelFromInterval(intervalSec) {
-        return Math.max(1, Math.floor((7.0 - intervalSec) / 0.8) + 1);
-      }
-
-      function makeBoard() {
+      function createGrid() {
         return Array.from({ length: ROWS }, () => Array(COLS).fill(null));
       }
 
-      function fillBag() {
-        const list = [0, 1, 2, 3, 4, 5, 6];
-        for (let i = list.length - 1; i > 0; i--) {
-          const j = Math.floor(Math.random() * (i + 1));
-          [list[i], list[j]] = [list[j], list[i]];
-        }
-        bag.push(...list);
+      function randomType() {
+        return KEYS[Math.floor(Math.random() * KEYS.length)];
       }
 
-      function nextTetromino() {
-        if (!bag.length) fillBag();
-        const id = bag.pop();
-        const item = TETROMINOES[id];
-        const firstMat = item.rotations[0];
+      function spawnPiece(type) {
+        const base = SHAPES[type];
+        const matrix = base.matrix.map((r) => [...r]);
         return {
-          color: item.color,
-          rotations: item.rotations,
-          rotIdx: 0,
-          col: Math.floor((COLS - firstMat[0].length) / 2),
-          row: 1,
-          subRow: 0
+          type,
+          color: base.color,
+          matrix,
+          x: Math.floor((COLS - matrix[0].length) / 2),
+          y: 0
         };
       }
 
-      function isBlocked(piece, testCol, testRow, testRot) {
-        if (!piece) return true;
-        const mat = piece.rotations[testRot];
+      function rotateMatrix(matrix) {
+        const h = matrix.length;
+        const w = matrix[0].length;
+        return Array.from({ length: w }, (_, c) =>
+          Array.from({ length: h }, (__, r) => matrix[h - 1 - r][c])
+        );
+      }
+
+      function collides(piece, nx = piece.x, ny = piece.y, mat = piece.matrix) {
         for (let r = 0; r < mat.length; r++) {
           for (let c = 0; c < mat[r].length; c++) {
             if (!mat[r][c]) continue;
-            const nc = testCol + c;
-            const nr = testRow + r;
-            if (nc < 0 || nc >= COLS || nr >= ROWS) return true;
-            if (nr >= 0 && board[nr][nc]) return true;
+            const x = nx + c;
+            const y = ny + r;
+            if (x < 0 || x >= COLS || y >= ROWS) return true;
+            if (y >= 0 && grid[y][x]) return true;
           }
         }
         return false;
       }
 
-      function canStepDown() {
-        return active && !isBlocked(active, active.col, active.row + 1, active.rotIdx);
-      }
-
-      function shiftPiece(dc, dr) {
-        if (!playing || !active) return false;
-        if (!isBlocked(active, active.col + dc, active.row + dr, active.rotIdx)) {
-          active.col += dc;
-          active.row += dr;
-          if (dr > 0) active.subRow = 0;
-          settleTimer = 0;
-          return true;
+      function mergePiece() {
+        current.matrix.forEach((row, r) => {
+          row.forEach((val, c) => {
+            if (val && current.y + r >= 0) {
+              grid[current.y + r][current.x + c] = current.color;
+            }
+          });
+        });
+        clearLines();
+        current = spawnPiece(nextType);
+        nextType = randomType();
+        holdUsed = false;
+        if (collides(current)) {
+          gameOver = true;
+          document.getElementById("pauseBtn").textContent = "게임 오버";
         }
-        return false;
       }
 
-      function spinPiece() {
-        if (!playing || !active) return;
-        const total = active.rotations.length;
-        const targetRot = (active.rotIdx + 1) % total;
-        const offsets = [0, -1, 1, -2, 2];
+      function clearLines() {
+        let cleared = 0;
+        for (let r = ROWS - 1; r >= 0; r--) {
+          if (grid[r].every(Boolean)) {
+            grid.splice(r, 1);
+            grid.unshift(Array(COLS).fill(null));
+            cleared++;
+            r++;
+          }
+        }
+        if (cleared > 0) {
+          const table = [0, 100, 300, 500, 800];
+          score += (table[cleared] || cleared * 200) * level;
+          lines += cleared;
+          level = Math.floor(lines / 10) + 1;
+        }
+      }
 
-        for (const ox of offsets) {
-          if (!isBlocked(active, active.col + ox, active.row, targetRot)) {
-            active.col += ox;
-            active.rotIdx = targetRot;
-            settleTimer = 0;
+      function holdPiece() {
+        if (paused || gameOver || holdUsed) return;
+        const curType = current.type;
+        if (!holdType) {
+          holdType = curType;
+          current = spawnPiece(nextType);
+          nextType = randomType();
+        } else {
+          const prevHold = holdType;
+          holdType = curType;
+          current = spawnPiece(prevHold);
+        }
+        holdUsed = true;
+        updateStats();
+      }
+
+      function move(dx) {
+        if (paused || gameOver) return;
+        if (!collides(current, current.x + dx, current.y)) current.x += dx;
+      }
+
+      function rotate() {
+        if (paused || gameOver) return;
+        const rot = rotateMatrix(current.matrix);
+        for (const kick of [0, -1, 1, -2, 2]) {
+          if (!collides(current, current.x + kick, current.y, rot)) {
+            current.matrix = rot;
+            current.x += kick;
             return;
           }
         }
       }
 
-      function commitPiece() {
-        if (!active) return;
-        const mat = active.rotations[active.rotIdx];
-        for (let r = 0; r < mat.length; r++) {
-          for (let c = 0; c < mat[r].length; c++) {
-            if (!mat[r][c]) continue;
-            const bc = active.col + c;
-            const br = active.row + r;
-            if (br >= 0 && br < ROWS && bc >= 0 && bc < COLS) {
-              board[br][bc] = active.color;
-            }
-          }
-        }
-
-        let linesNow = 0;
-        for (let r = ROWS - 1; r >= 0; r--) {
-          if (board[r].every(cell => cell !== null)) {
-            board.splice(r, 1);
-            board.unshift(Array(COLS).fill(null));
-            linesNow += 1;
-            r += 1;
-          }
-        }
-
-        if (linesNow > 0) {
-          const lv = getLevelFromInterval(getStepIntervalSec());
-          const table = [0, 100, 300, 500, 800];
-          points += (table[linesNow] || linesNow * 200) * lv;
-          clearedLines += linesNow;
-        }
-
-        settleTimer = 0;
-        active = nextBlock;
-        nextBlock = nextTetromino();
-
-        if (isBlocked(active, active.col, active.row, active.rotIdx)) {
-          finishGame();
-        }
-
-        refreshHud();
-      }
-
-      function slamDown() {
-        if (!playing || !active) return;
-        let count = 0;
-        while (shiftPiece(0, 1)) {
-          count += 1;
-        }
-        points += count * 2;
-        commitPiece();
-      }
-
-      function stepSimulation(dt) {
-        if (!active) return;
-        elapsedSec += dt;
-
-        const stepInterval = getStepIntervalSec();
-        hudSpeed.textContent = `${stepInterval.toFixed(1)}s`;
-
-        if (canStepDown()) {
-          settleTimer = 0;
-          active.subRow += dt / stepInterval;
-
-          while (active.subRow >= 1 && playing) {
-            active.subRow -= 1;
-            if (canStepDown()) {
-              active.row += 1;
-              if (softDrop) {
-                points += 1;
-                refreshHud();
-              }
-            } else {
-              active.subRow = 0;
-              break;
-            }
-          }
+      function stepDown() {
+        if (paused || gameOver) return;
+        if (!collides(current, current.x, current.y + 1)) {
+          current.y += 1;
         } else {
-          active.subRow = 0;
-          settleTimer += dt;
-          if (settleTimer >= 0.45 || softDrop) {
-            commitPiece();
-          }
+          mergePiece();
+          updateStats();
         }
       }
 
-      function paintTile(ctx, x, y, size, color, isActivePiece = false) {
-        ctx.fillStyle = color;
-        ctx.fillRect(x + 1, y + 1, size - 2, size - 2);
-
-        ctx.strokeStyle = isActivePiece ? "#ffffff" : "rgba(255,255,255,0.28)";
-        ctx.lineWidth = isActivePiece ? 1.6 : 1;
-        ctx.strokeRect(x + 1.5, y + 1.5, size - 3, size - 3);
+      function hardDrop() {
+        if (paused || gameOver) return;
+        while (!collides(current, current.x, current.y + 1)) {
+          current.y += 1;
+          score += 2;
+        }
+        mergePiece();
+        updateStats();
       }
 
-      function drawGame() {
-        bCtx.clearRect(0, 0, boardCanvas.width, boardCanvas.height);
-
-        bCtx.strokeStyle = "rgba(56, 189, 248, 0.14)";
-        bCtx.lineWidth = 1;
-        for (let c = 1; c < COLS; c++) {
-          bCtx.beginPath();
-          bCtx.moveTo(c * cellPx, 0);
-          bCtx.lineTo(c * cellPx, boardCanvas.height);
-          bCtx.stroke();
+      function drawCell(context, x, y, size, color, ghost = false) {
+        const px = x * size;
+        const py = y * size;
+        if (ghost) {
+          context.fillStyle = "rgba(226, 232, 240, 0.10)";
+          context.fillRect(px + 2, py + 2, size - 4, size - 4);
+          context.strokeStyle = "rgba(226, 232, 240, 0.45)";
+          context.lineWidth = 1.5;
+          context.strokeRect(px + 2, py + 2, size - 4, size - 4);
+          return;
         }
-        for (let r = 1; r < ROWS; r++) {
-          bCtx.beginPath();
-          bCtx.moveTo(0, r * cellPx);
-          bCtx.lineTo(boardCanvas.width, r * cellPx);
-          bCtx.stroke();
+        context.fillStyle = color;
+        context.fillRect(px + 1.5, py + 1.5, size - 3, size - 3);
+        context.fillStyle = "rgba(255, 255, 255, 0.25)";
+        context.fillRect(px + 2, py + 2, size - 4, 5);
+        context.strokeStyle = "rgba(9, 13, 22, 0.85)";
+        context.lineWidth = 2;
+        context.strokeRect(px + 1, py + 1, size - 2, size - 2);
+      }
+
+      function drawMini(context, canvasEl, type) {
+        context.clearRect(0, 0, canvasEl.width, canvasEl.height);
+        if (!type) return;
+        const mat = SHAPES[type].matrix;
+        const color = SHAPES[type].color;
+        const size = 22;
+        const offsetX = (canvasEl.width - mat[0].length * size) / 2;
+        const offsetY = (canvasEl.height - mat.length * size) / 2;
+        mat.forEach((row, r) => {
+          row.forEach((val, c) => {
+            if (!val) return;
+            const x = offsetX + c * size;
+            const y = offsetY + r * size;
+            context.fillStyle = color;
+            context.fillRect(x + 1, y + 1, size - 2, size - 2);
+            context.strokeStyle = "#090d16";
+            context.lineWidth = 2;
+            context.strokeRect(x + 1, y + 1, size - 2, size - 2);
+          });
+        });
+      }
+
+      function drawBoard() {
+        ctx.clearRect(0, 0, boardCanvas.width, boardCanvas.height);
+
+        // 진한 칸별 격자선
+        ctx.strokeStyle = "rgba(148, 163, 184, 0.36)";
+        ctx.lineWidth = 1.4;
+        for (let r = 0; r <= ROWS; r++) {
+          ctx.beginPath();
+          ctx.moveTo(0, r * CELL + 0.5);
+          ctx.lineTo(COLS * CELL, r * CELL + 0.5);
+          ctx.stroke();
+        }
+        for (let c = 0; c <= COLS; c++) {
+          ctx.beginPath();
+          ctx.moveTo(c * CELL + 0.5, 0);
+          ctx.lineTo(c * CELL + 0.5, ROWS * CELL);
+          ctx.stroke();
         }
 
+        // 고정 블록
         for (let r = 0; r < ROWS; r++) {
           for (let c = 0; c < COLS; c++) {
-            if (board[r][c]) {
-              paintTile(bCtx, c * cellPx, r * cellPx, cellPx, board[r][c], false);
-            }
+            if (grid[r][c]) drawCell(ctx, c, r, CELL, grid[r][c]);
           }
         }
 
-        if (active) {
-          const mat = active.rotations[active.rotIdx];
-          const smoothY = active.row + active.subRow;
+        // 고스트 블록
+        if (!gameOver) {
+          let gy = current.y;
+          while (!collides(current, current.x, gy + 1)) gy++;
+          current.matrix.forEach((row, r) => {
+            row.forEach((val, c) => {
+              if (val && gy + r >= 0) drawCell(ctx, current.x + c, gy + r, CELL, current.color, true);
+            });
+          });
 
-          for (let r = 0; r < mat.length; r++) {
-            for (let c = 0; c < mat[r].length; c++) {
-              if (!mat[r][c]) continue;
-              const py = (smoothY + r) * cellPx;
-              const px = (active.col + c) * cellPx;
-              paintTile(bCtx, px, py, cellPx, active.color, true);
-            }
+          // 현재 블록
+          current.matrix.forEach((row, r) => {
+            row.forEach((val, c) => {
+              if (val && current.y + r >= 0) drawCell(ctx, current.x + c, current.y + r, CELL, current.color);
+            });
+          });
+        }
+
+        drawMini(hctx, holdCanvas, holdType);
+        drawMini(nctx, nextCanvas, nextType);
+        document.getElementById("holdSlot").classList.toggle("used", holdUsed);
+      }
+
+      function updateStats() {
+        document.getElementById("scoreText").textContent = score;
+        document.getElementById("linesText").textContent = lines;
+        document.getElementById("levelText").textContent = level;
+      }
+
+      function resetGame() {
+        grid = createGrid();
+        nextType = randomType();
+        current = spawnPiece(randomType());
+        holdType = null;
+        holdUsed = false;
+        score = 0;
+        lines = 0;
+        level = 1;
+        paused = false;
+        gameOver = false;
+        dropAcc = 0;
+        document.getElementById("pauseBtn").textContent = "일시정지";
+        updateStats();
+        drawBoard();
+      }
+
+      function loop(time = 0) {
+        const dt = time - lastTime;
+        lastTime = time;
+        if (!paused && !gameOver) {
+          dropAcc += dt;
+          const interval = Math.max(110, 720 - (level - 1) * 65);
+          if (dropAcc >= interval) {
+            dropAcc = 0;
+            stepDown();
+            updateStats();
           }
         }
-
-        nCtx.clearRect(0, 0, nextCanvas.width, nextCanvas.height);
-        if (nextBlock) {
-          const nMat = nextBlock.rotations[0];
-          const pSize = 18;
-          const ox = Math.floor((nextCanvas.width - nMat[0].length * pSize) / 2);
-          const oy = Math.floor((nextCanvas.height - nMat.length * pSize) / 2);
-          for (let r = 0; r < nMat.length; r++) {
-            for (let c = 0; c < nMat[r].length; c++) {
-              if (nMat[r][c]) {
-                paintTile(nCtx, ox + c * pSize, oy + r * pSize, pSize, nextBlock.color, true);
-              }
-            }
-          }
-        }
+        drawBoard();
+        requestAnimationFrame(loop);
       }
 
-      function refreshHud() {
-        hudScore.textContent = points.toLocaleString();
-        hudLines.textContent = clearedLines;
-      }
-
-      function startGame() {
-        const cleaned = cleanNick(nickInput.value);
-        if (cleaned) localStorage.setItem("pmsg_tetris_nick", cleaned);
-
-        board = makeBoard();
-        bag = [];
-        fillBag();
-        points = 0;
-        clearedLines = 0;
-        elapsedSec = 0;
-        softDrop = false;
-        settleTimer = 0;
-        active = nextTetromino();
-        nextBlock = nextTetromino();
-        playing = true;
-        prevTick = performance.now();
-
-        hudSpeed.textContent = "7.0s";
-        refreshHud();
-        startModal.style.display = "none";
-        overModal.style.display = "none";
-        drawGame();
-      }
-
-      function finishGame() {
-        playing = false;
-        softDrop = false;
-        const lastInterval = getStepIntervalSec();
-        const reachedLevel = getLevelFromInterval(lastInterval);
-
-        endScore.textContent = points.toLocaleString();
-        endLines.textContent = clearedLines;
-        endInterval.textContent = `${lastInterval.toFixed(1)}s`;
-        saveStatus.textContent = "반영 중...";
-        overModal.style.display = "flex";
-        submitScore(nickInput.value, points, clearedLines, reachedLevel).catch(() => {});
-      }
-
-      function frame(now) {
-        if (playing) {
-          if (prevTick === null) prevTick = now;
-          const dt = Math.min(0.1, Math.max(0, (now - prevTick) / 1000));
-          prevTick = now;
-          stepSimulation(dt);
-        } else {
-          prevTick = now;
-        }
-        drawGame();
-        requestAnimationFrame(frame);
-      }
-
-      window.addEventListener("keydown", (e) => {
-        if (!playing) return;
-        if (e.key === "ArrowLeft") {
-          e.preventDefault();
-          shiftPiece(-1, 0);
-        } else if (e.key === "ArrowRight") {
-          e.preventDefault();
-          shiftPiece(1, 0);
-        } else if (e.key === "ArrowUp" || e.key === "z" || e.key === "Z") {
-          e.preventDefault();
-          spinPiece();
-        } else if (e.key === "ArrowDown") {
-          e.preventDefault();
-          softDrop = true;
-        } else if (e.code === "Space") {
-          e.preventDefault();
-          slamDown();
-        }
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowLeft") { e.preventDefault(); move(-1); }
+        else if (e.key === "ArrowRight") { e.preventDefault(); move(1); }
+        else if (e.key === "ArrowUp") { e.preventDefault(); rotate(); }
+        else if (e.key === "ArrowDown") { e.preventDefault(); stepDown(); score += 1; updateStats(); }
+        else if (e.code === "Space") { e.preventDefault(); hardDrop(); }
+        else if (e.key.toLowerCase() === "c" || e.key === "Shift") { e.preventDefault(); holdPiece(); }
       });
 
-      window.addEventListener("keyup", (e) => {
-        if (e.key === "ArrowDown") softDrop = false;
-      });
+      document.getElementById("pauseBtn").onclick = () => {
+        if (gameOver) return;
+        paused = !paused;
+        document.getElementById("pauseBtn").textContent = paused ? "재개" : "일시정지";
+      };
+      document.getElementById("restartBtn").onclick = resetGame;
+      document.getElementById("padLeft").onclick = () => move(-1);
+      document.getElementById("padRight").onclick = () => move(1);
+      document.getElementById("padRotate").onclick = rotate;
+      document.getElementById("padHold").onclick = holdPiece;
+      document.getElementById("padDown").onclick = () => { stepDown(); score += 1; updateStats(); };
+      document.getElementById("padDrop").onclick = hardDrop;
 
-      btnLeft.addEventListener("click", () => shiftPiece(-1, 0));
-      btnRight.addEventListener("click", () => shiftPiece(1, 0));
-      btnRotate.addEventListener("click", () => spinPiece());
-      btnDrop.addEventListener("click", () => slamDown());
-
-      btnStart.addEventListener("click", startGame);
-      btnRestart.addEventListener("click", startGame);
-
-      drawGame();
-      requestAnimationFrame(frame);
+      resetGame();
+      requestAnimationFrame(loop);
     })();
   </script>
 </body>
