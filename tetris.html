@@ -479,6 +479,7 @@ html, body {
     {
       id: 0,
       color: "#38bdf8",
+      spawnRow: -1,
       rotations: [
         [[0,0,0,0],[1,1,1,1],[0,0,0,0],[0,0,0,0]],
         [[0,0,1,0],[0,0,1,0],[0,0,1,0],[0,0,1,0]],
@@ -489,6 +490,7 @@ html, body {
     {
       id: 1,
       color: "#facc15",
+      spawnRow: 0,
       rotations: [
         [[1,1],[1,1]],
         [[1,1],[1,1]],
@@ -499,6 +501,7 @@ html, body {
     {
       id: 2,
       color: "#c084fc",
+      spawnRow: 0,
       rotations: [
         [[0,1,0],[1,1,1],[0,0,0]],
         [[0,1,0],[0,1,1],[0,1,0]],
@@ -509,6 +512,7 @@ html, body {
     {
       id: 3,
       color: "#4ade80",
+      spawnRow: 0,
       rotations: [
         [[0,1,1],[1,1,0],[0,0,0]],
         [[0,1,0],[0,1,1],[0,0,1]],
@@ -519,6 +523,7 @@ html, body {
     {
       id: 4,
       color: "#f87171",
+      spawnRow: 0,
       rotations: [
         [[1,1,0],[0,1,1],[0,0,0]],
         [[0,0,1],[0,1,1],[0,1,0]],
@@ -529,6 +534,7 @@ html, body {
     {
       id: 5,
       color: "#60a5fa",
+      spawnRow: 0,
       rotations: [
         [[1,0,0],[1,1,1],[0,0,0]],
         [[0,1,1],[0,1,0],[0,1,0]],
@@ -539,6 +545,7 @@ html, body {
     {
       id: 6,
       color: "#fb923c",
+      spawnRow: 0,
       rotations: [
         [[0,0,1],[1,1,1],[0,0,0]],
         [[0,1,0],[0,1,0],[0,1,1]],
@@ -658,6 +665,7 @@ html, body {
 
   let board = makeBoard();
   let bag = [];
+  let recentIds = [];
   let active = null;
   let nextBlock = null;
   let holdBlock = null;
@@ -694,9 +702,17 @@ html, body {
 
   function fillBag() {
     const list = [0, 1, 2, 3, 4, 5, 6];
-    for (let i = list.length - 1; i > 0; i--) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [list[i], list[j]] = [list[j], list[i]];
+    // 최근에 나온 블록은 뒤쪽으로 밀어 확률 편차를 줄인 균등 7-Bag
+    list.sort((a, b) => {
+      const ra = recentIds.lastIndexOf(a);
+      const rb = recentIds.lastIndexOf(b);
+      const scoreA = (ra === -1 ? 99 : ra) + Math.random() * 6;
+      const scoreB = (rb === -1 ? 99 : rb) + Math.random() * 6;
+      return scoreB - scoreA;
+    });
+    if (bag.length && list[list.length - 1] === bag[0]) {
+      const swapIdx = Math.floor(Math.random() * (list.length - 1));
+      [list[list.length - 1], list[swapIdx]] = [list[swapIdx], list[list.length - 1]];
     }
     bag.push(...list);
   }
@@ -704,13 +720,15 @@ html, body {
   function createPieceById(id) {
     const item = TETROMINOES[id];
     const firstMat = item.rotations[0];
+    recentIds.push(id);
+    if (recentIds.length > 7) recentIds.shift();
     return {
       id: item.id,
       color: item.color,
       rotations: item.rotations,
       rotIdx: 0,
       col: Math.floor((COLS - firstMat[0].length) / 2),
-      row: 0,
+      row: item.spawnRow,
       subRow: 0
     };
   }
@@ -777,6 +795,8 @@ html, body {
       holdBlock = curId;
       active = createPieceById(swapId);
     }
+    active.row = TETROMINOES[active.id].spawnRow;
+    active.subRow = 0;
     holdUsed = true;
     settleTimer = 0;
     if (isBlocked(active, active.col, active.row, active.rotIdx)) {
@@ -963,6 +983,7 @@ html, body {
 
     board = makeBoard();
     bag = [];
+    recentIds = [];
     fillBag();
     holdBlock = null;
     holdUsed = false;
@@ -975,7 +996,6 @@ html, body {
     settleTimer = 0;
     comboToast.classList.remove("show");
     active = nextTetromino();
-    active.subRow = 0.12;
     nextBlock = nextTetromino();
     playing = true;
     prevTick = performance.now();
