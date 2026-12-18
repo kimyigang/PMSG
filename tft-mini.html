@@ -1,0 +1,909 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PMSG 롤체 미니 | TFT</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; -webkit-tap-highlight-color: transparent; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", sans-serif;
+      background: radial-gradient(circle at 50% 0%, #1a2639 0%, #0b111d 55%, #060910 100%);
+      color: #f1f5f9;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 8px;
+    }
+
+    /* 상단 바 */
+    .topbar {
+      width: 100%; max-width: 960px;
+      display: flex; align-items: center; justify-content: space-between;
+      background: rgba(11, 17, 29, 0.92);
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 6px 12px;
+      margin-bottom: 8px;
+    }
+    .back-btn {
+      text-decoration: none; color: #cbd5e1; background: #1e293b;
+      border: 1px solid #475569; padding: 5px 10px; border-radius: 8px;
+      font-size: 0.78rem; font-weight: 700;
+    }
+    .stage-pill {
+      display: flex; align-items: center; gap: 10px;
+      font-weight: 900; font-size: 0.92rem; color: #fbbf24;
+    }
+    .stage-phase {
+      font-size: 0.75rem; padding: 2px 8px; border-radius: 999px;
+      background: #1e3a5f; color: #7dd3fc; border: 1px solid #38bdf8;
+    }
+    .top-stats {
+      display: flex; align-items: center; gap: 12px; font-size: 0.85rem; font-weight: 800;
+    }
+    .stat-hp { color: #4ade80; }
+    .stat-streak { color: #fb923c; }
+
+    /* 메인 레이아웃 (좌측 시너지 + 중앙 보드) */
+    .main-wrap {
+      width: 100%; max-width: 960px;
+      display: grid; grid-template-columns: 165px 1fr; gap: 8px;
+      margin-bottom: 8px;
+    }
+    @media (max-width: 720px) {
+      .main-wrap { grid-template-columns: 1fr; }
+    }
+
+    /* 시너지 패널 */
+    .trait-panel {
+      background: rgba(15, 23, 42, 0.88);
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 8px;
+      display: flex; flex-direction: column; gap: 6px;
+      height: fit-content;
+    }
+    .panel-title {
+      font-size: 0.75rem; font-weight: 800; color: #94a3b8;
+      border-bottom: 1px solid #1e293b; padding-bottom: 4px;
+    }
+    .trait-item {
+      display: flex; align-items: center; gap: 6px;
+      background: #0f172a; border: 1px solid #334155;
+      border-radius: 8px; padding: 5px 7px; font-size: 0.76rem;
+    }
+    .trait-item.bronze { border-color: #b45309; background: rgba(180, 83, 9, 0.16); }
+    .trait-item.silver { border-color: #cbd5e1; background: rgba(203, 213, 225, 0.15); }
+    .trait-item.gold { border-color: #fbbf24; background: rgba(251, 191, 36, 0.18); }
+    .trait-count {
+      min-width: 22px; height: 22px; border-radius: 6px;
+      background: #1e293b; display: flex; align-items: center; justify-content: center;
+      font-weight: 900; font-size: 0.78rem; color: #e2e8f0;
+    }
+    .trait-item.bronze .trait-count { background: #b45309; color: #fff; }
+    .trait-item.gold .trait-count { background: #eab308; color: #1c1917; }
+    .trait-info { display: flex; flex-direction: column; line-height: 1.2; }
+    .trait-name { font-weight: 800; font-size: 0.75rem; }
+    .trait-tier { font-size: 0.65rem; color: #94a3b8; }
+
+    /* 전장 (보드 + 대기석) */
+    .board-wrap {
+      background: radial-gradient(circle at center, #1e293b 0%, #0f172a 75%);
+      border: 1.5px solid #475569;
+      border-radius: 14px;
+      padding: 10px;
+      display: flex; flex-direction: column; gap: 6px;
+      position: relative;
+    }
+    .side-tag {
+      font-size: 0.72rem; font-weight: 800; color: #94a3b8;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .hex-grid {
+      display: flex; flex-direction: column; gap: 6px; align-items: center;
+    }
+    .hex-row {
+      display: flex; gap: 8px; justify-content: center;
+    }
+    .hex-row.offset { transform: translateX(18px); }
+    @media (max-width: 520px) {
+      .hex-row.offset { transform: translateX(10px); }
+    }
+
+    .hex-cell {
+      width: 78px; height: 82px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1.5px solid #334155;
+      border-radius: 12px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      position: relative; cursor: pointer;
+      transition: transform 0.12s, border-color 0.15s, box-shadow 0.15s;
+    }
+    .hex-cell.enemy-cell { background: rgba(69, 10, 10, 0.28); border-color: #4c1d24; cursor: default; }
+    .hex-cell.selected { border-color: #fbbf24; box-shadow: 0 0 12px rgba(251, 191, 36, 0.45); transform: scale(1.04); }
+    .hex-cell.empty-hint:hover { border-color: #38bdf8; }
+    .hex-cell.attacking { animation: lunge 0.22s ease; }
+    .hex-cell.casting { box-shadow: 0 0 16px rgba(56, 189, 248, 0.85); border-color: #38bdf8 !important; }
+    .hex-cell.dead { opacity: 0.25; filter: grayscale(1); }
+
+    @keyframes lunge {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+
+    @media (max-width: 520px) {
+      .hex-cell { width: 64px; height: 74px; }
+    }
+
+    /* 코스트별 테두리 */
+    .cost-1 { border-color: #64748b !important; }
+    .cost-2 { border-color: #22c55e !important; }
+    .cost-3 { border-color: #3b82f6 !important; }
+    .cost-4 { border-color: #a855f7 !important; }
+
+    .unit-star { font-size: 0.65rem; font-weight: 900; color: #fde047; line-height: 1; }
+    .unit-star.s2 { color: #e2e8f0; text-shadow: 0 0 6px #94a3b8; }
+    .unit-star.s3 { color: #facc15; text-shadow: 0 0 8px #f59e0b; }
+    .unit-emoji { font-size: 1.55rem; line-height: 1.15; }
+    .unit-name { font-size: 0.68rem; font-weight: 800; color: #f8fafc; white-space: nowrap; }
+
+    .bars { width: 88%; display: flex; flex-direction: column; gap: 2px; margin-top: 2px; }
+    .bar-bg { width: 100%; height: 5px; background: #020617; border-radius: 99px; overflow: hidden; }
+    .bar-hp { height: 100%; background: #22c55e; transition: width 0.15s; }
+    .bar-hp.enemy { background: #ef4444; }
+    .bar-mp { height: 100%; background: #38bdf8; transition: width 0.15s; }
+    .bar-bg.mp { height: 3.5px; }
+
+    .divider {
+      height: 1px; background: linear-gradient(90deg, transparent, #475569, transparent);
+      margin: 4px 0;
+    }
+
+    /* 대기석 (Bench) */
+    .bench-row {
+      display: grid; grid-template-columns: repeat(6, 1fr); gap: 6px;
+      background: rgba(2, 6, 23, 0.55); border: 1px solid #334155;
+      border-radius: 10px; padding: 6px;
+    }
+    .bench-slot {
+      height: 66px; background: #0f172a; border: 1px dashed #334155; border-radius: 8px;
+      display: flex; flex-direction: column; align-items: center; justify-content: center;
+      cursor: pointer; position: relative;
+    }
+    .bench-slot.selected { border: 2px solid #fbbf24; background: #1e293b; }
+
+    /* 스킬 / 전투 로그 */
+    .log-box {
+      width: 100%; max-width: 960px;
+      background: #020617; border: 1px solid #334155; border-radius: 10px;
+      padding: 6px 10px; font-size: 0.76rem; color: #cbd5e1;
+      height: 52px; overflow-y: auto; margin-bottom: 8px; line-height: 1.4;
+    }
+
+    /* 하단 TFT 상점 바 */
+    .shop-bar {
+      width: 100%; max-width: 960px;
+      background: linear-gradient(180deg, #162032 0%, #0b111d 100%);
+      border: 1.5px solid #475569;
+      border-radius: 14px;
+      padding: 8px;
+      display: grid;
+      grid-template-columns: 165px 1fr;
+      gap: 8px;
+    }
+    @media (max-width: 720px) {
+      .shop-bar { grid-template-columns: 1fr; }
+    }
+
+    .shop-controls {
+      display: flex; flex-direction: column; gap: 6px; justify-content: space-between;
+    }
+    .gold-row {
+      display: flex; justify-content: space-between; align-items: center;
+      background: #020617; border: 1px solid #334155; border-radius: 8px;
+      padding: 5px 8px; font-size: 0.85rem; font-weight: 900;
+    }
+    .gold-val { color: #fbbf24; }
+    .lv-val { color: #38bdf8; font-size: 0.78rem; }
+
+    .ctrl-btn {
+      border: none; border-radius: 8px; padding: 7px 8px;
+      font-weight: 900; font-size: 0.78rem; cursor: pointer;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .btn-xp { background: #1e3a8a; color: #dbeafe; border: 1px solid #3b82f6; }
+    .btn-reroll { background: #78350f; color: #fef3c7; border: 1px solid #f59e0b; }
+    .btn-fight { background: linear-gradient(90deg, #059669, #10b981); color: #fff; justify-content: center; font-size: 0.86rem; }
+    .ctrl-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .shop-cards {
+      display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px;
+    }
+    @media (max-width: 600px) {
+      .shop-cards { grid-template-columns: repeat(3, 1fr); }
+    }
+    .s-card {
+      background: #0f172a; border: 2px solid #475569; border-radius: 10px;
+      padding: 6px; display: flex; flex-direction: column; justify-content: space-between;
+      cursor: pointer; min-height: 112px; transition: transform 0.1s;
+    }
+    .s-card:hover { transform: translateY(-2px); }
+    .s-card.bought { opacity: 0.25; pointer-events: none; }
+    .s-top { display: flex; justify-content: space-between; align-items: center; font-size: 0.65rem; color: #cbd5e1; }
+    .s-mid { text-align: center; margin: 2px 0; }
+    .s-emoji { font-size: 1.5rem; }
+    .s-name { font-size: 0.78rem; font-weight: 900; }
+    .s-skill { font-size: 0.62rem; color: #94a3b8; line-height: 1.25; margin-top: 2px; }
+    .s-bot { display: flex; justify-content: space-between; align-items: center; font-size: 0.72rem; font-weight: 900; color: #fbbf24; margin-top: 4px; }
+
+    /* 방 코드 & 판매 바 */
+    .footer-bar {
+      width: 100%; max-width: 960px;
+      display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px;
+      background: #0f172a; border: 1px solid #334155; border-radius: 10px; padding: 8px;
+      align-items: center;
+    }
+    .footer-bar input {
+      flex: 1; min-width: 130px; padding: 6px 9px; border-radius: 8px;
+      border: 1px solid #475569; background: #020617; color: #fff; font-size: 0.8rem;
+    }
+    .f-btn {
+      border: none; border-radius: 8px; padding: 7px 11px;
+      font-weight: 800; font-size: 0.76rem; cursor: pointer;
+    }
+    .f-sell { background: #7f1d1d; color: #fecaca; }
+    .f-save { background: #0284c7; color: #fff; }
+    .f-load { background: #7c3aed; color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <a href="index.html" class="back-btn">← PMSG 홈</a>
+    <div class="stage-pill">
+      <span id="stageText">스테이지 1-1</span>
+      <span class="stage-phase" id="phaseText">준비 단계</span>
+    </div>
+    <div class="top-stats">
+      <span class="stat-streak" id="streakText">연승 0</span>
+      <span class="stat-hp">❤️ <span id="hpText">100</span></span>
+    </div>
+  </div>
+
+  <div class="main-wrap">
+    <!-- 좌측 시너지 -->
+    <aside class="trait-panel">
+      <div class="panel-title">활성 시너지</div>
+      <div id="traitList" style="display:flex;flex-direction:column;gap:5px;"></div>
+    </aside>
+
+    <!-- 중앙 육각 보드 + 대기석 -->
+    <section class="board-wrap">
+      <div class="side-tag">
+        <span>🔴 상대 진영</span>
+        <span id="enemyName">AI 웨이브</span>
+      </div>
+      <div class="hex-grid" id="enemyBoard"></div>
+
+      <div class="divider"></div>
+
+      <div class="side-tag">
+        <span>🔵 내 진영 (인구수 <strong id="popText" style="color:#38bdf8;">0/3</strong>)</span>
+        <span style="font-size:0.68rem;color:#64748b;">유닛 클릭 후 빈 칸/대기석 클릭해 이동</span>
+      </div>
+      <div class="hex-grid" id="myBoard"></div>
+
+      <div class="side-tag" style="margin-top:4px;">
+        <span>📦 대기석 (Bench)</span>
+      </div>
+      <div class="bench-row" id="benchRow"></div>
+    </section>
+  </div>
+
+  <div class="log-box" id="logBox">🎮 같은 챔피언 3명을 모으면 자동으로 <strong>★2성</strong>이 됩니다! 유닛을 클릭해 배치/교체하세요.</div>
+
+  <!-- 하단 TFT 상점 -->
+  <div class="shop-bar">
+    <div class="shop-controls">
+      <div class="gold-row">
+        <span class="lv-val" id="lvText">Lv.3 (0/6)</span>
+        <span class="gold-val">💰 <span id="goldText">10</span>G</span>
+      </div>
+      <button type="button" class="ctrl-btn btn-xp" id="xpBtn"><span>경험치 구매 (F)</span><span>4G</span></button>
+      <button type="button" class="ctrl-btn btn-reroll" id="rerollBtn"><span>상점 새로고침 (D)</span><span>2G</span></button>
+      <button type="button" class="ctrl-btn btn-fight" id="fightBtn">⚔️ 전투 시작</button>
+    </div>
+    <div class="shop-cards" id="shopCards"></div>
+  </div>
+
+  <!-- 판매 및 방 코드 멀티 -->
+  <div class="footer-bar">
+    <button type="button" class="f-btn f-sell" id="sellBtn">🗑️ 선택한 유닛 판매</button>
+    <input type="text" id="roomCode" maxlength="10" placeholder="방 코드 (예: pmsg1)" />
+    <button type="button" class="f-btn f-save" id="saveDeckBtn">내 덱 올리기</button>
+    <button type="button" class="f-btn f-load" id="loadDeckBtn">친구 덱 대전</button>
+  </div>
+
+  <script>
+    (function () {
+      const DB_BASE = "https://pmsg-leaderboard-default-rtdb.firebaseio.com/tft_rooms";
+
+      // 실제 롤체 감성 챔피언 풀 (고유 스킬 + 마나 + 시너지)
+      const CHAMPIONS = [
+        { id: "garen", name: "가렌", emoji: "🛡️", cost: 1, traits: ["전사", "선봉대"], hp: 620, atk: 48, mp: 0, maxMp: 60, skillName: "심판", skillDesc: "회전 베기 광역 피해 + 보호막" },
+        { id: "darius", name: "다리우스", emoji: "🪓", cost: 1, traits: ["전사", "학살자"], hp: 640, atk: 55, mp: 0, maxMp: 50, skillName: "학살", skillDesc: "강력한 일격 + 체력 회복" },
+        { id: "ashe", name: "애쉬", emoji: "🏹", cost: 1, traits: ["정찰대", "저격수"], hp: 460, atk: 58, mp: 0, maxMp: 70, skillName: "마법의 수정화살", skillDesc: "강한 단일 피해 + 기절" },
+        { id: "annie", name: "애니", emoji: "🔥", cost: 2, traits: ["마법사", "선봉대"], hp: 580, atk: 45, mp: 0, maxMp: 55, skillName: "방화광", skillDesc: "부채꼴 불길 + 보호막" },
+        { id: "yasuo", name: "야스오", emoji: "⚔️", cost: 2, traits: ["전사", "학살자"], hp: 560, atk: 68, mp: 0, maxMp: 40, skillName: "강철 폭풍", skillDesc: "관통 찌르기 + 치명타" },
+        { id: "lux", name: "럭스", emoji: "✨", cost: 2, traits: ["마법사", "저격수"], hp: 490, atk: 54, mp: 0, maxMp: 65, skillName: "빛의 속박", skillDesc: "2명 동시 마법 피해" },
+        { id: "jinx", name: "징크스", emoji: "🚀", cost: 3, traits: ["정찰대", "저격수"], hp: 550, atk: 82, mp: 0, maxMp: 75, skillName: "초토화 로켓", skillDesc: "적 전체 폭발 피해" },
+        { id: "ahri", name: "아리", emoji: "🦊", cost: 3, traits: ["마법사"], hp: 580, atk: 72, mp: 0, maxMp: 65, skillName: "혼령 구슬", skillDesc: "강력한 마법 폭발" },
+        { id: "zed", name: "제드", emoji: "🥷", cost: 4, traits: ["학살자", "정찰대"], hp: 700, atk: 102, mp: 0, maxMp: 50, skillName: "죽음의 표식", skillDesc: "최고 체력 적 폭딜" }
+      ];
+
+      const TRAIT_INFO = {
+        "전사": { tiers: [2, 3], desc: "공격력·체력 증가" },
+        "선봉대": { tiers: [2], desc: "받는 피해 감소" },
+        "마법사": { tiers: [2, 3], desc: "스킬 피해량 증가" },
+        "정찰대": { tiers: [2, 3], desc: "공격 속도·마나 수급 증가" },
+        "저격수": { tiers: [2, 3], desc: "치명 피해 증가" },
+        "학살자": { tiers: [2, 3], desc: "피해 흡혈 + 처치 폭주" }
+      };
+
+      const XP_NEED = { 3: 6, 4: 10, 5: 20, 6: 36, 7: 56, 8: 80 };
+
+      let stage = 1;
+      let round = 1;
+      let level = 3;
+      let xp = 0;
+      let gold = 10;
+      let hp = 100;
+      let streak = 0;
+      let fighting = false;
+
+      // 보드: 내 진영 8칸 (0~3 앞줄, 4~7 뒷줄), 대기석 6칸
+      let board = Array(8).fill(null);
+      let bench = Array(6).fill(null);
+      let enemyBoard = Array(8).fill(null);
+      let shop = [];
+      let selected = null; // { zone: 'board' | 'bench', idx }
+
+      const $ = (id) => document.getElementById(id);
+
+      function log(html) {
+        const box = $("logBox");
+        box.innerHTML = html + "<br/>" + box.innerHTML;
+      }
+
+      function createUnit(base, star = 1) {
+        const m = star === 3 ? 3.2 : star === 2 ? 1.8 : 1;
+        return {
+          uid: Math.random().toString(36).slice(2, 9),
+          ...base,
+          star,
+          maxHp: Math.round(base.hp * m),
+          curHp: Math.round(base.hp * m),
+          curAtk: Math.round(base.atk * m),
+          curMp: 0,
+          shield: 0,
+          stun: 0
+        };
+      }
+
+      function getBoardUnits() {
+        return board.filter(Boolean);
+      }
+
+      function getTraitCounts(units) {
+        const map = {};
+        const seen = new Set();
+        units.forEach((u) => {
+          if (seen.has(u.id)) return;
+          seen.add(u.id);
+          u.traits.forEach((t) => { map[t] = (map[t] || 0) + 1; });
+        });
+        return map;
+      }
+
+      function checkCombine() {
+        // 같은 id + star 유닛 3마리 자동 합성
+        let combined = true;
+        while (combined) {
+          combined = false;
+          const all = [];
+          board.forEach((u, i) => { if (u) all.push({ z: "board", i, u }); });
+          bench.forEach((u, i) => { if (u) all.push({ z: "bench", i, u }); });
+
+          const groups = {};
+          all.forEach((item) => {
+            if (item.u.star >= 3) return;
+            const key = `${item.u.id}_${item.u.star}`;
+            if (!groups[key]) groups[key] = [];
+            groups[key].push(item);
+          });
+
+          for (const key in groups) {
+            if (groups[key].length >= 3) {
+              const picks = groups[key].slice(0, 3);
+              const base = CHAMPIONS.find((c) => c.id === picks[0].u.id);
+              const target = picks[0];
+              const newUnit = createUnit(base, target.u.star + 1);
+
+              picks.forEach((p, idx) => {
+                if (idx === 0) {
+                  if (p.z === "board") board[p.i] = newUnit;
+                  else bench[p.i] = newUnit;
+                } else {
+                  if (p.z === "board") board[p.i] = null;
+                  else bench[p.i] = null;
+                }
+              });
+
+              log(`🌟 <strong>${newUnit.name} ★${newUnit.star}성 합성 성공!</strong>`);
+              combined = true;
+              break;
+            }
+          }
+        }
+      }
+
+      function renderTraits() {
+        const counts = getTraitCounts(getBoardUnits());
+        const list = Object.entries(TRAIT_INFO)
+          .map(([name, info]) => ({ name, count: counts[name] || 0, tiers: info.tiers, desc: info.desc }))
+          .filter((x) => x.count > 0)
+          .sort((a, b) => b.count - a.count);
+
+        $("traitList").innerHTML = list.length
+          ? list.map((t) => {
+              let cls = "";
+              if (t.tiers.length > 1 && t.count >= t.tiers[1]) cls = "gold";
+              else if (t.count >= t.tiers[0]) cls = "bronze";
+              return `
+                <div class="trait-item ${cls}" title="${t.desc}">
+                  <div class="trait-count">${t.count}</div>
+                  <div class="trait-info">
+                    <span class="trait-name">${t.name}</span>
+                    <span class="trait-tier">${t.tiers.join(" / ")} · ${t.desc}</span>
+                  </div>
+                </div>`;
+            }).join("")
+          : `<div style="font-size:0.72rem;color:#64748b;padding:4px;">챔피언을 필드에 배치하면 시너지가 표시됩니다.</div>`;
+      }
+
+      function renderUnitInner(u, isEnemy) {
+        const hpPct = Math.max(0, Math.min(100, (u.curHp / u.maxHp) * 100));
+        const mpPct = Math.max(0, Math.min(100, (u.curMp / u.maxMp) * 100));
+        const starCls = u.star === 3 ? "s3" : u.star === 2 ? "s2" : "";
+        return `
+          <div class="unit-star ${starCls}">${"★".repeat(u.star)}</div>
+          <div class="unit-emoji">${u.emoji}</div>
+          <div class="unit-name">${u.name}</div>
+          <div class="bars">
+            <div class="bar-bg"><div class="bar-hp ${isEnemy ? "enemy" : ""}" style="width:${hpPct}%"></div></div>
+            <div class="bar-bg mp"><div class="bar-mp" style="width:${mpPct}%"></div></div>
+          </div>
+        `;
+      }
+
+      function renderBoards(myShow = board, enShow = enemyBoard) {
+        const eb = $("enemyBoard");
+        eb.innerHTML = "";
+        for (let r = 0; r < 2; r++) {
+          const row = document.createElement("div");
+          row.className = "hex-row" + (r === 1 ? " offset" : "");
+          for (let c = 0; c < 4; c++) {
+            const idx = r * 4 + c;
+            const u = enShow[idx];
+            const cell = document.createElement("div");
+            cell.className = "hex-cell enemy-cell" + (u ? ` cost-${u.cost}` : "") + (u && u.curHp <= 0 ? " dead" : "");
+            if (u) cell.innerHTML = renderUnitInner(u, true);
+            row.appendChild(cell);
+          }
+          eb.appendChild(row);
+        }
+
+        const mb = $("myBoard");
+        mb.innerHTML = "";
+        for (let r = 0; r < 2; r++) {
+          const row = document.createElement("div");
+          row.className = "hex-row" + (r === 0 ? " offset" : "");
+          for (let c = 0; c < 4; c++) {
+            const idx = r * 4 + c;
+            const u = myShow[idx];
+            const cell = document.createElement("div");
+            const isSel = selected && selected.zone === "board" && selected.idx === idx;
+            cell.className = "hex-cell" + (u ? ` cost-${u.cost}` : " empty-hint") + (isSel ? " selected" : "") + (u && u.curHp <= 0 ? " dead" : "");
+            if (u) cell.innerHTML = renderUnitInner(u, false);
+            cell.onclick = () => onSlotClick("board", idx);
+            row.appendChild(cell);
+          }
+          mb.appendChild(row);
+        }
+
+        const br = $("benchRow");
+        br.innerHTML = "";
+        for (let i = 0; i < 6; i++) {
+          const u = bench[i];
+          const slot = document.createElement("div");
+          const isSel = selected && selected.zone === "bench" && selected.idx === i;
+          slot.className = "bench-slot" + (u ? ` cost-${u.cost}` : "") + (isSel ? " selected" : "");
+          if (u) slot.innerHTML = renderUnitInner(u, false);
+          slot.onclick = () => onSlotClick("bench", i);
+          br.appendChild(slot);
+        }
+      }
+
+      function onSlotClick(zone, idx) {
+        if (fighting) return;
+        const arr = zone === "board" ? board : bench;
+        if (!selected) {
+          if (arr[idx]) {
+            selected = { zone, idx };
+            renderBoards();
+          }
+          return;
+        }
+        if (selected.zone === zone && selected.idx === idx) {
+          selected = null;
+          renderBoards();
+          return;
+        }
+
+        const srcArr = selected.zone === "board" ? board : bench;
+        const srcUnit = srcArr[selected.idx];
+        const dstUnit = arr[idx];
+
+        // 대기석 -> 보드 빈칸 이동 시 인구수 체크
+        if (selected.zone === "bench" && zone === "board" && !dstUnit && getBoardUnits().length >= level) {
+          log(`⚠️ 현재 레벨(Lv.${level})에서는 최대 <strong>${level}명</strong>만 배치할 수 있어요! 경험치를 사서 레벨업하세요.`);
+          selected = null;
+          renderBoards();
+          return;
+        }
+
+        srcArr[selected.idx] = dstUnit;
+        arr[idx] = srcUnit;
+        selected = null;
+        renderHud();
+        renderTraits();
+        renderBoards();
+      }
+
+      function sellSelected() {
+        if (fighting || !selected) {
+          log("먼저 판매할 유닛을 클릭해 선택하세요!");
+          return;
+        }
+        const arr = selected.zone === "board" ? board : bench;
+        const u = arr[selected.idx];
+        if (!u) return;
+        const val = u.cost * (u.star === 3 ? 6 : u.star === 2 ? 3 : 1);
+        gold += val;
+        arr[selected.idx] = null;
+        selected = null;
+        log(`💰 ${u.name} 판매 (+${val}G)`);
+        renderHud();
+        renderTraits();
+        renderBoards();
+      }
+
+      function rollShop() {
+        shop = Array.from({ length: 5 }, () => {
+          const r = Math.random();
+          let maxCost = 1;
+          if (level >= 7 && r > 0.78) maxCost = 4;
+          else if (level >= 5 && r > 0.48) maxCost = 3;
+          else if (level >= 4 && r > 0.28) maxCost = 2;
+          const pool = CHAMPIONS.filter((c) => c.cost <= maxCost);
+          const pick = pool[Math.floor(Math.random() * pool.length)];
+          return { ...pick, bought: false };
+        });
+        renderShop();
+      }
+
+      function renderShop() {
+        $("shopCards").innerHTML = shop.map((c, idx) => `
+          <div class="s-card cost-${c.cost} ${c.bought ? "bought" : ""}" data-idx="${idx}">
+            <div class="s-top">
+              <span>${c.traits.join(" · ")}</span>
+              <span>MP ${c.maxMp}</span>
+            </div>
+            <div class="s-mid">
+              <div class="s-emoji">${c.emoji}</div>
+              <div class="s-name">${c.name}</div>
+              <div class="s-skill">${c.skillName}: ${c.skillDesc}</div>
+            </div>
+            <div class="s-bot">
+              <span>${c.cost}코스트</span>
+              <span>🪙 ${c.cost}G</span>
+            </div>
+          </div>
+        `).join("");
+
+        document.querySelectorAll(".s-card").forEach((card) => {
+          card.onclick = () => buyChampion(Number(card.dataset.idx));
+        });
+      }
+
+      function buyChampion(idx) {
+        if (fighting) return;
+        const item = shop[idx];
+        if (!item || item.bought) return;
+        if (gold < item.cost) { log("💸 골드가 부족해요!"); return; }
+
+        const emptyBench = bench.findIndex((x) => !x);
+        if (emptyBench === -1) {
+          // 대기석 꽉 찼어도 합성 가능하면 허용
+          const sameCnt = [...board, ...bench].filter((u) => u && u.id === item.id && u.star === 1).length;
+          if (sameCnt < 2) { log("대기석이 가득 찼어요! 유닛을 판매하거나 필드에 올리세요."); return; }
+        }
+
+        gold -= item.cost;
+        item.bought = true;
+        const newU = createUnit(item, 1);
+
+        if (emptyBench !== -1) bench[emptyBench] = newU;
+        else {
+          const emptyBoard = board.findIndex((x) => !x);
+          if (emptyBoard !== -1 && getBoardUnits().length < level) board[emptyBoard] = newU;
+        }
+
+        checkCombine();
+        // 빈 자리가 있고 인구수 여유가 있으면 자동 보드 배치 편의
+        renderHud();
+        renderTraits();
+        renderBoards();
+        renderShop();
+      }
+
+      function buyXp() {
+        if (gold < 4 || level >= 8) return;
+        gold -= 4;
+        xp += 4;
+        while (level < 8 && xp >= XP_NEED[level]) {
+          xp -= XP_NEED[level];
+          level += 1;
+          log(`⬆️ <strong>레벨 업! Lv.${level}</strong> (배치 가능 인구수 ${level}명)`);
+        }
+        renderHud();
+      }
+
+      function spawnAiWave() {
+        enemyBoard = Array(8).fill(null);
+        const cnt = Math.min(6, Math.max(1, Math.floor((stage - 1) * 2 + round * 0.8)));
+        for (let i = 0; i < cnt; i++) {
+          const maxCost = stage >= 3 ? 4 : stage >= 2 ? 3 : 2;
+          const pool = CHAMPIONS.filter((c) => c.cost <= maxCost);
+          const pick = pool[Math.floor(Math.random() * pool.length)];
+          const star = stage >= 3 && i === 0 ? 2 : 1;
+          enemyBoard[i] = createUnit(pick, star);
+        }
+        $("enemyName").textContent = `AI 웨이브 ${stage}-${round}`;
+      }
+
+      function renderHud() {
+        $("stageText").textContent = `스테이지 ${stage}-${round}`;
+        $("hpText").textContent = hp;
+        $("goldText").textContent = gold;
+        $("streakText").textContent = streak >= 0 ? `연승 ${streak}` : `연패 ${Math.abs(streak)}`;
+        $("popText").textContent = `${getBoardUnits().length}/${level}`;
+        $("lvText").textContent = level >= 8 ? `Lv.8 MAX` : `Lv.${level} (${xp}/${XP_NEED[level]})`;
+      }
+
+      function applyCombatStartBuffs(units) {
+        const tc = getTraitCounts(units);
+        return units.map((u) => {
+          const c = { ...u, curHp: u.maxHp, curMp: 0, curAtk: u.curAtk, shield: 0, stun: 0 };
+          if (tc["전사"] >= 2 && u.traits.includes("전사")) {
+            c.maxHp = Math.round(c.maxHp * (tc["전사"] >= 3 ? 1.35 : 1.18));
+            c.curHp = c.maxHp;
+          }
+          if (tc["마법사"] >= 2 && u.traits.includes("마법사")) {
+            c.skillMult = tc["마법사"] >= 3 ? 1.65 : 1.35;
+          } else c.skillMult = 1;
+          c.dr = tc["선봉대"] >= 2 && u.traits.includes("선봉대") ? 0.25 : 0;
+          c.mpGain = tc["정찰대"] >= 2 && u.traits.includes("정찰대") ? 20 : 12;
+          c.lifesteal = tc["학살자"] >= 2 && u.traits.includes("학살자") ? 0.25 : 0;
+          return c;
+        });
+      }
+
+      function castSkill(actor, foes) {
+        const aliveFoes = foes.filter((f) => f && f.curHp > 0);
+        if (!aliveFoes.length) return;
+        const m = actor.skillMult || 1;
+        actor.curMp = 0;
+
+        if (actor.id === "garen" || actor.id === "annie") {
+          actor.shield += Math.round(actor.maxHp * 0.28);
+          aliveFoes.slice(0, 2).forEach((t) => {
+            const dmg = Math.round(actor.curAtk * 1.45 * m * (1 - (t.dr || 0)));
+            t.curHp = Math.max(0, t.curHp - dmg);
+          });
+          log(`✨ <strong>${actor.name}</strong> 스킬 [${actor.skillName}]! 광역 피해 + 보호막!`);
+        } else if (actor.id === "jinx" || actor.id === "ahri") {
+          aliveFoes.forEach((t) => {
+            const dmg = Math.round(actor.curAtk * 1.3 * m * (1 - (t.dr || 0)));
+            t.curHp = Math.max(0, t.curHp - dmg);
+          });
+          log(`💥 <strong>${actor.name}</strong> 스킬 [${actor.skillName}]! 적 전체 폭발 피해!`);
+        } else if (actor.id === "darius") {
+          const t = aliveFoes[0];
+          const dmg = Math.round(actor.curAtk * 2.1 * m);
+          t.curHp = Math.max(0, t.curHp - dmg);
+          actor.curHp = Math.min(actor.maxHp, actor.curHp + Math.round(dmg * 0.35));
+          log(`🩸 <strong>${actor.name}</strong> [${actor.skillName}]! ${t.name}에게 ${dmg} 피해 + 회복!`);
+        } else if (actor.id === "ashe") {
+          const t = aliveFoes[0];
+          const dmg = Math.round(actor.curAtk * 1.9 * m);
+          t.curHp = Math.max(0, t.curHp - dmg);
+          t.stun = 1;
+          log(`❄️ <strong>${actor.name}</strong> [${actor.skillName}]! ${t.name} 기절!`);
+        } else {
+          const t = aliveFoes.sort((a, b) => b.curHp - a.curHp)[0];
+          const dmg = Math.round(actor.curAtk * 2.2 * m);
+          t.curHp = Math.max(0, t.curHp - dmg);
+          log(`⚡ <strong>${actor.name}</strong> [${actor.skillName}]! ${t.name}에게 ${dmg} 폭딜!`);
+        }
+      }
+
+      function startCombat() {
+        if (fighting) return;
+        const myRaw = getBoardUnits();
+        if (myRaw.length === 0) { log("필드에 챔피언을 최소 1명 배치하세요!"); return; }
+
+        fighting = true;
+        selected = null;
+        $("phaseText").textContent = "전투 중";
+        $("fightBtn").disabled = true;
+        $("rerollBtn").disabled = true;
+        $("xpBtn").disabled = true;
+
+        const myLive = applyCombatStartBuffs(board.map((u) => u || null).filter(Boolean));
+        const enLive = applyCombatStartBuffs(enemyBoard.map((u) => u || null).filter(Boolean));
+
+        const myView = Array(8).fill(null);
+        myLive.forEach((u, i) => { myView[i] = u; });
+        const enView = Array(8).fill(null);
+        enLive.forEach((u, i) => { enView[i] = u; });
+        renderBoards(myView, enView);
+
+        const timer = setInterval(() => {
+          const aliveMy = myLive.filter((u) => u.curHp > 0);
+          const aliveEn = enLive.filter((u) => u.curHp > 0);
+
+          if (!aliveMy.length || !aliveEn.length) {
+            clearInterval(timer);
+            finishCombat(aliveMy.length > 0, aliveEn.length);
+            return;
+          }
+
+          // 한 틱 교전 (아군 1명 + 적 1명 행동)
+          const a = aliveMy[Math.floor(Math.random() * aliveMy.length)];
+          const b = aliveEn[Math.floor(Math.random() * aliveEn.length)];
+
+          if (a.stun > 0) { a.stun -= 1; }
+          else if (a.curMp >= a.maxMp) castSkill(a, aliveEn);
+          else {
+            const dmg = Math.round(a.curAtk * (1 - (b.dr || 0)));
+            b.curHp = Math.max(0, b.curHp - dmg);
+            a.curMp = Math.min(a.maxMp, a.curMp + a.mpGain);
+            if (a.lifesteal) a.curHp = Math.min(a.maxHp, a.curHp + Math.round(dmg * a.lifesteal));
+          }
+
+          if (b.curHp > 0) {
+            if (b.stun > 0) { b.stun -= 1; }
+            else if (b.curMp >= b.maxMp) castSkill(b, aliveMy);
+            else {
+              const dmg = Math.round(b.curAtk * (1 - (a.dr || 0)));
+              a.curHp = Math.max(0, a.curHp - dmg);
+              b.curMp = Math.min(b.maxMp, b.curMp + b.mpGain);
+            }
+          }
+
+          renderBoards(myView, enView);
+        }, 380);
+      }
+
+      function finishCombat(won, survivors) {
+        fighting = false;
+        $("phaseText").textContent = "준비 단계";
+        $("fightBtn").disabled = false;
+        $("rerollBtn").disabled = false;
+        $("xpBtn").disabled = false;
+
+        const interest = Math.min(5, Math.floor(gold / 10));
+        if (won) {
+          streak = streak >= 0 ? streak + 1 : 1;
+          const bonus = 5 + interest + (streak >= 3 ? 2 : 1);
+          gold += bonus;
+          log(`🎉 <strong>승리!</strong> 기본+이자(${interest}G)+연승 = +${bonus}G`);
+        } else {
+          streak = streak <= 0 ? streak - 1 : -1;
+          const dmg = survivors * 6 + stage * 2;
+          hp = Math.max(0, hp - dmg);
+          const bonus = 5 + interest;
+          gold += bonus;
+          log(`💥 패배... 체력 -${dmg} (기본+이자 +${bonus}G)`);
+        }
+
+        if (hp <= 0) {
+          alert(`게임 오버! 최종 스테이지: ${stage}-${round}`);
+          resetGame();
+          return;
+        }
+
+        xp += 2;
+        if (level < 8 && xp >= XP_NEED[level]) {
+          xp -= XP_NEED[level];
+          level += 1;
+        }
+
+        round += 1;
+        if (round > 4) { round = 1; stage += 1; }
+        spawnAiWave();
+        rollShop();
+        renderHud();
+        renderTraits();
+        renderBoards();
+      }
+
+      function resetGame() {
+        stage = 1; round = 1; level = 3; xp = 0; gold = 10; hp = 100; streak = 0;
+        board = Array(8).fill(null); bench = Array(6).fill(null);
+        spawnAiWave(); rollShop(); renderHud(); renderTraits(); renderBoards();
+      }
+
+      async function saveDeck() {
+        const code = ($("roomCode").value || "").trim().replace(/[^a-zA-Z0-9_-]/g, "");
+        if (!code) { log("방 코드를 영문/숫자로 입력하세요."); return; }
+        const units = getBoardUnits();
+        if (!units.length) { log("올릴 유닛이 없습니다."); return; }
+        await fetch(`${DB_BASE}/${encodeURIComponent(code)}.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ units, updatedAt: Date.now() })
+        });
+        log(`☁️ 방 코드 <strong>[${code}]</strong>에 현재 덱 업로드 완료!`);
+      }
+
+      async function loadDeck() {
+        const code = ($("roomCode").value || "").trim().replace(/[^a-zA-Z0-9_-]/g, "");
+        if (!code) { log("불러올 방 코드를 입력하세요."); return; }
+        const res = await fetch(`${DB_BASE}/${encodeURIComponent(code)}.json`);
+        const data = await res.json();
+        if (!data || !Array.isArray(data.units)) { log(`방 코드 [${code}]에 덱이 없습니다.`); return; }
+        enemyBoard = Array(8).fill(null);
+        data.units.slice(0, 8).forEach((u, i) => {
+          enemyBoard[i] = { ...u, curHp: u.maxHp, curMp: 0, stun: 0 };
+        });
+        $("enemyName").textContent = `친구 덱 (${code})`;
+        renderBoards();
+        log(`🔥 방 코드 <strong>[${code}]</strong> 친구 덱을 불러왔어요! [전투 시작]을 누르세요.`);
+      }
+
+      $("xpBtn").onclick = buyXp;
+      $("rerollBtn").onclick = () => { if (!fighting && gold >= 2) { gold -= 2; rollShop(); renderHud(); } };
+      $("fightBtn").onclick = startCombat;
+      $("sellBtn").onclick = sellSelected;
+      $("saveDeckBtn").onclick = saveDeck;
+      $("loadDeckBtn").onclick = loadDeck;
+
+      document.addEventListener("keydown", (e) => {
+        if (e.target.tagName === "INPUT") return;
+        if (e.key.toLowerCase() === "d") $("rerollBtn").click();
+        if (e.key.toLowerCase() === "f") $("xpBtn").click();
+      });
+
+      spawnAiWave();
+      rollShop();
+      renderHud();
+      renderTraits();
+      renderBoards();
+    })();
+  </script>
+</body>
+</html>
